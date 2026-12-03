@@ -15,3 +15,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project Architecture & Agent Workflow
+
+This project uses a **Feature-Based Architecture** and maintains a dedicated `agent/` knowledge base:
+
+1. **Before designing or writing code**, always read:
+   - `agent/documentation.md` — Project architecture, feature-based folder structure, tech stack, and engineering boundaries.
+   - `agent/frontend.md` — Current implementation log of all built features, architectural decisions, libraries used, problems prevented, and backend API contracts.
+2. **During implementation**, strictly follow the feature-based architecture and rules defined in `agent/documentation.md` (keep `app/` thin, encapsulate domain logic under `features/<feature-name>/`, and import features only through their `index.ts` barrel).
+3. **After implementing or modifying any feature, page, or architectural decision**, update `agent/frontend.md` using its entry template so it accurately reflects:
+   - Exact routes, feature files, and architecture used
+   - Libraries and patterns chosen
+   - Why each choice was made and what specific problems it prevents
+   - Backend API contracts consumed
+
