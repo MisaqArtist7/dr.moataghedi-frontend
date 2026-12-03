@@ -17,7 +17,7 @@
   - **React `19.3.1`** + **TypeScript `5`** (`strict: true`, path alias `@/*` → `./*`)
   - **Tailwind CSS `4.3.3`** (`@tailwindcss/turbopack`, `tw-animate-css`)
   - **Typography & Direction:** `lang="fa" dir="rtl"` with `Vazirmatn` (`next/font/google`, weights 300–800) mapped to `--font-sans`
-  - **Theme Tokens:** Warm luxury-medical palette (`#FAF8F5` alabaster background, `#172B27` deep forest-slate primary, `#B59264` champagne-bronze gold accent) in `app/globals.css`
+  - **Theme Tokens:** Extracted directly from `public/logo.png` into shadcn CSS variables in `app/globals.css` (`--primary: #002038` deep brand navy, `--brand: #008890` & `--brand-bright: #00b0a8` medical teal, `--brand-soft: #e5f6f6`, `--background: #f7fafb`, with full `.dark` counterparts). Zero hardcoded colors in components.
   - **shadcn (`base-nova`)** on `@base-ui/react` + `lucide-react` (`components.json`, `components/ui/button.tsx`)
   - **Forms & Validation:** `react-hook-form` + `zod` v4 + `@hookform/resolvers`
   - **Utilities:** `lib/utils.ts` (`cn` helper)
@@ -78,7 +78,10 @@ dr.moataghedi-frontend/
 - **Routes:** `/` (`app/page.tsx` — thin Server Component importing only `LandingPage` from `@/features/landing`)
 - **Global Layout & Styling Updates:**
   - `app/layout.tsx` — Configured `lang="fa" dir="rtl"`, `Vazirmatn` Google Font (`--font-vazirmatn`), and Persian SEO metadata for Dr. Moataghedi Rhinoplasty Clinic.
-  - `app/globals.css` — Defined luxury-medical color tokens (`--background`, `--primary`, `--brand-gold`, `--brand-gold-soft`, `--border`) and mapped `--font-sans` to `Vazirmatn`.
+  - `app/globals.css` — Defined shadcn semantic CSS variables extracted from `public/logo.png` (`--primary: #002038`, `--brand: #008890`, `--brand-bright: #00b0a8`, `--brand-soft: #e5f6f6`, `--background: #f7fafb`, plus `.dark` tokens) and mapped `--font-sans` to `Vazirmatn`.
+- **Brand Assets Integrated (`public/`):**
+  - `public/logo.png` & `public/logo-white.png` (`2048×768`) — Rendered via `next/image` in `LandingHeader` (light/dark switch), `ContactCtaSection`, and `LandingFooter` (on `bg-primary`).
+  - `public/dr.moataghedi.png` (`1254×1254`) — Rendered via `next/image` (`fill`, `priority`) inside the framed portrait showcase card in `HeroSection`.
 - **Feature Directory:** `features/landing/`
   - `types/landing.types.ts` — TypeScript interfaces (`NavItem`, `StatItem`, `ServiceItem`, `DoctorHighlight`, `JourneyStep`, `TestimonialItem`, `FaqItem`) designed to cleanly map to future backend DTOs.
   - `data/landing-content.ts` — Centralized Persian clinic copy, rhinoplasty styles (Natural, Semi-Fantasy, Revision, Septorhinoplasty), surgical journey, testimonials, FAQs, and clinic contact info.
@@ -102,8 +105,8 @@ dr.moataghedi-frontend/
   - **Problem Prevented:** Prevents route bloat and cross-feature coupling as auth, booking, and gallery features are added later.
   - **Decision:** Restrict `"use client"` strictly to `MobileMenu.tsx` and `FaqAccordion.tsx`, and use `buttonVariants()` on `<a>` elements instead of wrapping links in client button components.
   - **Problem Prevented:** Minimizes client JS bundle size, avoids hydration overhead, and keeps `/` 100% static-prerenderable under Next.js 16 `cacheComponents: true`.
-  - **Decision:** Centralize all copy and structured items in `data/landing-content.ts` backed by interfaces in `types/landing.types.ts`.
-  - **Problem Prevented:** Makes replacing placeholder clinic details (phone/address) or swapping static arrays for backend API services effortless once `agent/documentation.md` is populated.
+  - **Decision:** Keep all colors strictly inside shadcn CSS variables in `app/globals.css` (`--primary`, `--brand`, `--brand-bright`, `--brand-soft`, `--background`, `--card`, `--border`, etc.) with zero hardcoded hex or raw Tailwind color classes in components.
+  - **Problem Prevented:** Prevents color drift across features, guarantees full alignment with the Dr. Motaghedi logo palette, and enables seamless dark-mode or future rebranding from a single file.
 - **Backend Endpoints Consumed (from `agent/documentation.md`):**
   - None yet (static MVP until backend is built).
 - **Notes / Follow-ups:**
