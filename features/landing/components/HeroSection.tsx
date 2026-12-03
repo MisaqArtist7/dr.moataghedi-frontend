@@ -26,7 +26,7 @@ export function HeroSection() {
           <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1.5 text-xs font-medium text-primary">
             <Sparkles className="size-3.5 text-brand" />
             <span>
-              کلینیک تخصصی {CLINIC_INFO.specialty} • {CLINIC_INFO.city}
+              {CLINIC_INFO.specialty} • {CLINIC_INFO.city}
             </span>
           </div>
 
@@ -39,9 +39,13 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
-            در کلینیک {CLINIC_INFO.doctorName}، هر جراحی بینی به‌صورت اختصاصی بر
-            اساس آناتومی صورت، ضخامت پوست و ساختار غضروفی طراحی می‌شود؛ تا
-            نتیجه‌ای طبیعی، ماندگار و بدون اختلال تنفسی تجربه کنید.
+            {CLINIC_INFO.doctorName}، {CLINIC_INFO.specialty} و عضو انجمن
+            جراحان پلاستیک ایران و زیبایی آمریکا؛ با تجربه در جراحی بینی‌های
+            استخوانی و{" "}
+            <strong className="font-semibold text-foreground">
+              تمرکز ویژه بر بینی‌های گوشتی و ترمیمی
+            </strong>{" "}
+            در تهران.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -105,12 +109,12 @@ export function HeroSection() {
                       {CLINIC_INFO.doctorName}
                     </p>
                     <p className="mt-0.5 text-xs text-primary-foreground/85">
-                      جراح پلاستیک و زیبایی بینی
+                      {CLINIC_INFO.specialty}
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-foreground shadow-xs">
                     <ShieldCheck className="size-3.5" />
-                    <span>تخصصی</span>
+                    <span>فوق تخصص</span>
                   </span>
                 </div>
               </div>

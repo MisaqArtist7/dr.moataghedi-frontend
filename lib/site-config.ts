@@ -15,14 +15,41 @@ export interface ContactChannel {
   external?: boolean;
 }
 
+export interface ScheduleDay {
+  day: string;
+  hours: string;
+}
+
 export const SITE_INFO = {
-  doctorName: "دکتر معتقدی",
-  specialty: "جراحی زیبایی و ترمیمی بینی (رینوپلاستی)",
+  doctorName: "دکتر بابک معتقدی",
+  shortName: "دکتر معتقدی",
+  specialty: "فوق تخصص جراحی پلاستیک، ترمیمی و سوختگی",
+  focus: "جراحی زیبایی و ترمیمی بینی (تمرکز ویژه بر بینی‌های گوشتی و استخوانی)",
   city: "تهران",
-  address: "تهران، منطقه ۱ (نشانی دقیق مطب پس از اتصال پنل کلینیک تکمیل می‌شود)",
-  phone: "۰۲۱-۰۰۰۰۰۰۰۰",
-  hours: "شنبه تا چهارشنبه • ۱۰:۰۰ تا ۱۹:۰۰",
+  address:
+    "تهران، خیابان ظفر، بزرگراه مدرس، خیابان دستگردی، پلاک ۳۵۴، ساختمان پزشکان",
+  phone: "۰۹۹۱۹۳۹۰۰۰۰",
+  hours: "شنبه تا پنجشنبه • ۱۷:۰۰ تا ۲۱:۰۰",
+  googleMapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(
+      "تهران، خیابان ظفر، بزرگراه مدرس، خیابان دستگردی، پلاک ۳۵۴، ساختمان پزشکان"
+    ),
+  neshanUrl:
+    "https://neshan.org/maps/search/" +
+    encodeURIComponent(
+      "تهران خیابان ظفر خیابان دستگردی پلاک ۳۵۴ ساختمان پزشکان"
+    ),
 };
+
+export const CLINIC_SCHEDULE: ScheduleDay[] = [
+  { day: "شنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+  { day: "یکشنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+  { day: "دوشنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+  { day: "سه‌شنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+  { day: "چهارشنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+  { day: "پنجشنبه", hours: "۱۷:۰۰ تا ۲۱:۰۰" },
+];
 
 export const SITE_NAV_ITEMS: SiteNavItem[] = [
   { label: "صفحه اصلی", href: "/", icon: "home" },
