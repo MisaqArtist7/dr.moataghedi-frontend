@@ -21,8 +21,8 @@ export interface ScheduleDay {
 }
 
 const CLINIC_COORDS = {
-  lat: 35.7642,
-  lng: 51.4255,
+  lat: 35.76841066284539,
+  lng: 51.415916279381264,
 };
 
 export const SITE_INFO = {
