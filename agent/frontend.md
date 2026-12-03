@@ -141,6 +141,30 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/documentation.md`):**
   - None yet (static MVP until backend CMS/FAQ endpoints are defined).
 
+### Feature: `auth` (Login, Register & OTP Verification)
+- **Date / Status:** 2026-12-03 — UI & Validation Implemented (Placeholder services; awaiting backend endpoints in `agent/documentation.md`)
+- **Routes:**
+  - `app/(auth)/layout.tsx` — Dedicated auth layout wrapping all auth pages with `AuthShell` (keeps public header/footer/speed-dial isolated to `(public)`).
+  - `/login` (`app/(auth)/login/page.tsx`) — Mobile number login form.
+  - `/register` (`app/(auth)/register/page.tsx`) — New patient registration form (first name, last name, mobile number).
+  - `/verify-otp` (`app/(auth)/verify-otp/page.tsx`) — 6-digit OTP verification wrapped in `<Suspense>` for `useSearchParams()` compatibility with Next.js 16 `cacheComponents: true`.
+- **Feature Directory:** `features/auth/`
+  - `schemas/auth.schemas.ts` — Zod v4 schemas (`iranPhoneSchema`, `loginSchema`, `registerSchema`, `verifyOtpSchema`) with Persian/Arabic digit normalization (`normalizeDigits`).
+  - `types/auth.types.ts` — Form input/output types inferred directly via `z.input` / `z.output` plus `AuthFlowMode` and `AuthActionResult`.
+  - `services/auth.service.ts` — Placeholder async functions (`requestLoginOtp`, `requestRegisterOtp`, `verifyOtpCode`, `resendOtpCode`) ready to swap for real backend HTTP calls without touching UI forms.
+  - `components/AuthShell.tsx` — Split desktop / centered mobile shell with `logo-white.png` brand panel, `logo.png` mobile header, back-to-home link, and 100% shadcn CSS variables.
+  - `components/LoginForm.tsx`, `components/RegisterForm.tsx`, `components/VerifyOtpForm.tsx` — `"use client"` forms built with `react-hook-form` + `@hookform/resolvers/zod`; `VerifyOtpForm` includes 6-box auto-advancing/pasteable OTP input and 2-minute resend timer.
+  - `index.ts` — Public barrel exporting `AuthShell`, `LoginForm`, `RegisterForm`, `VerifyOtpForm`.
+- **Libraries & Patterns Used:**
+  - `react-hook-form` + `zod` v4 + `@hookform/resolvers/zod` (`zodResolver`), Next.js `useRouter` / `useSearchParams`, `<Suspense>` boundary, `Button` from `@/components/ui/button`, `lucide-react`, 100% shadcn CSS variable tokens.
+- **Architecture Decisions & Problems Prevented:**
+  - **Decision:** Use `react-hook-form` + `zodResolver` with `normalizeDigits` transform in `schemas/auth.schemas.ts`.
+  - **Problem Prevented:** Prevents full-form re-renders on every keystroke, avoids duplicated validation logic, and accepts Persian/Arabic keyboard digits (`۰-۹`) seamlessly without rejecting valid Iranian mobile numbers or OTP codes.
+  - **Decision:** Isolate mock API calls inside `services/auth.service.ts` and wrap `VerifyOtpForm` in `<Suspense>` in `app/(auth)/verify-otp/page.tsx`.
+  - **Problem Prevented:** Enables swapping in real backend endpoints later in a single file (`auth.service.ts`), and prevents Next.js 16 static prerender failures when using `useSearchParams()`.
+- **Backend Endpoints Consumed (from `agent/documentation.md`):**
+  - Pending backend spec (will replace placeholder functions in `features/auth/services/auth.service.ts`).
+
 ---
 
 ## 4. Entry Template (For Each New Feature / Major Change)
