@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CalendarCheck2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -6,21 +7,30 @@ import { MobileMenu } from "./MobileMenu";
 
 export function LandingHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-6 lg:px-8">
-        {/* Brand */}
-        <a href="#" className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-bold tracking-tight text-primary-foreground shadow-xs">
-            د.م
-          </span>
-          <div className="flex flex-col">
-            <span className="text-base font-bold leading-tight text-foreground">
-              {CLINIC_INFO.doctorName}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              جراحی زیبایی و ترمیمی بینی
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-6 lg:px-8">
+        {/* Brand Logo (auto switches between logo.png and logo-white.png in dark mode) */}
+        <a
+          href="#"
+          className="flex items-center"
+          aria-label={`صفحه اصلی کلینیک ${CLINIC_INFO.doctorName}`}
+        >
+          <Image
+            src="/logo.png"
+            alt={`لوگو ${CLINIC_INFO.doctorName}`}
+            width={160}
+            height={60}
+            priority
+            className="h-12 w-auto object-contain dark:hidden sm:h-13"
+          />
+          <Image
+            src="/logo-white.png"
+            alt={`لوگو ${CLINIC_INFO.doctorName}`}
+            width={160}
+            height={60}
+            priority
+            className="hidden h-12 w-auto object-contain dark:block sm:h-13"
+          />
         </a>
 
         {/* Desktop Nav */}
@@ -29,7 +39,7 @@ export function LandingHeader() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+              className="text-sm font-medium text-foreground/80 transition-colors hover:text-brand"
             >
               {item.label}
             </a>

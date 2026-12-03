@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   ArrowLeft,
   CalendarCheck2,
@@ -12,18 +13,18 @@ import { CLINIC_INFO, HERO_STATS } from "../data/landing-content";
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden pb-18 pt-12 sm:pb-24 sm:pt-18 lg:pt-22">
-      {/* Subtle ambient background accents */}
+    <section className="relative overflow-hidden pb-18 pt-10 sm:pb-24 sm:pt-16 lg:pt-20">
+      {/* Subtle brand-tinted ambient glow using CSS variables */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gold-soft/80 blur-3xl"
+        className="pointer-events-none absolute -top-28 left-1/2 -z-10 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-brand-soft/90 blur-3xl"
       />
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Right Column (Text in RTL) */}
         <div className="flex flex-col items-start lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold-soft px-3.5 py-1.5 text-xs font-medium text-primary">
-            <Sparkles className="size-3.5 text-gold" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1.5 text-xs font-medium text-primary">
+            <Sparkles className="size-3.5 text-brand" />
             <span>
               کلینیک تخصصی {CLINIC_INFO.specialty} • {CLINIC_INFO.city}
             </span>
@@ -31,7 +32,7 @@ export function HeroSection() {
 
           <h1 className="mt-6 text-3xl font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.28]">
             جراحی زیبایی بینی با تکیه بر{" "}
-            <span className="text-primary underline decoration-gold/50 decoration-2 underline-offset-8">
+            <span className="text-brand underline decoration-brand-bright/50 decoration-2 underline-offset-8">
               تناسب طبیعی چهره
             </span>{" "}
             و تنفس سالم
@@ -83,83 +84,58 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Left Column (Editorial Visual Showcase Card in RTL) */}
+        {/* Left Column (Doctor Portrait + Key Pillars Card in RTL) */}
         <div className="lg:col-span-5">
-          <div className="relative rounded-3xl border border-border bg-card p-6 shadow-xl shadow-primary/5 sm:p-8">
-            {/* Top Clinic Card Header */}
-            <div className="flex items-center justify-between border-b border-border pb-5">
-              <div>
-                <p className="text-xs font-medium text-gold">
-                  استاندارد جراحی مدرن
-                </p>
-                <h2 className="mt-1 text-lg font-bold text-foreground">
-                  رویکرد سه‌گانه {CLINIC_INFO.doctorName}
-                </h2>
-              </div>
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                <ShieldCheck className="size-5" />
-              </span>
-            </div>
-
-            {/* 3 Pillars */}
-            <div className="mt-6 space-y-4">
-              <div className="flex items-start gap-3.5 rounded-2xl bg-background p-4">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
-                  <Sparkles className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">
-                    طراحی متناسب با نسبت‌های چهره
-                  </h3>
-                  <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                    پرهیز از فرم‌های تکراری و مصنوعی؛ ایجاد هماهنگی دقیق میان
-                    بینی، لب، پیشانی و چانه.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5 rounded-2xl bg-background p-4">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
-                  <Wind className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">
-                    حفظ و تقویت راه هوایی
-                  </h3>
-                  <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                    اصلاح هم‌زمان انحراف تیغه و تقویت ساختار دریچه‌های تنفسی در
-                    حین جراحی زیبایی.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5 rounded-2xl bg-background p-4">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
-                  <CheckCircle2 className="size-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground">
-                    کبودی و نقاهت حداقلی
-                  </h3>
-                  <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                    بهره‌گیری از روش‌های ظریف و کم‌تهاجمی برای بازگشت سریع‌تر به
-                    زندگی روزمره.
-                  </p>
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xl shadow-primary/8">
+            {/* Portrait Frame */}
+            <div className="relative aspect-[4/4.1] w-full overflow-hidden bg-secondary">
+              <Image
+                src="/dr.moataghedi.png"
+                alt={`${CLINIC_INFO.doctorName} — ${CLINIC_INFO.specialty}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover object-top"
+              />
+              {/* Bottom gradient overlay using primary theme token */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/95 via-primary/55 to-transparent px-6 pb-5 pt-16 text-primary-foreground">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-base font-extrabold">
+                      {CLINIC_INFO.doctorName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-primary-foreground/85">
+                      جراح پلاستیک و زیبایی بینی
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-foreground shadow-xs">
+                    <ShieldCheck className="size-3.5" />
+                    <span>تخصصی</span>
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Clinic Hours Pill */}
-            <div className="mt-6 flex items-center justify-between rounded-2xl bg-primary px-4 py-3.5 text-primary-foreground">
-              <div className="flex items-center gap-2.5">
-                <span className="size-2.5 rounded-full bg-gold" />
-                <span className="text-xs font-medium">
-                  پذیرش مشاوره حضوری و آنلاین
+            {/* Compact 3-Pillar Strip */}
+            <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border bg-card px-2 py-4 text-center">
+              <div className="flex flex-col items-center gap-1.5 px-2">
+                <Sparkles className="size-4 text-brand" />
+                <span className="text-xs font-semibold text-foreground">
+                  فرم طبیعی
                 </span>
               </div>
-              <span className="text-xs text-primary-foreground/80">
-                {CLINIC_INFO.city}
-              </span>
+              <div className="flex flex-col items-center gap-1.5 px-2">
+                <Wind className="size-4 text-brand" />
+                <span className="text-xs font-semibold text-foreground">
+                  تنفس سالم
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-1.5 px-2">
+                <CheckCircle2 className="size-4 text-brand" />
+                <span className="text-xs font-semibold text-foreground">
+                  نقاهت کوتاه
+                </span>
+              </div>
             </div>
           </div>
         </div>

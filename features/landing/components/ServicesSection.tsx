@@ -9,7 +9,7 @@ export function ServicesSection() {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <span className="text-xs font-semibold tracking-wide text-gold">
+          <span className="text-xs font-semibold tracking-wide text-brand">
             خدمات و سبک‌های تخصصی
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -25,7 +25,7 @@ export function ServicesSection() {
           {RHINOPLASTY_SERVICES.map((service) => (
             <article
               key={service.id}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-background/70 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/50 hover:bg-card hover:shadow-lg hover:shadow-primary/5 sm:p-7"
+              className="group flex flex-col justify-between rounded-2xl border border-border bg-background/70 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-card hover:shadow-lg hover:shadow-primary/5 sm:p-7"
             >
               <div>
                 <div className="flex items-start justify-between gap-4">
@@ -40,7 +40,7 @@ export function ServicesSection() {
                       {service.subtitle}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-medium text-primary">
+                  <span className="shrink-0 rounded-full border border-brand/25 bg-brand-soft px-3 py-1 text-xs font-medium text-primary">
                     {service.tag}
                   </span>
                 </div>
@@ -55,7 +55,7 @@ export function ServicesSection() {
                       key={item}
                       className="flex items-center gap-2.5 text-sm text-foreground/90"
                     >
-                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                         <Check className="size-3.5" />
                       </span>
                       <span>{item}</span>
