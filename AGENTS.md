@@ -18,15 +18,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Architecture & Agent Workflow
 
-This project uses a **Feature-Based Architecture** and maintains a dedicated `agent/` knowledge base:
+This project uses a **Feature-Based Architecture** and maintains a dedicated `agent/` folder:
 
 1. **Before designing or writing code**, always read:
-   - `agent/documentation.md` — Project architecture, feature-based folder structure, tech stack, and engineering boundaries.
-   - `agent/frontend.md` — Current implementation log of all built features, architectural decisions, libraries used, problems prevented, and backend API contracts.
-2. **During implementation**, strictly follow the feature-based architecture and rules defined in `agent/documentation.md` (keep `app/` thin, encapsulate domain logic under `features/<feature-name>/`, and import features only through their `index.ts` barrel).
+   - `agent/documentation.md` — Backend & project specification (API endpoints, data models, auth flows, and business rules) to keep frontend and backend fully aligned.
+   - `agent/frontend.md` — Frontend Feature-Based Architecture rules, tech stack, and the living implementation log of all built features, libraries used, and problems prevented.
+2. **During implementation**, strictly follow the Feature-Based Architecture defined in `agent/frontend.md` (keep `app/` thin, encapsulate domain logic under `features/<feature-name>/`, and import features only through their `index.ts` barrel).
 3. **After implementing or modifying any feature, page, or architectural decision**, update `agent/frontend.md` using its entry template so it accurately reflects:
    - Exact routes, feature files, and architecture used
    - Libraries and patterns chosen
    - Why each choice was made and what specific problems it prevents
-   - Backend API contracts consumed
+   - Backend endpoints consumed from `agent/documentation.md`
 
