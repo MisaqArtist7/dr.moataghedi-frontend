@@ -1,59 +1,59 @@
 import type {
-  AuthServiceResponse,
+  AuthActionResult,
+  AuthFlowMode,
   LoginPayload,
   RegisterPayload,
   VerifyOtpPayload,
 } from "../types/auth.types";
 
-const MOCK_DELAY_MS = 450;
+/**
+ * Placeholder auth services while backend endpoints are under development.
+ * Replace each implementation with real API calls once `agent/documentation.md`
+ * specifies the auth endpoints and token/cookie strategy.
+ */
 
-function sleep(ms: number) {
+const SIMULATED_DELAY_MS = 450;
+
+function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Placeholder auth service until backend endpoints are added to `agent/documentation.md`.
- * Replace the body of each function with real API client calls when backend is ready.
- */
 export async function requestLoginOtp(
   payload: LoginPayload
-): Promise<AuthServiceResponse> {
-  await sleep(MOCK_DELAY_MS);
+): Promise<AuthActionResult> {
+  await delay(SIMULATED_DELAY_MS);
   return {
     ok: true,
-    message: `کد تایید به شماره ${payload.phone} ارسال شد (حالت پیش‌نمایش).`,
+    message: `کد تایید (حالت پیش‌نمایش) برای شماره ${payload.phone} ارسال شد.`,
   };
 }
 
 export async function requestRegisterOtp(
   payload: RegisterPayload
-): Promise<AuthServiceResponse> {
-  await sleep(MOCK_DELAY_MS);
+): Promise<AuthActionResult> {
+  await delay(SIMULATED_DELAY_MS);
   return {
     ok: true,
-    message: `اطلاعات ثبت اولیه شد و کد تایید به شماره ${payload.phone} ارسال گردید (حالت پیش‌نمایش).`,
+    message: `کد تایید ثبت‌نام (حالت پیش‌نمایش) برای شماره ${payload.phone} ارسال شد.`,
   };
 }
 
 export async function verifyOtpCode(
-  payload: VerifyOtpPayload
-): Promise<AuthServiceResponse> {
-  await sleep(MOCK_DELAY_MS);
+  payload: VerifyOtpPayload & { phone: string; mode: AuthFlowMode }
+): Promise<AuthActionResult> {
+  await delay(SIMULATED_DELAY_MS);
   return {
     ok: true,
-    message:
-      payload.flow === "register"
-        ? "شماره موبایل شما با موفقیت تایید شد. پس از اتصال به سرور، به پنل کاربری هدایت می‌شوید."
-        : "ورود شما با موفقیت تایید شد. پس از اتصال به سرور، به پنل کاربری هدایت می‌شوید.",
+    message: `کد ${payload.code} برای شماره ${payload.phone} در حالت پیش‌نمایش تایید شد. پس از اتصال بکند، ورود نهایی انجام می‌شود.`,
   };
 }
 
 export async function resendOtpCode(
   phone: string
-): Promise<AuthServiceResponse> {
-  await sleep(MOCK_DELAY_MS);
+): Promise<AuthActionResult> {
+  await delay(SIMULATED_DELAY_MS);
   return {
     ok: true,
-    message: `کد تایید جدید به شماره ${phone} ارسال شد (حالت پیش‌نمایش).`,
+    message: `کد تایید مجدداً (حالت پیش‌نمایش) برای ${phone} ارسال شد.`,
   };
 }
