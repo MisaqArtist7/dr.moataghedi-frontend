@@ -36,7 +36,7 @@ export const SITE_INFO = {
   phone: "۰۹۹۱۹۳۹۰۰۰۰",
   hours: "شنبه تا پنجشنبه • ۱۷:۰۰ تا ۲۱:۰۰",
   coordinates: CLINIC_COORDS,
-  mapEmbedUrl: `https://maps.google.com/maps?q=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}&z=16&output=embed`,
+  mapEmbedUrl: `https://maps.google.com/maps?q=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}&z=16&hl=fa&output=embed`,
   googleMapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}`,
   neshanUrl: `https://neshan.org/maps/routing/car/destination/${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}`,
   baladUrl: `https://balad.ir/location?latitude=${CLINIC_COORDS.lat}&longitude=${CLINIC_COORDS.lng}&zoom=16.5`,
