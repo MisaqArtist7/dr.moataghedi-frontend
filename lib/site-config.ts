@@ -6,7 +6,7 @@ export interface SiteNavItem {
   icon: SiteNavIcon;
 }
 
-export type ContactChannelKind = "telegram" | "bale" | "instagram" | "phone";
+export type ContactChannelKind = "whatsapp" | "bale" | "instagram" | "phone";
 
 export interface ContactChannel {
   id: ContactChannelKind;
@@ -20,6 +20,11 @@ export interface ScheduleDay {
   hours: string;
 }
 
+const CLINIC_COORDS = {
+  lat: 35.7642,
+  lng: 51.4255,
+};
+
 export const SITE_INFO = {
   doctorName: "دکتر بابک معتقدی",
   shortName: "دکتر معتقدی",
@@ -30,16 +35,11 @@ export const SITE_INFO = {
     "تهران، خیابان ظفر، بزرگراه مدرس، خیابان دستگردی، پلاک ۳۵۴، ساختمان پزشکان",
   phone: "۰۹۹۱۹۳۹۰۰۰۰",
   hours: "شنبه تا پنجشنبه • ۱۷:۰۰ تا ۲۱:۰۰",
-  googleMapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(
-      "تهران، خیابان ظفر، بزرگراه مدرس، خیابان دستگردی، پلاک ۳۵۴، ساختمان پزشکان"
-    ),
-  neshanUrl:
-    "https://neshan.org/maps/search/" +
-    encodeURIComponent(
-      "تهران خیابان ظفر خیابان دستگردی پلاک ۳۵۴ ساختمان پزشکان"
-    ),
+  coordinates: CLINIC_COORDS,
+  mapEmbedUrl: `https://maps.google.com/maps?q=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}&z=16&output=embed`,
+  googleMapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}`,
+  neshanUrl: `https://neshan.org/maps/routing/car/destination/${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}`,
+  baladUrl: `https://balad.ir/location?latitude=${CLINIC_COORDS.lat}&longitude=${CLINIC_COORDS.lng}&zoom=16.5`,
 };
 
 export const CLINIC_SCHEDULE: ScheduleDay[] = [
@@ -61,9 +61,9 @@ export const SITE_NAV_ITEMS: SiteNavItem[] = [
 
 export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
   {
-    id: "telegram",
-    label: "تلگرام",
-    href: "https://t.me/dr_motaghedi",
+    id: "whatsapp",
+    label: "واتساپ",
+    href: "https://wa.me/989919390000",
     external: true,
   },
   {
@@ -81,7 +81,7 @@ export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: "phone",
     label: "تلفن منشی مطب",
-    href: "tel:+982100000000",
+    href: "tel:+989919390000",
     external: false,
   },
 ];

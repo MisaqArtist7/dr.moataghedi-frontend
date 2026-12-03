@@ -10,19 +10,36 @@ import {
 import { CLINIC_SCHEDULE } from "@/lib/site-config";
 import { CLINIC_INFO } from "../data/landing-content";
 
+const MAP_APPS = [
+  {
+    id: "neshan",
+    label: "مسیریابی با نشان",
+    href: CLINIC_INFO.neshanUrl,
+  },
+  {
+    id: "balad",
+    label: "مسیریابی با بلد",
+    href: CLINIC_INFO.baladUrl,
+  },
+  {
+    id: "google",
+    label: "مسیریابی با گوگل مپ",
+    href: CLINIC_INFO.googleMapsUrl,
+  },
+];
+
 export function ContactCtaSection() {
   return (
     <section id="contact" className="py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-14 lg:px-12">
-          {/* Decorative teal glow from CSS variable */}
+      <div className="mx-auto max-w-6xl space-y-6 px-5 sm:px-6 lg:px-8">
+        {/* Top Banner: Clinic Info + Doctor Schedule */}
+        <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-12 lg:px-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -left-20 -top-20 size-80 rounded-full bg-brand-bright/25 blur-3xl"
           />
 
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left/Top Info & Address */}
             <div className="lg:col-span-7">
               <Image
                 src="/logo-white.png"
@@ -42,11 +59,10 @@ export function ContactCtaSection() {
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-primary-foreground/80 sm:text-base">
                 برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق اطلاعات تماس
-                و مسیریابی زیر اقدام کنید.
+                و نقشه مسیریابی زیر اقدام کنید.
               </p>
 
-              {/* Address & Phone Box */}
-              <div className="mt-7 space-y-4 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs">
+              <div className="mt-6 space-y-4 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs">
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 size-4.5 shrink-0 text-brand-bright" />
                   <div>
@@ -59,52 +75,24 @@ export function ContactCtaSection() {
                   </div>
                 </div>
 
-                {/* Map Navigation Buttons */}
-                <div className="flex flex-wrap items-center gap-2.5 border-t border-primary-foreground/10 pt-3.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-primary-foreground/70">
-                    <Navigation className="size-3.5 text-brand-bright" />
-                    <span>مسیریابی با:</span>
-                  </span>
-                  <a
-                    href={CLINIC_INFO.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary-foreground/12 px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-brand hover:text-brand-foreground"
-                  >
-                    <span>گوگل مپ</span>
-                    <ExternalLink className="size-3" />
-                  </a>
-                  <a
-                    href={CLINIC_INFO.neshanUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary-foreground/12 px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-brand hover:text-brand-foreground"
-                  >
-                    <span>نشان</span>
-                    <ExternalLink className="size-3" />
-                  </a>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 border-t border-primary-foreground/10 pt-3.5">
-                  <div className="flex items-center gap-3">
-                    <Phone className="size-4 shrink-0 text-brand-bright" />
-                    <div>
-                      <p className="text-xs text-primary-foreground/70">
-                        تلفن پذیرش مطب
-                      </p>
-                      <p
-                        dir="ltr"
-                        className="mt-0.5 text-right text-sm font-bold"
-                      >
-                        {CLINIC_INFO.phone}
-                      </p>
-                    </div>
+                <div className="flex items-center gap-3 border-t border-primary-foreground/10 pt-3.5">
+                  <Phone className="size-4 shrink-0 text-brand-bright" />
+                  <div>
+                    <p className="text-xs text-primary-foreground/70">
+                      تلفن پذیرش مطب
+                    </p>
+                    <p
+                      dir="ltr"
+                      className="mt-0.5 text-right text-sm font-bold"
+                    >
+                      {CLINIC_INFO.phone}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right/Schedule Table Card */}
+            {/* Schedule Card */}
             <div className="rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs sm:p-6 lg:col-span-5">
               <div className="flex items-center gap-2.5 border-b border-primary-foreground/12 pb-4">
                 <span className="flex size-9 items-center justify-center rounded-xl bg-brand text-brand-foreground">
@@ -140,6 +128,50 @@ export function ContactCtaSection() {
                 جمعه‌ها و روزهای تعطیل رسمی مطب تعطیل است.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Dedicated Interactive Map & Navigation Apps Card */}
+        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5">
+          <div className="flex flex-col justify-between gap-4 border-b border-border px-6 py-5 sm:flex-row sm:items-center sm:px-8">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <Navigation className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-foreground">
+                  موقعیت مطب روی نقشه و مسیریابی مستقیم
+                </h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  اپلیکیشن مسیریابی دلخواه خود را انتخاب کنید تا مستقیم باز شود
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {MAP_APPS.map((app) => (
+                <a
+                  key={app.id}
+                  href={app.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-primary transition-all duration-200 hover:border-brand hover:bg-brand hover:text-brand-foreground sm:text-sm"
+                >
+                  <span>{app.label}</span>
+                  <ExternalLink className="size-3.5" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative h-72 w-full bg-secondary sm:h-88">
+            <iframe
+              title={`موقعیت مطب ${CLINIC_INFO.doctorName} روی نقشه`}
+              src={CLINIC_INFO.mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="size-full border-0"
+            />
           </div>
         </div>
       </div>
