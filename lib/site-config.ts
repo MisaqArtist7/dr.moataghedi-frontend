@@ -22,12 +22,9 @@ export const SITE_INFO = {
 };
 
 export const SITE_NAV_ITEMS: SiteNavItem[] = [
-  { label: "سبک‌های جراحی", href: "/#services" },
   { label: "درباره دکتر معتقدی", href: "/#about" },
   { label: "مراحل عمل", href: "/#process" },
-  { label: "قبل و بعد عمل", href: "/care-guide" },
-  { label: "سوالات متداول", href: "/#faq" },
-  { label: "تماس و نوبت‌دهی", href: "/#contact" },
+  { label: "سوالات متداول", href: "/care-guide" },
 ];
 
 export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
