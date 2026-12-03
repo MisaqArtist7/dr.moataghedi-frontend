@@ -5,7 +5,7 @@ export function ServicesSection() {
   return (
     <section
       id="services"
-      className="border-t border-border/70 bg-card py-20 sm:py-24"
+      className="border-t border-border/80 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
@@ -25,7 +25,7 @@ export function ServicesSection() {
           {RHINOPLASTY_SERVICES.map((service) => (
             <article
               key={service.id}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-background/70 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-card hover:shadow-lg hover:shadow-primary/5 sm:p-7"
+              className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg hover:shadow-primary/8 sm:p-7"
             >
               <div>
                 <div className="flex items-start justify-between gap-4">

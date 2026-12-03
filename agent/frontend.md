@@ -17,7 +17,7 @@
   - **React `19.3.1`** + **TypeScript `5`** (`strict: true`, path alias `@/*` → `./*`)
   - **Tailwind CSS `4.3.3`** (`@tailwindcss/turbopack`, `tw-animate-css`)
   - **Typography & Direction:** `lang="fa" dir="rtl"` with `Vazirmatn` (`next/font/google`, weights 300–800) mapped to `--font-sans`
-  - **Theme Tokens:** Extracted directly from `public/logo.png` into shadcn CSS variables in `app/globals.css` (`--primary: #002038` deep brand navy, `--brand: #008890` & `--brand-bright: #00b0a8` medical teal, `--brand-soft: #e5f6f6`, `--background: #f7fafb`, with full `.dark` counterparts). Zero hardcoded colors in components.
+  - **Theme Tokens:** Extracted directly from `public/logo.png` into shadcn CSS variables in `app/globals.css` (`--primary: #002038` deep brand navy, `--brand: #008890` & `--brand-bright: #00b0a8` medical teal, `--brand-soft: #dcf2f2`, `--background: #eaf1f4` cool mist canvas for clear separation against pure white `--card: #ffffff` cards & header, with full `.dark` counterparts). Zero hardcoded colors in components.
   - **shadcn (`base-nova`)** on `@base-ui/react` + `lucide-react` (`components.json`, `components/ui/button.tsx`)
   - **Forms & Validation:** `react-hook-form` + `zod` v4 + `@hookform/resolvers`
   - **Utilities:** `lib/utils.ts` (`cn` helper)
@@ -78,7 +78,7 @@ dr.moataghedi-frontend/
 - **Routes:** `/` (`app/page.tsx` — thin Server Component importing only `LandingPage` from `@/features/landing`)
 - **Global Layout & Styling Updates:**
   - `app/layout.tsx` — Configured `lang="fa" dir="rtl"`, `Vazirmatn` Google Font (`--font-vazirmatn`), and Persian SEO metadata for Dr. Moataghedi Rhinoplasty Clinic.
-  - `app/globals.css` — Defined shadcn semantic CSS variables extracted from `public/logo.png` (`--primary: #002038`, `--brand: #008890`, `--brand-bright: #00b0a8`, `--brand-soft: #e5f6f6`, `--background: #f7fafb`, plus `.dark` tokens) and mapped `--font-sans` to `Vazirmatn`.
+  - `app/globals.css` — Defined shadcn semantic CSS variables extracted from `public/logo.png` (`--primary: #002038`, `--brand: #008890`, `--brand-bright: #00b0a8`, `--brand-soft: #dcf2f2`, `--background: #eaf1f4`, `--card: #ffffff`, plus `.dark` tokens) and mapped `--font-sans` to `Vazirmatn`.
 - **Brand Assets Integrated (`public/`):**
   - `public/logo.png` & `public/logo-white.png` (`2048×768`) — Rendered via `next/image` in `LandingHeader` (light/dark switch), `ContactCtaSection`, and `LandingFooter` (on `bg-primary`).
   - `public/dr.moataghedi.png` (`1254×1254`) — Rendered via `next/image` (`fill`, `priority`) inside the framed portrait showcase card in `HeroSection`.

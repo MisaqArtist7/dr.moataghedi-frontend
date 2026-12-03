@@ -54,7 +54,7 @@
 
 :root {
   /* Extracted directly from Dr. Motaghedi brand logo (#002038 navy + #008890/#00B0A8 teal) */
-  --background: #f7fafb;
+  --background: #eaf1f4;
   --foreground: #071d2e;
   --card: #ffffff;
   --card-foreground: #071d2e;
@@ -62,19 +62,19 @@
   --popover-foreground: #071d2e;
   --primary: #002038;
   --primary-foreground: #f7fafb;
-  --secondary: #ebf4f6;
+  --secondary: #dfeaee;
   --secondary-foreground: #002038;
-  --muted: #eef5f7;
-  --muted-foreground: #4c6473;
-  --accent: #e1f2f3;
+  --muted: #e2ecf0;
+  --muted-foreground: #465f6e;
+  --accent: #d7ecee;
   --accent-foreground: #002038;
   --brand: #008890;
   --brand-foreground: #ffffff;
   --brand-bright: #00b0a8;
-  --brand-soft: #e5f6f6;
+  --brand-soft: #dcf2f2;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #d8e6eb;
-  --input: #d8e6eb;
+  --border: #cddce3;
+  --input: #cddce3;
   --ring: #008890;
   --chart-1: #002038;
   --chart-2: #008890;

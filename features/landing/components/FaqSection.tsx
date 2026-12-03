@@ -5,7 +5,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-t border-border/70 bg-card/60 py-20 sm:py-24"
+      className="border-t border-border/80 bg-secondary/45 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
         <div className="text-center">

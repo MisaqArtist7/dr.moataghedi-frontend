@@ -4,7 +4,7 @@ export function ProcessSection() {
   return (
     <section
       id="process"
-      className="border-y border-border/70 bg-card py-20 sm:py-24"
+      className="border-y border-border/80 bg-secondary/50 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -24,7 +24,7 @@ export function ProcessSection() {
           {JOURNEY_STEPS.map((item) => (
             <div
               key={item.step}
-              className="relative flex flex-col rounded-2xl border border-border bg-background/70 p-6 transition-colors hover:border-brand/45"
+              className="relative flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-colors hover:border-brand/45"
             >
               <span className="inline-flex w-fit items-center justify-center rounded-xl bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
                 مرحله {item.step}
