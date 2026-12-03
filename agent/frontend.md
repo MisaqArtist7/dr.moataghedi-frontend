@@ -165,6 +165,23 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/documentation.md`):**
   - Pending backend spec (will replace placeholder functions in `features/auth/services/auth.service.ts`).
 
+### Feature: `gallery` (Before/After Rhinoplasty Results Gallery)
+- **Date / Status:** 2026-12-03 — Implemented (Static MVP with image-ready placeholders; awaiting backend gallery media endpoints)
+- **Routes:** `/gallery` (`app/(public)/gallery/page.tsx` — thin Server Component with SEO metadata inside the `(public)` route group so it shares `SiteHeader`, `SiteFooter`, and `FloatingContactDial`)
+- **Feature Directory:** `features/gallery/`
+  - `types/gallery.types.ts` — `GalleryCategory`, `GalleryCategoryOption`, `GalleryCaseItem` (with optional `beforeImage` / `afterImage` URL fields ready for backend/CDN images).
+  - `data/gallery-content.ts` — 5 filter categories (`all`, `natural`, `semi-fantasy`, `revision`, `septorhinoplasty`) and 6 rhinoplasty sample cases.
+  - `components/GalleryGrid.tsx` — `"use client"` interactive category filter tabs, before/after comparison cards (gracefully switching between `next/image` and a refined placeholder frame when image URLs are not yet set), and an accessible detail modal (`role="dialog"`, Escape/backdrop close).
+  - `components/GalleryPage.tsx` — Server Component page layout with header, `<GalleryGrid />`, and privacy/consultation CTA banner.
+  - `index.ts` — Public barrel exporting only `GalleryPage`.
+- **Libraries & Patterns Used:**
+  - Next.js App Router (`next/image`, `next/link`, Route `Metadata`), RSC page wrapper with a single `"use client"` leaf (`GalleryGrid`), `lucide-react` icons, and 100% shadcn CSS variable tokens.
+- **Architecture Decisions & Problems Prevented:**
+  - **Decision:** Placed `/gallery` under `app/(public)/` and designed `GalleryCaseItem` with optional `beforeImage` / `afterImage` fields plus graceful fallback frames.
+  - **Problem Prevented:** Automatically shares the persistent header/footer/speed-dial without duplication, prevents broken image icons before real clinic photos are uploaded, and lets backend API integration drop in cleanly later.
+- **Backend Endpoints Consumed (from `agent/documentation.md`):**
+  - Pending backend gallery/media endpoints.
+
 ---
 
 ## 4. Entry Template (For Each New Feature / Major Change)

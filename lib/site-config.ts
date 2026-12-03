@@ -1,4 +1,4 @@
-export type SiteNavIcon = "home" | "about" | "process" | "faq";
+export type SiteNavIcon = "home" | "about" | "process" | "gallery" | "faq";
 
 export interface SiteNavItem {
   label: string;
@@ -28,6 +28,7 @@ export const SITE_NAV_ITEMS: SiteNavItem[] = [
   { label: "صفحه اصلی", href: "/", icon: "home" },
   { label: "درباره دکتر معتقدی", href: "/#about", icon: "about" },
   { label: "مراحل عمل", href: "/#process", icon: "process" },
+  { label: "گالری", href: "/gallery", icon: "gallery" },
   { label: "سوالات متداول", href: "/care-guide", icon: "faq" },
 ];
 
