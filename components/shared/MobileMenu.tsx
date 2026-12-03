@@ -42,10 +42,10 @@ export function MobileMenu({ items }: MobileMenuProps) {
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors",
                     active
-                      ? "border-brand/50 bg-brand-soft font-bold text-primary"
-                      : "border-transparent font-medium text-foreground/85 hover:bg-muted hover:text-primary"
+                      ? "font-bold text-brand"
+                      : "font-medium text-foreground/80 hover:text-brand"
                   )}
                 >
                   <NavItemIcon
