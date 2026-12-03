@@ -166,11 +166,11 @@ dr.moataghedi-frontend/
   - Pending backend spec (will replace placeholder functions in `features/auth/services/auth.service.ts`).
 
 ### Feature: `gallery` (Before/After Rhinoplasty Results Gallery)
-- **Date / Status:** 2026-12-03 — Implemented (Static MVP with image-ready placeholders; awaiting backend gallery media endpoints)
+- **Date / Status:** 2026-12-03 — Implemented with real clinic photos (`public/gallery/*.jpeg`)
 - **Routes:** `/gallery` (`app/(public)/gallery/page.tsx` — thin Server Component with SEO metadata inside the `(public)` route group so it shares `SiteHeader`, `SiteFooter`, and `FloatingContactDial`)
 - **Feature Directory:** `features/gallery/`
-  - `types/gallery.types.ts` — `GalleryCategory`, `GalleryCategoryOption`, `GalleryCaseItem` (with optional `beforeImage` / `afterImage` URL fields ready for backend/CDN images).
-  - `data/gallery-content.ts` — 5 filter categories (`all`, `natural`, `semi-fantasy`, `revision`, `septorhinoplasty`) and 6 rhinoplasty sample cases.
+  - `types/gallery.types.ts` — `GalleryCategory`, `GalleryCategoryOption`, `GalleryCaseItem` (supporting paired `beforeImage`/`afterImage`, custom `beforeLabel`/`afterLabel`, or single `combinedImage`).
+  - `data/gallery-content.ts` — 5 filter categories (`all`, `natural`, `semi-fantasy`, `revision`, `septorhinoplasty`) and 6 real patient cases wired to all 11 photos in `public/gallery/` (`3+4`, `5+6`, `8+7`, `10+9`, `12+11` recovery comparison, and `1` combined before/after).
   - `components/GalleryGrid.tsx` — `"use client"` interactive category filter tabs, before/after comparison cards (gracefully switching between `next/image` and a refined placeholder frame when image URLs are not yet set), and an accessible detail modal (`role="dialog"`, Escape/backdrop close).
   - `components/GalleryPage.tsx` — Server Component page layout with header, `<GalleryGrid />`, and privacy/consultation CTA banner.
   - `index.ts` — Public barrel exporting only `GalleryPage`.

@@ -17,11 +17,41 @@ function BeforeAfterVisual({
   item: GalleryCaseItem;
   large?: boolean;
 }) {
+  if (item.combinedImage) {
+    return (
+      <div
+        className={cn(
+          "relative overflow-hidden bg-secondary/70",
+          large
+            ? "aspect-[4/3] rounded-2xl border border-border"
+            : "aspect-[4/3]"
+        )}
+      >
+        <Image
+          src={item.combinedImage}
+          alt={`قبل و بعد — ${item.title}`}
+          fill
+          sizes={
+            large
+              ? "(max-width: 768px) 100vw, 640px"
+              : "(max-width: 768px) 100vw, 33vw"
+          }
+          className="object-cover object-top"
+        />
+        <span className="absolute right-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
+          قبل و بعد
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
         "grid grid-cols-2 divide-x divide-x-reverse divide-border overflow-hidden bg-secondary/70",
-        large ? "aspect-[16/9] rounded-2xl border border-border" : "aspect-[16/10]"
+        large
+          ? "aspect-[4/3] rounded-2xl border border-border"
+          : "aspect-[4/3]"
       )}
     >
       {/* Before Side */}
@@ -29,10 +59,14 @@ function BeforeAfterVisual({
         {item.beforeImage ? (
           <Image
             src={item.beforeImage}
-            alt={`قبل از عمل — ${item.title}`}
+            alt={`${item.beforeLabel ?? "قبل از عمل"} — ${item.title}`}
             fill
-            sizes="(max-width: 768px) 50vw, 25vw"
-            className="object-cover"
+            sizes={
+              large
+                ? "(max-width: 768px) 50vw, 320px"
+                : "(max-width: 768px) 50vw, 18vw"
+            }
+            className="object-cover object-center"
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
@@ -43,7 +77,7 @@ function BeforeAfterVisual({
           </div>
         )}
         <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
-          قبل
+          {item.beforeLabel ?? "قبل"}
         </span>
       </div>
 
@@ -52,10 +86,14 @@ function BeforeAfterVisual({
         {item.afterImage ? (
           <Image
             src={item.afterImage}
-            alt={`بعد از عمل — ${item.title}`}
+            alt={`${item.afterLabel ?? "بعد از عمل"} — ${item.title}`}
             fill
-            sizes="(max-width: 768px) 50vw, 25vw"
-            className="object-cover"
+            sizes={
+              large
+                ? "(max-width: 768px) 50vw, 320px"
+                : "(max-width: 768px) 50vw, 18vw"
+            }
+            className="object-cover object-center"
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-primary">
@@ -66,7 +104,7 @@ function BeforeAfterVisual({
           </div>
         )}
         <span className="absolute left-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
-          بعد
+          {item.afterLabel ?? "بعد"}
         </span>
       </div>
     </div>

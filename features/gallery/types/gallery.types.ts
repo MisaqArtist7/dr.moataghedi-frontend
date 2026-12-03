@@ -20,4 +20,7 @@ export interface GalleryCaseItem {
   summary: string;
   beforeImage?: string | null;
   afterImage?: string | null;
+  combinedImage?: string | null;
+  beforeLabel?: string;
+  afterLabel?: string;
 }
