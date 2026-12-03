@@ -13,7 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "سبک‌های جراحی", href: "#services" },
   { label: "درباره دکتر معتقدی", href: "#about" },
   { label: "مراحل عمل", href: "#process" },
-  { label: "نظرات مراجعین", href: "#testimonials" },
+  { label: "قبل و بعد عمل", href: "/care-guide" },
   { label: "سوالات متداول", href: "#faq" },
   { label: "تماس و نوبت‌دهی", href: "#contact" },
 ];

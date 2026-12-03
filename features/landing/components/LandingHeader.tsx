@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CalendarCheck2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -36,13 +37,13 @@ export function LandingHeader() {
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-6 md:flex" aria-label="منوی اصلی">
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className="text-sm font-medium text-foreground/80 transition-colors hover:text-brand"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

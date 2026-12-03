@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,14 +30,14 @@ export function MobileMenu({ items }: MobileMenuProps) {
         <div className="absolute inset-x-0 top-full border-b border-border bg-background/95 px-5 pb-6 pt-4 shadow-lg backdrop-blur-md">
           <nav className="flex flex-col gap-1.5" aria-label="منوی موبایل">
             {items.map((item) => (
-              <a
+              <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-muted hover:text-primary"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">

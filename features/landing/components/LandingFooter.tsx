@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CLINIC_INFO, NAV_ITEMS } from "../data/landing-content";
 
 export function LandingFooter() {
@@ -24,13 +25,13 @@ export function LandingFooter() {
           aria-label="لینک‌های فوتر"
         >
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className="text-xs font-medium text-primary-foreground/75 transition-colors hover:text-brand-bright"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
