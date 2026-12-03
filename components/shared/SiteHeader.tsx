@@ -43,11 +43,11 @@ export function SiteHeader() {
           <Link
             href="/login"
             className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "h-10 rounded-xl border-border bg-card px-4 text-sm font-medium text-foreground"
+              buttonVariants({ variant: "default", size: "lg" }),
+              "h-10 rounded-xl bg-brand px-4 text-sm font-medium text-brand-foreground shadow-xs hover:bg-brand-bright"
             )}
           >
-            <LogIn className="size-4 text-brand" />
+            <LogIn className="size-4" />
             <span>ورود / ثبت‌نام</span>
           </Link>
 

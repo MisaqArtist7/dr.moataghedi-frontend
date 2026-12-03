@@ -49,10 +49,10 @@ export function HeaderNav({ items }: HeaderNavProps) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm transition-all duration-200",
+              "group inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm transition-all duration-200",
               active
-                ? "bg-brand-soft font-bold text-primary ring-1 ring-brand/25"
-                : "font-medium text-foreground/80 hover:bg-muted/80 hover:text-primary"
+                ? "border-brand/50 bg-brand-soft font-bold text-primary shadow-xs"
+                : "border-transparent font-medium text-foreground/80 hover:bg-muted/80 hover:text-primary"
             )}
           >
             <NavItemIcon
@@ -65,12 +65,6 @@ export function HeaderNav({ items }: HeaderNavProps) {
               )}
             />
             <span>{item.label}</span>
-            {active ? (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand"
-              />
-            ) : null}
           </Link>
         );
       })}

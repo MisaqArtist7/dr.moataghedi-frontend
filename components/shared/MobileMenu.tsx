@@ -42,10 +42,10 @@ export function MobileMenu({ items }: MobileMenuProps) {
                   onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
+                    "flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors",
                     active
-                      ? "bg-brand-soft font-bold text-primary ring-1 ring-brand/25"
-                      : "font-medium text-foreground/85 hover:bg-muted hover:text-primary"
+                      ? "border-brand/50 bg-brand-soft font-bold text-primary"
+                      : "border-transparent font-medium text-foreground/85 hover:bg-muted hover:text-primary"
                   )}
                 >
                   <NavItemIcon
@@ -65,8 +65,8 @@ export function MobileMenu({ items }: MobileMenuProps) {
               href="/login"
               onClick={() => setOpen(false)}
               className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 w-full rounded-xl border-border bg-card text-sm"
+                buttonVariants({ variant: "default", size: "lg" }),
+                "h-11 w-full rounded-xl bg-brand text-sm text-brand-foreground hover:bg-brand-bright"
               )}
             >
               ورود / ثبت‌نام
