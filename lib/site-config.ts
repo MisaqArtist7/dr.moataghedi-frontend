@@ -1,6 +1,9 @@
+export type SiteNavIcon = "home" | "about" | "process" | "faq";
+
 export interface SiteNavItem {
   label: string;
   href: string;
+  icon: SiteNavIcon;
 }
 
 export type ContactChannelKind = "telegram" | "bale" | "instagram" | "phone";
@@ -22,9 +25,10 @@ export const SITE_INFO = {
 };
 
 export const SITE_NAV_ITEMS: SiteNavItem[] = [
-  { label: "درباره دکتر معتقدی", href: "/#about" },
-  { label: "مراحل عمل", href: "/#process" },
-  { label: "سوالات متداول", href: "/care-guide" },
+  { label: "صفحه اصلی", href: "/", icon: "home" },
+  { label: "درباره دکتر معتقدی", href: "/#about", icon: "about" },
+  { label: "مراحل عمل", href: "/#process", icon: "process" },
+  { label: "سوالات متداول", href: "/care-guide", icon: "faq" },
 ];
 
 export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [

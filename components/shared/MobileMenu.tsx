@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteNavItem } from "@/lib/site-config";
+import { isNavItemActive, NavItemIcon } from "./HeaderNav";
 
 interface MobileMenuProps {
   items: SiteNavItem[];
@@ -13,6 +15,7 @@ interface MobileMenuProps {
 
 export function MobileMenu({ items }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <div className="md:hidden">
@@ -29,16 +32,33 @@ export function MobileMenu({ items }: MobileMenuProps) {
       {open ? (
         <div className="absolute inset-x-0 top-full border-b border-border bg-card/95 px-5 pb-6 pt-4 shadow-lg backdrop-blur-md">
           <nav className="flex flex-col gap-1.5" aria-label="منوی موبایل">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-muted hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {items.map((item) => {
+              const active = isNavItemActive(pathname, item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
+                    active
+                      ? "bg-brand-soft font-bold text-primary ring-1 ring-brand/25"
+                      : "font-medium text-foreground/85 hover:bg-muted hover:text-primary"
+                  )}
+                >
+                  <NavItemIcon
+                    icon={item.icon}
+                    className={cn(
+                      "size-4 shrink-0",
+                      active ? "text-brand" : "text-muted-foreground"
+                    )}
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
             <Link

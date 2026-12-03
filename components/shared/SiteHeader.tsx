@@ -4,6 +4,7 @@ import { CalendarCheck2, LogIn } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_NAV_ITEMS } from "@/lib/site-config";
+import { HeaderNav } from "./HeaderNav";
 import { MobileMenu } from "./MobileMenu";
 
 export function SiteHeader() {
@@ -34,18 +35,8 @@ export function SiteHeader() {
           />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 md:flex" aria-label="منوی اصلی">
-          {SITE_NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-foreground/80 transition-colors hover:text-brand"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Desktop Nav with Active State & Icons */}
+        <HeaderNav items={SITE_NAV_ITEMS} />
 
         {/* Actions */}
         <div className="hidden items-center gap-2.5 md:flex">
