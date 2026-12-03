@@ -1,8 +1,3 @@
-export interface NavItem {
-  label: string;
-  href: string;
-}
-
 export interface StatItem {
   value: string;
   label: string;
@@ -40,13 +35,4 @@ export interface FaqItem {
   id: string;
   question: string;
   answer: string;
-}
-
-export type ContactChannelKind = "telegram" | "bale" | "instagram" | "phone";
-
-export interface ContactChannel {
-  id: ContactChannelKind;
-  label: string;
-  href: string;
-  external?: boolean;
 }

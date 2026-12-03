@@ -73,9 +73,21 @@ dr.moataghedi-frontend/
 
 ## 3. Implemented Features & Pages
 
+### Shared Public Shell (`app/(public)/layout.tsx` + `components/shared/`)
+- **Date / Status:** 2026-12-03 — Implemented
+- **Route Group:** `app/(public)/layout.tsx` wraps all public routes (`/` and `/care-guide`, plus future public pages) with a persistent header, footer, and Speed Dial without forcing them onto future `(auth)` or `(dashboard)` route groups.
+- **Shared Modules:**
+  - `lib/site-config.ts` — Single source of truth for `SITE_INFO`, `SITE_NAV_ITEMS` (using `/#section` and `/care-guide` so cross-page anchor links always work), and `FLOATING_CONTACT_CHANNELS`.
+  - `components/shared/SiteHeader.tsx` + `components/shared/MobileMenu.tsx` — Persistent sticky white header with light/dark logo (`logo.png` / `logo-white.png`), `next/link` nav, and mobile drawer.
+  - `components/shared/SiteFooter.tsx` — Persistent deep-navy (`bg-primary`) footer with `logo-white.png`.
+  - `components/shared/FloatingContactDial.tsx` — Persistent bottom-left Speed Dial FAB (Phone button expanding upward strictly on button hover/tap with Telegram, Bale, Instagram, and Secretary Phone).
+- **Architecture Decisions & Problems Prevented:**
+  - **Decision:** Extract Header, Footer, and Speed Dial out of `features/landing/` into `components/shared/` and mount them once in `app/(public)/layout.tsx`.
+  - **Problem Prevented:** Eliminates duplicated navigation/footer code across pages, keeps the chrome mounted smoothly without flicker when switching between `/` and `/care-guide`, and isolates public chrome from future `(auth)` / `(dashboard)` layouts.
+
 ### Feature: `landing` (Rhinoplasty Public Home Page)
 - **Date / Status:** 2026-12-03 — Implemented (Static MVP, ready for future backend wiring)
-- **Routes:** `/` (`app/page.tsx` — thin Server Component importing only `LandingPage` from `@/features/landing`)
+- **Routes:** `/` (`app/(public)/page.tsx` — thin Server Component importing only `LandingPage` from `@/features/landing`)
 - **Global Layout & Styling Updates:**
   - `app/layout.tsx` — Configured `lang="fa" dir="rtl"`, `Vazirmatn` Google Font (`--font-vazirmatn`), and Persian SEO metadata for Dr. Moataghedi Rhinoplasty Clinic.
   - `app/globals.css` — Defined shadcn semantic CSS variables extracted from `public/logo.png` (`--primary: #002038`, `--brand: #008890`, `--brand-bright: #00b0a8`, `--brand-soft: #dcf2f2`, `--background: #eaf1f4`, `--card: #ffffff`, plus `.dark` tokens) and mapped `--font-sans` to `Vazirmatn`.
@@ -85,18 +97,14 @@ dr.moataghedi-frontend/
 - **Feature Directory:** `features/landing/`
   - `types/landing.types.ts` — TypeScript interfaces (`NavItem`, `StatItem`, `ServiceItem`, `DoctorHighlight`, `JourneyStep`, `TestimonialItem`, `FaqItem`) designed to cleanly map to future backend DTOs.
   - `data/landing-content.ts` — Centralized Persian clinic copy, rhinoplasty styles (Natural, Semi-Fantasy, Revision, Septorhinoplasty), surgical journey, testimonials, FAQs, and clinic contact info.
-  - `components/LandingHeader.tsx` — Sticky translucent header (RSC) with anchor navigation and consultation CTA.
-  - `components/MobileMenu.tsx` — `"use client"` leaf component for responsive mobile navigation drawer.
-  - `components/HeroSection.tsx` — Editorial RTL hero section with trust metrics and Dr. Moataghedi's 3-pillar rhinoplasty showcase card.
+  - `components/HeroSection.tsx` — Editorial RTL hero section with trust metrics and Dr. Moataghedi's framed portrait showcase card.
   - `components/ServicesSection.tsx` — 4 signature rhinoplasty procedure cards.
   - `components/AboutDoctorSection.tsx` — Surgeon philosophy and 4 medical highlight cards.
   - `components/ProcessSection.tsx` — 4-step patient journey from consultation to recovery.
   - `components/TestimonialsSection.tsx` — Patient stories + before/after gallery placeholder badge.
   - `components/FaqSection.tsx` + `components/FaqAccordion.tsx` — RSC section wrapper with a minimal `"use client"` accordion leaf.
   - `components/ContactCtaSection.tsx` — High-contrast consultation & clinic contact banner.
-  - `components/LandingFooter.tsx` — Minimal RTL clinic footer.
-  - `components/FloatingContactDial.tsx` — `"use client"` bottom-left Speed Dial FAB (Phone trigger expanding upward on hover/tap with Telegram, Bale, Instagram, and Secretary Phone using semantic CSS variables and `dir="ltr"` left-edge alignment).
-  - `components/LandingPage.tsx` — Composes all landing sections.
+  - `components/LandingPage.tsx` — Composes all landing sections (chrome is provided by `app/(public)/layout.tsx`).
   - `index.ts` — Public barrel exporting only `LandingPage`.
 - **Libraries & Patterns Used:**
   - Next.js 16 App Router Server Components + minimal `"use client"` leaves (`MobileMenu`, `FaqAccordion`).
@@ -116,7 +124,7 @@ dr.moataghedi-frontend/
 
 ### Feature: `care-guide` (Pre-Op & Post-Op Rhinoplasty Q&A Page)
 - **Date / Status:** 2026-12-03 — Implemented (Static MVP, ready for future CMS/backend API)
-- **Routes:** `/care-guide` (`app/care-guide/page.tsx` — thin Server Component with SEO metadata importing `CareGuidePage` from `@/features/care-guide`)
+- **Routes:** `/care-guide` (`app/(public)/care-guide/page.tsx` — thin Server Component with SEO metadata importing `CareGuidePage` from `@/features/care-guide`)
 - **Feature Directory:** `features/care-guide/`
   - `types/care-guide.types.ts` — `CarePhase` (`"before" | "after"`), `CareQaItem`, `CarePhaseContent`.
   - `data/care-guide-content.ts` — Structured Persian Q&A and 3 golden tips for both Pre-Op (`before`, 6 Q&As) and Post-Op (`after`, 6 Q&As) rhinoplasty care.
