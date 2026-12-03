@@ -11,16 +11,18 @@
 
 ## 1. Tech Stack & Current Baseline
 
-- **Status:** Initial scaffold ready; awaiting backend/project specification in `agent/documentation.md` before building features.
+- **Status:** Public Rhinoplasty Landing Page (`/`) implemented as the initial `landing` feature; ready for backend specification in `agent/documentation.md` to build auth, appointments, gallery, and patient portal features.
 - **Core Stack:**
   - **Next.js `16.5.0`** (App Router + Turbopack, `cacheComponents: true`, `partialPrefetching: true` in `next.config.ts`)
   - **React `19.3.1`** + **TypeScript `5`** (`strict: true`, path alias `@/*` → `./*`)
   - **Tailwind CSS `4.3.3`** (`@tailwindcss/turbopack`, `tw-animate-css`)
+  - **Typography & Direction:** `lang="fa" dir="rtl"` with `Vazirmatn` (`next/font/google`, weights 300–800) mapped to `--font-sans`
+  - **Theme Tokens:** Warm luxury-medical palette (`#FAF8F5` alabaster background, `#172B27` deep forest-slate primary, `#B59264` champagne-bronze gold accent) in `app/globals.css`
   - **shadcn (`base-nova`)** on `@base-ui/react` + `lucide-react` (`components.json`, `components/ui/button.tsx`)
   - **Forms & Validation:** `react-hook-form` + `zod` v4 + `@hookform/resolvers`
   - **Utilities:** `lib/utils.ts` (`cn` helper)
   - **Package Manager:** `pnpm`
-- **Why this baseline:** Standardizing on `react-hook-form` + `zod` + `shadcn` (`@base-ui/react`) from the start ensures type-safe form validation and accessible, consistent UI primitives across all features, preventing fragmented form logic and styling drift.
+- **Why this baseline:** Standardizing on `react-hook-form` + `zod` + `shadcn` (`@base-ui/react`) and semantic CSS theme tokens from the start ensures type-safe form validation, consistent RTL Persian typography, and accessible UI primitives across all upcoming features, preventing fragmented form logic and styling drift.
 
 ---
 
@@ -71,7 +73,42 @@ dr.moataghedi-frontend/
 
 ## 3. Implemented Features & Pages
 
-*(Logged below as each feature is built.)*
+### Feature: `landing` (Rhinoplasty Public Home Page)
+- **Date / Status:** 2026-12-03 — Implemented (Static MVP, ready for future backend wiring)
+- **Routes:** `/` (`app/page.tsx` — thin Server Component importing only `LandingPage` from `@/features/landing`)
+- **Global Layout & Styling Updates:**
+  - `app/layout.tsx` — Configured `lang="fa" dir="rtl"`, `Vazirmatn` Google Font (`--font-vazirmatn`), and Persian SEO metadata for Dr. Moataghedi Rhinoplasty Clinic.
+  - `app/globals.css` — Defined luxury-medical color tokens (`--background`, `--primary`, `--brand-gold`, `--brand-gold-soft`, `--border`) and mapped `--font-sans` to `Vazirmatn`.
+- **Feature Directory:** `features/landing/`
+  - `types/landing.types.ts` — TypeScript interfaces (`NavItem`, `StatItem`, `ServiceItem`, `DoctorHighlight`, `JourneyStep`, `TestimonialItem`, `FaqItem`) designed to cleanly map to future backend DTOs.
+  - `data/landing-content.ts` — Centralized Persian clinic copy, rhinoplasty styles (Natural, Semi-Fantasy, Revision, Septorhinoplasty), surgical journey, testimonials, FAQs, and clinic contact info.
+  - `components/LandingHeader.tsx` — Sticky translucent header (RSC) with anchor navigation and consultation CTA.
+  - `components/MobileMenu.tsx` — `"use client"` leaf component for responsive mobile navigation drawer.
+  - `components/HeroSection.tsx` — Editorial RTL hero section with trust metrics and Dr. Moataghedi's 3-pillar rhinoplasty showcase card.
+  - `components/ServicesSection.tsx` — 4 signature rhinoplasty procedure cards.
+  - `components/AboutDoctorSection.tsx` — Surgeon philosophy and 4 medical highlight cards.
+  - `components/ProcessSection.tsx` — 4-step patient journey from consultation to recovery.
+  - `components/TestimonialsSection.tsx` — Patient stories + before/after gallery placeholder badge.
+  - `components/FaqSection.tsx` + `components/FaqAccordion.tsx` — RSC section wrapper with a minimal `"use client"` accordion leaf.
+  - `components/ContactCtaSection.tsx` — High-contrast consultation & clinic contact banner.
+  - `components/LandingFooter.tsx` — Minimal RTL clinic footer.
+  - `components/LandingPage.tsx` — Composes all landing sections.
+  - `index.ts` — Public barrel exporting only `LandingPage`.
+- **Libraries & Patterns Used:**
+  - Next.js 16 App Router Server Components + minimal `"use client"` leaves (`MobileMenu`, `FaqAccordion`).
+  - `lucide-react` icons, `buttonVariants` from `@/components/ui/button`, `cn` from `@/lib/utils`, Tailwind CSS v4 semantic theme tokens.
+- **Architecture Decisions & Problems Prevented:**
+  - **Decision:** Keep `app/page.tsx` strictly thin and isolate all landing UI/data/types inside `features/landing/` with a single `index.ts` barrel export.
+  - **Problem Prevented:** Prevents route bloat and cross-feature coupling as auth, booking, and gallery features are added later.
+  - **Decision:** Restrict `"use client"` strictly to `MobileMenu.tsx` and `FaqAccordion.tsx`, and use `buttonVariants()` on `<a>` elements instead of wrapping links in client button components.
+  - **Problem Prevented:** Minimizes client JS bundle size, avoids hydration overhead, and keeps `/` 100% static-prerenderable under Next.js 16 `cacheComponents: true`.
+  - **Decision:** Centralize all copy and structured items in `data/landing-content.ts` backed by interfaces in `types/landing.types.ts`.
+  - **Problem Prevented:** Makes replacing placeholder clinic details (phone/address) or swapping static arrays for backend API services effortless once `agent/documentation.md` is populated.
+- **Backend Endpoints Consumed (from `agent/documentation.md`):**
+  - None yet (static MVP until backend is built).
+- **Notes / Follow-ups:**
+  - Replace placeholder clinic phone/address in `features/landing/data/landing-content.ts` when finalized.
+  - Wire consultation CTA buttons, login/patient portal button, and before/after gallery once backend endpoints are documented in `agent/documentation.md`.
 
 ---
 
