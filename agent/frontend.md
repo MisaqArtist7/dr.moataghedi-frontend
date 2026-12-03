@@ -114,6 +114,25 @@ dr.moataghedi-frontend/
   - Replace placeholder clinic phone/address in `features/landing/data/landing-content.ts` when finalized.
   - Wire consultation CTA buttons, login/patient portal button, and before/after gallery once backend endpoints are documented in `agent/documentation.md`.
 
+### Feature: `care-guide` (Pre-Op & Post-Op Rhinoplasty Q&A Page)
+- **Date / Status:** 2026-12-03 — Implemented (Static MVP, ready for future CMS/backend API)
+- **Routes:** `/care-guide` (`app/care-guide/page.tsx` — thin Server Component with SEO metadata importing `CareGuidePage` from `@/features/care-guide`)
+- **Feature Directory:** `features/care-guide/`
+  - `types/care-guide.types.ts` — `CarePhase` (`"before" | "after"`), `CareQaItem`, `CarePhaseContent`.
+  - `data/care-guide-content.ts` — Structured Persian Q&A and 3 golden tips for both Pre-Op (`before`, 6 Q&As) and Post-Op (`after`, 6 Q&As) rhinoplasty care.
+  - `components/CareGuideTabs.tsx` — `"use client"` interactive two-option phase switcher (`role="tablist"` / `role="tab"` / `role="tabpanel"`), golden tips summary card, and categorized Q&A accordion.
+  - `components/CareGuidePage.tsx` — Server Component layout with logo top bar, back-to-home navigation, page header, `<CareGuideTabs />`, and consultation CTA banner.
+  - `index.ts` — Public barrel exporting only `CareGuidePage`.
+- **Libraries & Patterns Used:**
+  - Next.js App Router (`next/link`, `next/image`, Route `Metadata`), RSC layout with a single `"use client"` leaf (`CareGuideTabs`), `lucide-react` icons, `buttonVariants`, and 100% shadcn CSS variables (zero hardcoded colors).
+- **Architecture Decisions & Problems Prevented:**
+  - **Decision:** Isolated Pre-Op / Post-Op care guide into its own `features/care-guide/` feature module instead of cramming it into `features/landing/`, and linked to it from `NAV_ITEMS` via `next/link`.
+  - **Problem Prevented:** Keeps the landing page focused and fast while giving patients a dedicated, shareable, SEO-indexed `/care-guide` URL that can later pull dynamic Q&As from the backend without refactoring the landing feature.
+  - **Decision:** Used semantic ARIA tablist/tabpanel roles and reset the open accordion item to the first question whenever switching phases.
+  - **Problem Prevented:** Prevents stale accordion state across tab switches and ensures full keyboard/screen-reader accessibility.
+- **Backend Endpoints Consumed (from `agent/documentation.md`):**
+  - None yet (static MVP until backend CMS/FAQ endpoints are defined).
+
 ---
 
 ## 4. Entry Template (For Each New Feature / Major Change)
