@@ -6,7 +6,7 @@ export interface SiteNavItem {
   icon: SiteNavIcon;
 }
 
-export type ContactChannelKind = "whatsapp" | "bale" | "instagram" | "phone";
+export type ContactChannelKind = "bale" | "instagram" | "phone";
 
 export interface ContactChannel {
   id: ContactChannelKind;
@@ -60,12 +60,6 @@ export const SITE_NAV_ITEMS: SiteNavItem[] = [
 ];
 
 export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
-  {
-    id: "whatsapp",
-    label: "واتساپ",
-    href: "https://wa.me/989919390000",
-    external: true,
-  },
   {
     id: "bale",
     label: "بله",

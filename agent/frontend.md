@@ -80,7 +80,7 @@ dr.moataghedi-frontend/
   - `lib/site-config.ts` — Single source of truth for `SITE_INFO` (Dr. Babak Moataghedi's real credentials, Tehran Zafar clinic address, clinic coordinates, embedded map URL, and direct deep-links for Neshan, Balad, and Google Maps), `CLINIC_SCHEDULE` (Sat–Thu 17:00–21:00), `SITE_NAV_ITEMS`, and `FLOATING_CONTACT_CHANNELS`.
   - `components/shared/SiteHeader.tsx` + `components/shared/HeaderNav.tsx` + `components/shared/MobileMenu.tsx` — Persistent sticky white header with light/dark logo (`logo.png` / `logo-white.png`), Lucide nav icons, `usePathname()` active-page pill + bottom brand indicator bar (desktop & mobile), and login/consultation CTAs.
   - `components/shared/SiteFooter.tsx` — Persistent deep-navy (`bg-primary`) footer with `logo-white.png`.
-  - `components/shared/FloatingContactDial.tsx` — Persistent bottom-left Speed Dial FAB (Phone button expanding upward strictly on button hover/tap with WhatsApp, Bale, Instagram, and Secretary Phone).
+  - `components/shared/FloatingContactDial.tsx` — Persistent bottom-left Speed Dial FAB (Phone button expanding upward strictly on button hover/tap with Bale, Instagram, and Secretary Phone).
 - **Architecture Decisions & Problems Prevented:**
   - **Decision:** Extract Header, Footer, and Speed Dial out of `features/landing/` into `components/shared/` and mount them once in `app/(public)/layout.tsx`.
   - **Problem Prevented:** Eliminates duplicated navigation/footer code across pages, keeps the chrome mounted smoothly without flicker when switching between `/` and `/care-guide`, and isolates public chrome from future `(auth)` / `(dashboard)` layouts.
