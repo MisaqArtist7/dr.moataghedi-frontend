@@ -1,4 +1,5 @@
 import type {
+  ContactChannel,
   DoctorHighlight,
   FaqItem,
   JourneyStep,
@@ -196,3 +197,30 @@ export const CLINIC_INFO = {
   phone: "۰۲۱-۰۰۰۰۰۰۰۰",
   hours: "شنبه تا چهارشنبه • ۱۰:۰۰ تا ۱۹:۰۰",
 };
+
+export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
+  {
+    id: "telegram",
+    label: "تلگرام",
+    href: "https://t.me/dr_motaghedi",
+    external: true,
+  },
+  {
+    id: "bale",
+    label: "بله",
+    href: "https://ble.ir/dr_motaghedi",
+    external: true,
+  },
+  {
+    id: "instagram",
+    label: "اینستاگرام",
+    href: "https://instagram.com/dr_motaghedi",
+    external: true,
+  },
+  {
+    id: "phone",
+    label: "تلفن منشی مطب",
+    href: "tel:+982100000000",
+    external: false,
+  },
+];

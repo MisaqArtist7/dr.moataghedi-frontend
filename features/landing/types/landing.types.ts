@@ -41,3 +41,12 @@ export interface FaqItem {
   question: string;
   answer: string;
 }
+
+export type ContactChannelKind = "telegram" | "bale" | "instagram" | "phone";
+
+export interface ContactChannel {
+  id: ContactChannelKind;
+  label: string;
+  href: string;
+  external?: boolean;
+}

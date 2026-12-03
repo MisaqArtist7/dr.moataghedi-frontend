@@ -1,6 +1,7 @@
 import { AboutDoctorSection } from "./AboutDoctorSection";
 import { ContactCtaSection } from "./ContactCtaSection";
 import { FaqSection } from "./FaqSection";
+import { FloatingContactDial } from "./FloatingContactDial";
 import { HeroSection } from "./HeroSection";
 import { LandingFooter } from "./LandingFooter";
 import { LandingHeader } from "./LandingHeader";
@@ -22,6 +23,7 @@ export function LandingPage() {
         <ContactCtaSection />
       </main>
       <LandingFooter />
+      <FloatingContactDial />
     </div>
   );
 }
