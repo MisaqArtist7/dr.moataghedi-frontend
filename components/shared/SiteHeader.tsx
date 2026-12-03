@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck2 } from "lucide-react";
+import { CalendarCheck2, LogIn } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_NAV_ITEMS } from "@/lib/site-config";
@@ -49,6 +49,17 @@ export function SiteHeader() {
 
         {/* Actions */}
         <div className="hidden items-center gap-2.5 md:flex">
+          <Link
+            href="/login"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-10 rounded-xl border-border bg-card px-4 text-sm font-medium text-foreground"
+            )}
+          >
+            <LogIn className="size-4 text-brand" />
+            <span>ورود / ثبت‌نام</span>
+          </Link>
+
           <Link
             href="/#contact"
             className={cn(

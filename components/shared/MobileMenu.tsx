@@ -42,6 +42,16 @@ export function MobileMenu({ items }: MobileMenuProps) {
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
             <Link
+              href="/login"
+              onClick={() => setOpen(false)}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "h-11 w-full rounded-xl border-border bg-card text-sm"
+              )}
+            >
+              ورود / ثبت‌نام
+            </Link>
+            <Link
               href="/#contact"
               onClick={() => setOpen(false)}
               className={cn(
