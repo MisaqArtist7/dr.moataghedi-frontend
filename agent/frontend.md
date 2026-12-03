@@ -95,6 +95,7 @@ dr.moataghedi-frontend/
   - `components/FaqSection.tsx` + `components/FaqAccordion.tsx` — RSC section wrapper with a minimal `"use client"` accordion leaf.
   - `components/ContactCtaSection.tsx` — High-contrast consultation & clinic contact banner.
   - `components/LandingFooter.tsx` — Minimal RTL clinic footer.
+  - `components/FloatingContactDial.tsx` — `"use client"` bottom-left Speed Dial FAB (Phone trigger expanding upward on hover/tap with Telegram, Bale, Instagram, and Secretary Phone using semantic CSS variables and `dir="ltr"` left-edge alignment).
   - `components/LandingPage.tsx` — Composes all landing sections.
   - `index.ts` — Public barrel exporting only `LandingPage`.
 - **Libraries & Patterns Used:**
@@ -103,7 +104,7 @@ dr.moataghedi-frontend/
 - **Architecture Decisions & Problems Prevented:**
   - **Decision:** Keep `app/page.tsx` strictly thin and isolate all landing UI/data/types inside `features/landing/` with a single `index.ts` barrel export.
   - **Problem Prevented:** Prevents route bloat and cross-feature coupling as auth, booking, and gallery features are added later.
-  - **Decision:** Restrict `"use client"` strictly to `MobileMenu.tsx` and `FaqAccordion.tsx`, and use `buttonVariants()` on `<a>` elements instead of wrapping links in client button components.
+  - **Decision:** Restrict `"use client"` strictly to `MobileMenu.tsx`, `FaqAccordion.tsx`, and `FloatingContactDial.tsx`, and use `buttonVariants()` on `<a>` elements instead of wrapping links in client button components.
   - **Problem Prevented:** Minimizes client JS bundle size, avoids hydration overhead, and keeps `/` 100% static-prerenderable under Next.js 16 `cacheComponents: true`.
   - **Decision:** Keep all colors strictly inside shadcn CSS variables in `app/globals.css` (`--primary`, `--brand`, `--brand-bright`, `--brand-soft`, `--background`, `--card`, `--border`, etc.) with zero hardcoded hex or raw Tailwind color classes in components.
   - **Problem Prevented:** Prevents color drift across features, guarantees full alignment with the Dr. Motaghedi logo palette, and enables seamless dark-mode or future rebranding from a single file.

@@ -68,16 +68,15 @@ export function FloatingContactDial() {
   return (
     <div
       dir="ltr"
-      className="fixed bottom-5 left-5 z-50 flex flex-col items-start sm:bottom-6 sm:left-6"
-      onMouseEnter={() => setIsOpen(true)}
+      className="fixed bottom-5 left-5 z-50 sm:bottom-6 sm:left-6"
       onMouseLeave={() => setIsOpen(false)}
     >
-      {/* Upward Speed-Dial Menu (pb-3 keeps hover bridge unbroken) */}
+      {/* Upward Speed-Dial Menu (positioned above trigger; pb-3 keeps hover bridge unbroken when open) */}
       <div
         role="menu"
         aria-label="راه‌های ارتباط سریع با کلینیک"
         className={cn(
-          "flex flex-col items-start gap-2.5 pb-3 transition-all duration-200 ease-out",
+          "absolute bottom-full left-0 flex flex-col items-start gap-2.5 pb-3 transition-all duration-200 ease-out",
           isOpen
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
@@ -96,17 +95,17 @@ export function FloatingContactDial() {
                 ? `${(FLOATING_CONTACT_CHANNELS.length - 1 - index) * 35}ms`
                 : "0ms",
             }}
-            className="group/item flex items-center gap-2.5 transition-all duration-200"
+            className="group/item flex cursor-pointer items-center gap-2.5 transition-all duration-200"
           >
             {/* Circular Icon Button */}
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary shadow-md shadow-primary/10 transition-all duration-200 group-hover/item:scale-105 group-hover/item:border-brand group-hover/item:bg-brand group-hover/item:text-brand-foreground">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary shadow-md shadow-primary/10 transition-all duration-200 group-hover/item:scale-115 group-hover/item:border-brand group-hover/item:bg-brand group-hover/item:text-brand-foreground">
               <ChannelIcon kind={channel.id} />
             </span>
 
             {/* Label Pill (to the right of icon so it stays inside viewport on bottom-left) */}
             <span
               dir="rtl"
-              className="whitespace-nowrap rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-md shadow-primary/10 transition-colors group-hover/item:border-brand/40 group-hover/item:text-brand"
+              className="origin-left whitespace-nowrap rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-md shadow-primary/10 transition-all duration-200 group-hover/item:scale-105 group-hover/item:border-brand/40 group-hover/item:text-brand"
             >
               {channel.label}
             </span>
@@ -114,18 +113,19 @@ export function FloatingContactDial() {
         ))}
       </div>
 
-      {/* Main Floating Phone Button */}
+      {/* Main Floating Phone Button (hover trigger is strictly on the button itself) */}
       <button
         type="button"
+        onMouseEnter={() => setIsOpen(true)}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-label="راه‌های ارتباطی و تماس با مطب"
-        className="group relative flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 ring-4 ring-brand/20 transition-all duration-200 hover:scale-105 hover:bg-brand hover:text-brand-foreground hover:ring-brand/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="group relative flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 ring-4 ring-brand/20 transition-all duration-200 hover:scale-105 hover:bg-brand hover:text-brand-foreground hover:ring-brand/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
       >
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 -z-10 rounded-full bg-brand-bright/30 transition-opacity",
+            "pointer-events-none absolute inset-0 -z-10 rounded-full bg-brand-bright/30 transition-opacity",
             isOpen ? "opacity-0" : "animate-ping opacity-75"
           )}
         />
