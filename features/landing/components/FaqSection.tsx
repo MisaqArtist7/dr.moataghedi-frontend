@@ -9,7 +9,7 @@ export function FaqSection() {
     >
       <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
         <div className="text-center">
-          <span className="text-xs font-semibold tracking-wide text-gold">
+          <span className="text-xs font-semibold tracking-wide text-brand">
             پاسخ به پرسش‌های پرتکرار
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">

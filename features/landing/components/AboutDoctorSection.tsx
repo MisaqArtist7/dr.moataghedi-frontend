@@ -8,7 +8,7 @@ export function AboutDoctorSection() {
     <section id="about" className="py-20 sm:py-24">
       <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-5">
-          <span className="text-xs font-semibold tracking-wide text-gold">
+          <span className="text-xs font-semibold tracking-wide text-brand">
             فلسفه جراحی و تخصص
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-3xl">
@@ -21,7 +21,7 @@ export function AboutDoctorSection() {
             بلکه رسیدن به زیباترین نسخه طبیعی چهره خود شماست.
           </p>
 
-          <div className="mt-7 rounded-2xl border border-gold/30 bg-gold-soft/70 p-5">
+          <div className="mt-7 rounded-2xl border border-brand/25 bg-brand-soft/80 p-5">
             <p className="text-sm font-semibold text-primary">
               «بهترین نتیجه رینوپلاستی زمانی است که اطرافیان متوجه زیبایی و
               تناسب بیشتر چهره شما شوند، بی‌آنکه نشانی از جراحی مصنوعی ببینند.»
@@ -38,9 +38,9 @@ export function AboutDoctorSection() {
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-gold/50"
+                className="rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-brand/50"
               >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
                   <Icon className="size-5" />
                 </span>
                 <h3 className="mt-4 text-base font-bold text-foreground">

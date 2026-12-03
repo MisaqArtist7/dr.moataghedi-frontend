@@ -1,22 +1,23 @@
+import Image from "next/image";
 import { CLINIC_INFO, NAV_ITEMS } from "../data/landing-content";
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-border bg-card py-10">
+    <footer className="border-t border-primary-foreground/10 bg-primary py-10 text-primary-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-5 text-center sm:px-6 md:flex-row md:text-right lg:px-8">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground">
-            د.م
-          </span>
-          <div>
-            <p className="text-sm font-bold text-foreground">
-              کلینیک {CLINIC_INFO.doctorName}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {CLINIC_INFO.specialty}
-            </p>
-          </div>
-        </div>
+        <a
+          href="#"
+          className="flex items-center"
+          aria-label={`کلینیک ${CLINIC_INFO.doctorName}`}
+        >
+          <Image
+            src="/logo-white.png"
+            alt={`لوگو ${CLINIC_INFO.doctorName}`}
+            width={150}
+            height={56}
+            className="h-11 w-auto object-contain"
+          />
+        </a>
 
         <nav
           className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
@@ -26,14 +27,14 @@ export function LandingFooter() {
             <a
               key={item.href}
               href={item.href}
-              className="text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+              className="text-xs font-medium text-primary-foreground/75 transition-colors hover:text-brand-bright"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-primary-foreground/70">
           © ۱۴۰۵ کلینیک {CLINIC_INFO.doctorName} — تمامی حقوق محفوظ است.
         </p>
       </div>

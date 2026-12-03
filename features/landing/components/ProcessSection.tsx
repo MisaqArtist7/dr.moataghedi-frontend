@@ -8,7 +8,7 @@ export function ProcessSection() {
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold tracking-wide text-gold">
+          <span className="text-xs font-semibold tracking-wide text-brand">
             مسیر شفاف درمان
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -24,7 +24,7 @@ export function ProcessSection() {
           {JOURNEY_STEPS.map((item) => (
             <div
               key={item.step}
-              className="relative flex flex-col rounded-2xl border border-border bg-background/70 p-6"
+              className="relative flex flex-col rounded-2xl border border-border bg-background/70 p-6 transition-colors hover:border-brand/45"
             >
               <span className="inline-flex w-fit items-center justify-center rounded-xl bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
                 مرحله {item.step}

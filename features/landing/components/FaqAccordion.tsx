@@ -19,7 +19,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-gold/40"
+            className="overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brand/45"
           >
             <button
               type="button"
@@ -31,7 +31,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               <ChevronDown
                 className={cn(
                   "size-5 shrink-0 text-muted-foreground transition-transform duration-200",
-                  isOpen && "rotate-180 text-primary"
+                  isOpen && "rotate-180 text-brand"
                 )}
               />
             </button>
