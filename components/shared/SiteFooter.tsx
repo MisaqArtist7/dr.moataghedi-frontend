@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SITE_INFO, SITE_NAV_ITEMS } from "@/lib/site-config";
+import { ScrollToTopButton } from "./ScrollToTopButton";
 
 export function SiteFooter() {
   return (
@@ -35,9 +36,12 @@ export function SiteFooter() {
           ))}
         </nav>
 
-        <p className="text-xs text-primary-foreground/70 dark:text-muted-foreground">
-          © ۱۴۰۵ کلینیک {SITE_INFO.doctorName} — تمامی حقوق محفوظ است.
-        </p>
+        <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <p className="text-xs text-primary-foreground/70 dark:text-muted-foreground">
+            © ۱۴۰۵ کلینیک {SITE_INFO.doctorName} — تمامی حقوق محفوظ است.
+          </p>
+          <ScrollToTopButton />
+        </div>
       </div>
     </footer>
   );
