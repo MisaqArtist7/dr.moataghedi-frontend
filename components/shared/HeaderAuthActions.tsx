@@ -1,33 +1,134 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck2, LogIn, LogOut, UserRound } from "lucide-react";
+import {
+  CalendarCheck2,
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  UserRound,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./ThemeToggle";
+
+const ROLE_LABELS = {
+  SUPER_ADMIN: "مدیر سیستم",
+  SECRETARY: "منشی مطب",
+  USER: "مراجع",
+} as const;
 
 export function HeaderAuthActions() {
   const { user, isLoading, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="hidden items-center gap-2.5 md:flex">
+      <ThemeToggle />
+
       {!isLoading && user ? (
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background px-3.5 text-xs font-bold text-primary">
+        <div ref={dropdownRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            className={cn(
+              "inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-card px-3.5 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand",
+              menuOpen ? "border-brand/60 text-brand" : "border-border"
+            )}
+          >
             <UserRound className="size-4 text-brand" />
             <span className="max-w-32 truncate">
               {user.fullName || user.phone}
             </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            title="خروج از حساب کاربری"
-            aria-label="خروج از حساب کاربری"
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-          >
-            <LogOut className="size-4" />
+            <ChevronDown
+              className={cn(
+                "size-4 text-muted-foreground transition-transform duration-200",
+                menuOpen && "rotate-180 text-brand"
+              )}
+            />
           </button>
+
+          {menuOpen ? (
+            <div
+              role="menu"
+              aria-label="منوی حساب کاربری"
+              className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-primary/10"
+            >
+              {/* User Summary Header */}
+              <div className="border-b border-border px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-bold text-foreground">
+                    {user.fullName || "کاربر کلینیک"}
+                  </p>
+                  <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    {ROLE_LABELS[user.role]}
+                  </span>
+                </div>
+                <p
+                  dir="ltr"
+                  className="mt-0.5 text-right text-xs text-muted-foreground"
+                >
+                  {user.phone}
+                </p>
+              </div>
+
+              {/* Menu Links */}
+              <div className="mt-1 space-y-1">
+                <Link
+                  href="/dashboard"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
+                >
+                  <LayoutDashboard className="size-4 text-brand" />
+                  <span>پنل کاربری</span>
+                </Link>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void logout();
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
+                >
+                  <LogOut className="size-4" />
+                  <span>خروج از سیستم</span>
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : (
         <Link

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, UserRound, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth";
 import { cn } from "@/lib/utils";
 import type { SiteNavItem } from "@/lib/site-config";
 import { isNavItemActive, NavItemIcon } from "./HeaderNav";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface MobileMenuProps {
   items: SiteNavItem[];
@@ -20,7 +21,9 @@ export function MobileMenu({ items }: MobileMenuProps) {
   const { user, logout } = useAuth();
 
   return (
-    <div className="md:hidden">
+    <div className="flex items-center gap-2 md:hidden">
+      <ThemeToggle />
+
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -64,21 +67,29 @@ export function MobileMenu({ items }: MobileMenuProps) {
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
             {user ? (
-              <div className="flex items-center justify-between rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm">
-                <span className="inline-flex items-center gap-2 font-bold text-primary">
+              <div className="space-y-2 rounded-xl border border-border bg-background p-3">
+                <div className="flex items-center gap-2 border-b border-border pb-2.5 text-sm font-bold text-primary">
                   <UserRound className="size-4 text-brand" />
-                  <span>{user.fullName || user.phone}</span>
-                </span>
+                  <span className="truncate">{user.fullName || user.phone}</span>
+                </div>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-foreground hover:text-brand"
+                >
+                  <LayoutDashboard className="size-4 text-brand" />
+                  <span>پنل کاربری</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
                     void logout();
                     setOpen(false);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-destructive"
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-destructive"
                 >
-                  <LogOut className="size-3.5" />
-                  <span>خروج</span>
+                  <LogOut className="size-4" />
+                  <span>خروج از سیستم</span>
                 </button>
               </div>
             ) : (

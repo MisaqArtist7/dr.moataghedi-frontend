@@ -4,7 +4,7 @@ import { SITE_INFO, SITE_NAV_ITEMS } from "@/lib/site-config";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-primary-foreground/10 bg-primary py-10 text-primary-foreground">
+    <footer className="border-t border-primary-foreground/10 bg-primary py-10 text-primary-foreground dark:border-border dark:bg-card dark:text-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-5 text-center sm:px-6 md:flex-row md:text-right lg:px-8">
         <Link
           href="/"
