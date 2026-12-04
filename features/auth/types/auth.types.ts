@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { AuthUser } from "@/types/api.types";
 import type {
   loginSchema,
   registerSchema,
@@ -16,7 +17,24 @@ export type VerifyOtpPayload = z.output<typeof verifyOtpSchema>;
 
 export type AuthFlowMode = "login" | "register";
 
-export interface AuthActionResult {
-  ok: boolean;
-  message: string;
+export interface OtpRequestData {
+  phone: string;
+  expiresInSeconds: number;
+  devOtp?: string;
+}
+
+export interface OtpVerifyData {
+  user: AuthUser;
+}
+
+export interface LogoutData {
+  loggedOut: boolean;
+}
+
+export interface PendingOtpMeta {
+  phone: string;
+  mode: AuthFlowMode;
+  fullName?: string;
+  expiresInSeconds?: number;
+  devOtp?: string;
 }

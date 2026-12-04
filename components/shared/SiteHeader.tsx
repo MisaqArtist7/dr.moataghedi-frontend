@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck2, LogIn } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { SITE_INFO, SITE_NAV_ITEMS } from "@/lib/site-config";
+import { HeaderAuthActions } from "./HeaderAuthActions";
 import { HeaderNav } from "./HeaderNav";
 import { MobileMenu } from "./MobileMenu";
 
@@ -38,30 +36,8 @@ export function SiteHeader() {
         {/* Desktop Nav with Active State & Icons */}
         <HeaderNav items={SITE_NAV_ITEMS} />
 
-        {/* Actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
-          <Link
-            href="/login"
-            className={cn(
-              buttonVariants({ variant: "default", size: "lg" }),
-              "h-10 rounded-xl bg-brand px-4 text-sm font-medium text-brand-foreground shadow-xs hover:bg-brand-bright"
-            )}
-          >
-            <LogIn className="size-4" />
-            <span>ورود / ثبت‌نام</span>
-          </Link>
-
-          <Link
-            href="/#contact"
-            className={cn(
-              buttonVariants({ variant: "default", size: "lg" }),
-              "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
-            )}
-          >
-            <CalendarCheck2 className="size-4" />
-            <span>رزرو مشاوره</span>
-          </Link>
-        </div>
+        {/* Desktop Auth & Consultation Actions */}
+        <HeaderAuthActions />
 
         {/* Mobile Menu Trigger */}
         <MobileMenu items={SITE_NAV_ITEMS} />

@@ -1,9 +1,4 @@
-export type GalleryCategory =
-  | "all"
-  | "natural"
-  | "semi-fantasy"
-  | "revision"
-  | "septorhinoplasty";
+export type GalleryCategory = string;
 
 export interface GalleryCategoryOption {
   id: GalleryCategory;
@@ -13,7 +8,7 @@ export interface GalleryCategoryOption {
 export interface GalleryCaseItem {
   id: string;
   title: string;
-  category: Exclude<GalleryCategory, "all">;
+  category: string;
   categoryLabel: string;
   noseType: string;
   postOpTime: string;

@@ -78,6 +78,7 @@ dr.moataghedi-frontend/
 - **Route Group:** `app/(public)/layout.tsx` wraps all public routes (`/` and `/care-guide`, plus future public pages) with a persistent header, footer, and Speed Dial without forcing them onto future `(auth)` or `(dashboard)` route groups.
 - **Shared Modules:**
   - `lib/env.ts` + `.env.local` / `.env.production` / `.env.example` (`.gitignore` updated with `!.env.example`) — Typed environment configuration aligned with `agent/backend/backend.md` (`NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`, `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, `NEXT_PUBLIC_APP_ENV`, and optional server-only `INTERNAL_API_URL`). Prevents hardcoded API URLs and keeps secrets/local overrides out of Git while committing `.env.example`.
+  - `types/api.types.ts` + `lib/api-client.ts` — Unified backend response envelope types (`ApiSuccessResponse`, `ApiErrorResponse`, `PaginationMeta`, shared enums `UserRole`, `NoseType`, `ConsultationType`, `ConsultationStatus`, `PhotoAngle`, `AuthUser`) and cookie-first `apiClient` (`credentials: "include"`, never `localStorage`) with deduplicated single silent `POST /auth/refresh` on `401` and typed `ApiError`. Prevents token leakage to JS and concurrent refresh-token rotation races.
   - `lib/site-config.ts` — Single source of truth for `SITE_INFO` (Dr. Babak Moataghedi's real credentials, Tehran Zafar clinic address, clinic coordinates, embedded map URL, and direct deep-links for Neshan, Balad, and Google Maps), `CLINIC_SCHEDULE` (Sat–Thu 17:00–21:00), `SITE_NAV_ITEMS`, and `FLOATING_CONTACT_CHANNELS`.
   - `components/shared/SiteHeader.tsx` + `components/shared/HeaderNav.tsx` + `components/shared/MobileMenu.tsx` — Persistent sticky white header with light/dark logo (`logo.png` / `logo-white.png`), Lucide nav icons, `usePathname()` active-page pill + bottom brand indicator bar (desktop & mobile), and login/consultation CTAs.
   - `components/shared/SiteFooter.tsx` — Persistent deep-navy (`bg-primary`) footer with `logo-white.png`.
@@ -142,29 +143,33 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/documentation.md`):**
   - None yet (static MVP until backend CMS/FAQ endpoints are defined).
 
-### Feature: `auth` (Login, Register & OTP Verification)
-- **Date / Status:** 2026-12-03 — UI & Validation Implemented (Placeholder services; awaiting backend endpoints in `agent/documentation.md`)
+### Feature: `auth` (Login, Register & OTP Verification — Backend Connected)
+- **Date / Status:** 2026-12-04 — Connected to real NestJS `/api/v1/auth/*` HttpOnly cookie endpoints
 - **Routes:**
-  - `app/(auth)/layout.tsx` — Dedicated auth layout wrapping all auth pages with `AuthShell` (keeps public header/footer/speed-dial isolated to `(public)`).
-  - `/login` (`app/(auth)/login/page.tsx`) — Mobile number login form.
-  - `/register` (`app/(auth)/register/page.tsx`) — New patient registration form (first name, last name, mobile number).
-  - `/verify-otp` (`app/(auth)/verify-otp/page.tsx`) — 6-digit OTP verification wrapped in `<Suspense>` for `useSearchParams()` compatibility with Next.js 16 `cacheComponents: true`.
+  - `app/(auth)/layout.tsx` — Dedicated auth layout wrapping all auth pages with `AuthShell`.
+  - `/login` (`app/(auth)/login/page.tsx`), `/register` (`app/(auth)/register/page.tsx`), `/verify-otp` (`app/(auth)/verify-otp/page.tsx` wrapped in `<Suspense>`).
 - **Feature Directory:** `features/auth/`
-  - `schemas/auth.schemas.ts` — Zod v4 schemas (`iranPhoneSchema`, `loginSchema`, `registerSchema`, `verifyOtpSchema`) with Persian/Arabic digit normalization (`normalizeDigits`).
-  - `types/auth.types.ts` — Form input/output types inferred directly via `z.input` / `z.output` plus `AuthFlowMode` and `AuthActionResult`.
-  - `services/auth.service.ts` — Placeholder async functions (`requestLoginOtp`, `requestRegisterOtp`, `verifyOtpCode`, `resendOtpCode`) ready to swap for real backend HTTP calls without touching UI forms.
-  - `components/AuthShell.tsx` — Split desktop / centered mobile shell with `logo-white.png` brand panel, `logo.png` mobile header, back-to-home link, and 100% shadcn CSS variables.
-  - `components/LoginForm.tsx`, `components/RegisterForm.tsx`, `components/VerifyOtpForm.tsx` — `"use client"` forms built with `react-hook-form` + `@hookform/resolvers/zod`; `VerifyOtpForm` includes 6-box auto-advancing/pasteable OTP input and 2-minute resend timer.
-  - `index.ts` — Public barrel exporting `AuthShell`, `LoginForm`, `RegisterForm`, `VerifyOtpForm`.
-- **Libraries & Patterns Used:**
-  - `react-hook-form` + `zod` v4 + `@hookform/resolvers/zod` (`zodResolver`), Next.js `useRouter` / `useSearchParams`, `<Suspense>` boundary, `Button` from `@/components/ui/button`, `lucide-react`, 100% shadcn CSS variable tokens.
-- **Architecture Decisions & Problems Prevented:**
-  - **Decision:** Use `react-hook-form` + `zodResolver` with `normalizeDigits` transform in `schemas/auth.schemas.ts`.
-  - **Problem Prevented:** Prevents full-form re-renders on every keystroke, avoids duplicated validation logic, and accepts Persian/Arabic keyboard digits (`۰-۹`) seamlessly without rejecting valid Iranian mobile numbers or OTP codes.
-  - **Decision:** Isolate mock API calls inside `services/auth.service.ts` and wrap `VerifyOtpForm` in `<Suspense>` in `app/(auth)/verify-otp/page.tsx`.
-  - **Problem Prevented:** Enables swapping in real backend endpoints later in a single file (`auth.service.ts`), and prevents Next.js 16 static prerender failures when using `useSearchParams()`.
-- **Backend Endpoints Consumed (from `agent/documentation.md`):**
-  - Pending backend spec (will replace placeholder functions in `features/auth/services/auth.service.ts`).
+  - `schemas/auth.schemas.ts` — Zod v4 schemas with Persian/Arabic digit normalization (`normalizeDigits`).
+  - `types/auth.types.ts` — Form input/output types + backend OTP response DTOs (`OtpRequestData`, `OtpVerifyData`, `LogoutData`, `PendingOtpMeta`).
+  - `services/auth.service.ts` — Real API calls via `apiClient` (`POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`).
+  - `context/AuthContext.tsx` — `AuthProvider` (mounted in `app/layout.tsx`) & `useAuth()` hook syncing session state via `GET /auth/me` with silent refresh fallback and clean logout.
+  - `components/LoginForm.tsx`, `components/RegisterForm.tsx`, `components/VerifyOtpForm.tsx` — Connected to real OTP request/verify endpoints (including dev-only one-click `devOtp` helper when backend runs in `SMS_MODE=test`), plus `components/shared/HeaderAuthActions.tsx` showing user name + logout when authenticated.
+  - `index.ts` — Public barrel exporting `AuthShell`, `LoginForm`, `RegisterForm`, `VerifyOtpForm`, `AuthProvider`, `useAuth`.
+- **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
+  - `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
+
+### Feature: `consultations` (Consultation Booking & Tracking)
+- **Date / Status:** 2026-12-04 — Implemented & connected to real NestJS `/api/v1/consultations/*` endpoints
+- **Routes:** `/consultation` (`app/(public)/consultation/page.tsx` inside `(public)` layout)
+- **Feature Directory:** `features/consultations/`
+  - `schemas/consultation.schemas.ts` — Zod v4 validation for `consultationFormSchema` (matching backend `fullName`, Iranian `phone`, `age` 14–90, `city`, `type`, `noseType`, `hasPreviousSurgery`, `hasBreathingIssue`, `patientNote`) and `trackConsultationSchema`.
+  - `types/consultation.types.ts` — Strongly typed consultation payloads and `ConsultationRecord`.
+  - `services/consultation.service.ts` — Real API calls (`POST /consultations`, `GET /consultations/track/:trackingCode`, `GET /consultations/my`).
+  - `components/ConsultationForm.tsx` — `"use client"` React Hook Form + Zod booking form; auto-fills signed-in user info from `useAuth()` and displays copyable `trackingCode` on success.
+  - `components/ConsultationTracker.tsx` — `"use client"` tracking code lookup showing live Persian status badge (`PENDING` / `CONFIRMED` / `COMPLETED` / `CANCELLED`).
+  - `components/ConsultationPage.tsx` + `index.ts` — Public page composition and barrel export.
+- **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
+  - `POST /api/v1/consultations`, `GET /api/v1/consultations/track/:trackingCode`, `GET /api/v1/consultations/my`.
 
 ### Feature: `gallery` (Before/After Rhinoplasty Results Gallery)
 - **Date / Status:** 2026-12-03 — Implemented with real clinic photos (`public/gallery/*.jpeg`)
@@ -180,8 +185,8 @@ dr.moataghedi-frontend/
 - **Architecture Decisions & Problems Prevented:**
   - **Decision:** Placed `/gallery` under `app/(public)/` and designed `GalleryCaseItem` with optional `beforeImage` / `afterImage` fields plus graceful fallback frames.
   - **Problem Prevented:** Automatically shares the persistent header/footer/speed-dial without duplication, prevents broken image icons before real clinic photos are uploaded, and lets backend API integration drop in cleanly later.
-- **Backend Endpoints Consumed (from `agent/documentation.md`):**
-  - Pending backend gallery/media endpoints.
+- **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
+  - `GET /api/v1/gallery/categories` and `GET /api/v1/gallery` (via `features/gallery/services/gallery.service.ts`, with automatic fallback to local `public/gallery/` showcase when backend is offline or empty).
 
 ---
 

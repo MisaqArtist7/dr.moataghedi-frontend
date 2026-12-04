@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowLeft,
   CalendarCheck2,
@@ -50,8 +51,8 @@ export function HeroSection() {
 
           {/* Primary & Secondary CTAs */}
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a
-              href="#contact"
+            <Link
+              href="/consultation"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
                 "h-12 rounded-xl px-6 text-sm font-semibold shadow-sm"
@@ -59,7 +60,7 @@ export function HeroSection() {
             >
               <CalendarCheck2 className="size-4" />
               <span>رزرو نوبت مشاوره حضوری و آنلاین</span>
-            </a>
+            </Link>
 
             <a
               href="#services"

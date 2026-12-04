@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -13,17 +13,21 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { useAuth } from "../context/AuthContext";
 import { normalizeDigits, verifyOtpSchema } from "../schemas/auth.schemas";
-import { resendOtpCode, verifyOtpCode } from "../services/auth.service";
+import { requestOtp, verifyOtp } from "../services/auth.service";
 import type {
   AuthFlowMode,
+  PendingOtpMeta,
   VerifyOtpFormValues,
   VerifyOtpPayload,
 } from "../types/auth.types";
 
 const OTP_LENGTH = 6;
-const RESEND_SECONDS = 120;
+const DEFAULT_RESEND_SECONDS = 60;
+const PENDING_OTP_KEY = "dr_moataghedi_pending_otp";
 
 function formatTimer(seconds: number): string {
   const mins = Math.floor(seconds / 60);
@@ -31,15 +35,37 @@ function formatTimer(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+function readPendingOtpMeta(phone: string): PendingOtpMeta | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(PENDING_OTP_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PendingOtpMeta;
+    if (!phone || parsed.phone === phone) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function VerifyOtpForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const phone = searchParams.get("phone") || "09123456789";
+  const { setUser } = useAuth();
+
+  const phone = searchParams.get("phone") || "";
   const mode: AuthFlowMode =
     searchParams.get("mode") === "register" ? "register" : "login";
 
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
-  const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_RESEND_SECONDS);
   const [isResending, setIsResending] = useState(false);
+  const [pendingFullName] = useState<string | undefined>(
+    () => readPendingOtpMeta(phone)?.fullName
+  );
+  const [devOtp, setDevOtp] = useState<string | undefined>(
+    () => readPendingOtpMeta(phone)?.devOtp
+  );
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -80,7 +106,6 @@ export function VerifyOtpForm() {
       return;
     }
 
-    // Support pasting or autofilling multiple digits into a single box
     if (cleaned.length > 1) {
       const pasted = cleaned.slice(0, OTP_LENGTH).split("");
       const next = Array.from(
@@ -118,28 +143,63 @@ export function VerifyOtpForm() {
   }
 
   async function handleResend() {
-    if (secondsLeft > 0 || isResending) return;
+    if (!phone || secondsLeft > 0 || isResending) return;
     setIsResending(true);
     setStatusMessage(null);
-    const result = await resendOtpCode(phone);
-    setIsResending(false);
-
-    if (result.ok) {
-      setSecondsLeft(RESEND_SECONDS);
-      setStatusMessage({ type: "success", text: result.message });
-    } else {
-      setStatusMessage({ type: "error", text: result.message });
+    try {
+      const otpData = await requestOtp(phone);
+      setSecondsLeft(DEFAULT_RESEND_SECONDS);
+      if (otpData.devOtp) setDevOtp(otpData.devOtp);
+      setStatusMessage({
+        type: "success",
+        text: "کد تایید جدید ارسال شد.",
+      });
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "ارسال مجدد کد با خطا مواجه شد.",
+      });
+    } finally {
+      setIsResending(false);
     }
   }
 
   async function onSubmit(data: VerifyOtpPayload) {
-    setStatusMessage(null);
-    const result = await verifyOtpCode({ ...data, phone, mode });
+    if (!phone) {
+      setStatusMessage({
+        type: "error",
+        text: "شماره موبایل مشخص نیست. لطفاً دوباره وارد شوید.",
+      });
+      return;
+    }
 
-    setStatusMessage({
-      type: result.ok ? "success" : "error",
-      text: result.message,
-    });
+    setStatusMessage(null);
+    try {
+      const result = await verifyOtp({
+        phone,
+        code: data.code,
+        fullName: mode === "register" ? pendingFullName : undefined,
+      });
+
+      sessionStorage.removeItem(PENDING_OTP_KEY);
+      setUser(result.user);
+      setStatusMessage({
+        type: "success",
+        text: "ورود شما با موفقیت انجام شد. در حال انتقال...",
+      });
+      router.replace("/");
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "کد واردشده نامعتبر یا منقضی است.",
+      });
+    }
   }
 
   const editHref = mode === "register" ? "/register" : "/login";
@@ -157,7 +217,7 @@ export function VerifyOtpForm() {
         <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
           کد ۶ رقمی ارسال‌شده به شماره{" "}
           <span dir="ltr" className="inline-block font-bold text-foreground">
-            {phone}
+            {phone || "—"}
           </span>{" "}
           را وارد نمایید.
         </p>
@@ -171,8 +231,22 @@ export function VerifyOtpForm() {
         </Link>
       </div>
 
+      {/* Dev-mode OTP helper (only visible when backend SMS_MODE=test returns devOtp) */}
+      {devOtp ? (
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-brand/30 bg-brand-soft px-4 py-2.5 text-xs">
+          <span className="font-medium text-primary">کد آزمایشی (Dev OTP):</span>
+          <button
+            type="button"
+            onClick={() => handleDigitChange(0, devOtp)}
+            className="cursor-pointer rounded-lg bg-card px-2.5 py-1 font-mono font-bold tracking-widest text-brand shadow-xs transition-colors hover:bg-brand hover:text-brand-foreground"
+          >
+            {devOtp}
+          </button>
+        </div>
+      ) : null}
+
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-        {/* 6-Digit OTP Boxes (LTR for natural left-to-right numeric entry) */}
+        {/* 6-Digit OTP Boxes */}
         <div className="space-y-2">
           <div
             dir="ltr"

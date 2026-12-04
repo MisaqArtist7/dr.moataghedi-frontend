@@ -7,10 +7,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Loader2, Smartphone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { registerSchema } from "../schemas/auth.schemas";
-import { requestRegisterOtp } from "../services/auth.service";
-import type { RegisterFormValues, RegisterPayload } from "../types/auth.types";
+import { requestOtp } from "../services/auth.service";
+import type {
+  PendingOtpMeta,
+  RegisterFormValues,
+  RegisterPayload,
+} from "../types/auth.types";
+
+const PENDING_OTP_KEY = "dr_moataghedi_pending_otp";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -31,16 +38,27 @@ export function RegisterForm() {
 
   async function onSubmit(data: RegisterPayload) {
     setServerError(null);
-    const result = await requestRegisterOtp(data);
-
-    if (!result.ok) {
-      setServerError(result.message);
-      return;
+    try {
+      const otpData = await requestOtp(data.phone);
+      const fullName = `${data.firstName.trim()} ${data.lastName.trim()}`;
+      const meta: PendingOtpMeta = {
+        phone: otpData.phone,
+        mode: "register",
+        fullName,
+        expiresInSeconds: otpData.expiresInSeconds,
+        devOtp: otpData.devOtp,
+      };
+      sessionStorage.setItem(PENDING_OTP_KEY, JSON.stringify(meta));
+      router.push(
+        `/verify-otp?phone=${encodeURIComponent(otpData.phone)}&mode=register`
+      );
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setServerError(err.message);
+      } else {
+        setServerError("ارسال کد تایید با خطا مواجه شد. لطفاً مجدداً تلاش کنید.");
+      }
     }
-
-    router.push(
-      `/verify-otp?phone=${encodeURIComponent(data.phone)}&mode=register`
-    );
   }
 
   return (

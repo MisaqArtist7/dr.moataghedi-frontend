@@ -1,59 +1,75 @@
+import { apiClient, ApiError } from "@/lib/api-client";
+import type { AuthUser } from "@/types/api.types";
 import type {
-  AuthActionResult,
-  AuthFlowMode,
-  LoginPayload,
-  RegisterPayload,
-  VerifyOtpPayload,
+  LogoutData,
+  OtpRequestData,
+  OtpVerifyData,
 } from "../types/auth.types";
 
 /**
- * Placeholder auth services while backend endpoints are under development.
- * Replace each implementation with real API calls once `agent/documentation.md`
- * specifies the auth endpoints and token/cookie strategy.
+ * Auth API services aligned with `agent/backend/backend.md` Section 4.1.
+ * Authentication tokens are stored strictly in HttpOnly cookies managed by the backend.
  */
 
-const SIMULATED_DELAY_MS = 450;
-
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export async function requestOtp(phone: string): Promise<OtpRequestData> {
+  const res = await apiClient.post<OtpRequestData>(
+    "/auth/otp/request",
+    { phone },
+    { skipAuthRefresh: true }
+  );
+  return res.data;
 }
 
-export async function requestLoginOtp(
-  payload: LoginPayload
-): Promise<AuthActionResult> {
-  await delay(SIMULATED_DELAY_MS);
-  return {
-    ok: true,
-    message: `کد تایید (حالت پیش‌نمایش) برای شماره ${payload.phone} ارسال شد.`,
+export async function verifyOtp(payload: {
+  phone: string;
+  code: string;
+  fullName?: string;
+}): Promise<OtpVerifyData> {
+  const body: { phone: string; code: string; fullName?: string } = {
+    phone: payload.phone,
+    code: payload.code,
   };
+  if (payload.fullName && payload.fullName.trim().length >= 2) {
+    body.fullName = payload.fullName.trim();
+  }
+
+  const res = await apiClient.post<OtpVerifyData>("/auth/otp/verify", body, {
+    skipAuthRefresh: true,
+  });
+  return res.data;
 }
 
-export async function requestRegisterOtp(
-  payload: RegisterPayload
-): Promise<AuthActionResult> {
-  await delay(SIMULATED_DELAY_MS);
-  return {
-    ok: true,
-    message: `کد تایید ثبت‌نام (حالت پیش‌نمایش) برای شماره ${payload.phone} ارسال شد.`,
-  };
+export async function refreshSession(): Promise<OtpVerifyData> {
+  const res = await apiClient.post<OtpVerifyData>(
+    "/auth/refresh",
+    undefined,
+    { skipAuthRefresh: true }
+  );
+  return res.data;
 }
 
-export async function verifyOtpCode(
-  payload: VerifyOtpPayload & { phone: string; mode: AuthFlowMode }
-): Promise<AuthActionResult> {
-  await delay(SIMULATED_DELAY_MS);
-  return {
-    ok: true,
-    message: `کد ${payload.code} برای شماره ${payload.phone} در حالت پیش‌نمایش تایید شد. پس از اتصال بکند، ورود نهایی انجام می‌شود.`,
-  };
+export async function logoutSession(): Promise<LogoutData> {
+  const res = await apiClient.post<LogoutData>("/auth/logout", undefined, {
+    skipAuthRefresh: true,
+  });
+  return res.data;
 }
 
-export async function resendOtpCode(
-  phone: string
-): Promise<AuthActionResult> {
-  await delay(SIMULATED_DELAY_MS);
-  return {
-    ok: true,
-    message: `کد تایید مجدداً (حالت پیش‌نمایش) برای ${phone} ارسال شد.`,
-  };
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    const res = await apiClient.get<AuthUser>("/auth/me", {
+      skipAuthRefresh: true,
+    });
+    return res.data;
+  } catch (err) {
+    if (err instanceof ApiError && err.statusCode === 401) {
+      try {
+        const refreshed = await refreshSession();
+        return refreshed.user;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
 }

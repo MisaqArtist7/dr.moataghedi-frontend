@@ -5,9 +5,14 @@ import Image from "next/image";
 import { Camera, Clock, Eye, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GALLERY_CASES, GALLERY_CATEGORIES } from "../data/gallery-content";
+import {
+  fetchGalleryCategories,
+  fetchGalleryItems,
+} from "../services/gallery.service";
 import type {
   GalleryCaseItem,
   GalleryCategory,
+  GalleryCategoryOption,
 } from "../types/gallery.types";
 
 function BeforeAfterVisual({
@@ -112,15 +117,44 @@ function BeforeAfterVisual({
 }
 
 export function GalleryGrid() {
+  const [categories, setCategories] =
+    useState<GalleryCategoryOption[]>(GALLERY_CATEGORIES);
+  const [cases, setCases] = useState<GalleryCaseItem[]>(GALLERY_CASES);
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>("all");
   const [selectedCase, setSelectedCase] = useState<GalleryCaseItem | null>(
     null
   );
 
+  // Sync live published gallery items & categories from backend when available
+  useEffect(() => {
+    let cancelled = false;
+    async function loadFromBackend() {
+      try {
+        const [remoteCategories, remoteItems] = await Promise.all([
+          fetchGalleryCategories(),
+          fetchGalleryItems({ page: 1, limit: 24 }),
+        ]);
+        if (cancelled) return;
+        if (remoteItems.length > 0) {
+          setCases(remoteItems);
+          if (remoteCategories.length > 1) {
+            setCategories(remoteCategories);
+          }
+        }
+      } catch {
+        // Keep local clinic showcase fallback when backend is offline
+      }
+    }
+    void loadFromBackend();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const filteredCases =
     activeCategory === "all"
-      ? GALLERY_CASES
-      : GALLERY_CASES.filter((item) => item.category === activeCategory);
+      ? cases
+      : cases.filter((item) => item.category === activeCategory);
 
   useEffect(() => {
     if (!selectedCase) return;
@@ -139,7 +173,7 @@ export function GalleryGrid() {
         aria-label="فیلتر دسته‌بندی نمونه کارها"
         className="flex flex-wrap items-center gap-2.5"
       >
-        {GALLERY_CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const isActive = activeCategory === category.id;
           return (
             <button
