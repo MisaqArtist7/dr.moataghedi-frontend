@@ -28,20 +28,6 @@ export const loginSchema = z.object({
   phone: iranPhoneSchema,
 });
 
-export const registerSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(2, "نام باید حداقل ۲ حرف باشد.")
-    .max(50, "نام نمی‌تواند بیشتر از ۵۰ حرف باشد."),
-  lastName: z
-    .string()
-    .trim()
-    .min(2, "نام خانوادگی باید حداقل ۲ حرف باشد.")
-    .max(50, "نام خانوادگی نمی‌تواند بیشتر از ۵۰ حرف باشد."),
-  phone: iranPhoneSchema,
-});
-
 export const verifyOtpSchema = z.object({
   code: z
     .string()
@@ -51,4 +37,12 @@ export const verifyOtpSchema = z.object({
         .string()
         .regex(/^\d{6}$/, "کد تایید باید دقیقاً ۶ رقم باشد.")
     ),
+});
+
+export const completeProfileSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "نام و نام خانوادگی باید حداقل ۲ حرف باشد.")
+    .max(150, "نام و نام خانوادگی نمی‌تواند بیشتر از ۱۵۰ حرف باشد."),
 });

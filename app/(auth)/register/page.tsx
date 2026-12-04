@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import { RegisterForm } from "@/features/auth";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "ثبت‌نام | دکتر معتقدی",
-  description: "ایجاد حساب کاربری مراجع جدید در کلینیک تخصصی جراحی زیبایی بینی دکتر معتقدی.",
-};
-
-export default function RegisterPage() {
-  return <RegisterForm />;
+export default function RegisterRedirectPage() {
+  redirect("/login");
 }

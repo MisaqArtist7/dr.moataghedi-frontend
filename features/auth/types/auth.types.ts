@@ -1,21 +1,19 @@
 import type { z } from "zod";
 import type { AuthUser } from "@/types/api.types";
 import type {
+  completeProfileSchema,
   loginSchema,
-  registerSchema,
   verifyOtpSchema,
 } from "../schemas/auth.schemas";
 
 export type LoginFormValues = z.input<typeof loginSchema>;
 export type LoginPayload = z.output<typeof loginSchema>;
 
-export type RegisterFormValues = z.input<typeof registerSchema>;
-export type RegisterPayload = z.output<typeof registerSchema>;
-
 export type VerifyOtpFormValues = z.input<typeof verifyOtpSchema>;
 export type VerifyOtpPayload = z.output<typeof verifyOtpSchema>;
 
-export type AuthFlowMode = "login" | "register";
+export type CompleteProfileFormValues = z.input<typeof completeProfileSchema>;
+export type CompleteProfilePayload = z.output<typeof completeProfileSchema>;
 
 export interface OtpRequestData {
   phone: string;
@@ -33,8 +31,6 @@ export interface LogoutData {
 
 export interface PendingOtpMeta {
   phone: string;
-  mode: AuthFlowMode;
-  fullName?: string;
   expiresInSeconds?: number;
   devOtp?: string;
 }

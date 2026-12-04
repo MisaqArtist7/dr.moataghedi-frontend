@@ -55,6 +55,13 @@ export async function logoutSession(): Promise<LogoutData> {
   return res.data;
 }
 
+export async function updateMyProfile(payload: {
+  fullName: string;
+}): Promise<AuthUser> {
+  const res = await apiClient.patch<AuthUser>("/users/me", payload);
+  return res.data;
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
     const res = await apiClient.get<AuthUser>("/auth/me", {

@@ -6,20 +6,31 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowLeft,
   CheckCircle2,
   Edit3,
   Loader2,
   RefreshCw,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuth } from "../context/AuthContext";
-import { normalizeDigits, verifyOtpSchema } from "../schemas/auth.schemas";
-import { requestOtp, verifyOtp } from "../services/auth.service";
+import {
+  completeProfileSchema,
+  normalizeDigits,
+  verifyOtpSchema,
+} from "../schemas/auth.schemas";
+import {
+  requestOtp,
+  updateMyProfile,
+  verifyOtp,
+} from "../services/auth.service";
 import type {
-  AuthFlowMode,
+  CompleteProfileFormValues,
+  CompleteProfilePayload,
   PendingOtpMeta,
   VerifyOtpFormValues,
   VerifyOtpPayload,
@@ -54,15 +65,11 @@ export function VerifyOtpForm() {
   const { setUser } = useAuth();
 
   const phone = searchParams.get("phone") || "";
-  const mode: AuthFlowMode =
-    searchParams.get("mode") === "register" ? "register" : "login";
 
+  const [step, setStep] = useState<"otp" | "complete-profile">("otp");
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_RESEND_SECONDS);
   const [isResending, setIsResending] = useState(false);
-  const [pendingFullName] = useState<string | undefined>(
-    () => readPendingOtpMeta(phone)?.fullName
-  );
   const [devOtp, setDevOtp] = useState<string | undefined>(
     () => readPendingOtpMeta(phone)?.devOtp
   );
@@ -73,28 +80,31 @@ export function VerifyOtpForm() {
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  const {
-    handleSubmit,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<VerifyOtpFormValues, unknown, VerifyOtpPayload>({
+  const otpForm = useForm<VerifyOtpFormValues, unknown, VerifyOtpPayload>({
     resolver: zodResolver(verifyOtpSchema),
-    defaultValues: {
-      code: "",
-    },
+    defaultValues: { code: "" },
+  });
+
+  const profileForm = useForm<
+    CompleteProfileFormValues,
+    unknown,
+    CompleteProfilePayload
+  >({
+    resolver: zodResolver(completeProfileSchema),
+    defaultValues: { fullName: "" },
   });
 
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (step !== "otp" || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [secondsLeft]);
+  }, [step, secondsLeft]);
 
   function syncCode(nextDigits: string[]) {
     setDigits(nextDigits);
-    setValue("code", nextDigits.join(""), { shouldValidate: true });
+    otpForm.setValue("code", nextDigits.join(""), { shouldValidate: true });
   }
 
   function handleDigitChange(index: number, rawValue: string) {
@@ -167,7 +177,7 @@ export function VerifyOtpForm() {
     }
   }
 
-  async function onSubmit(data: VerifyOtpPayload) {
+  async function onVerifySubmit(data: VerifyOtpPayload) {
     if (!phone) {
       setStatusMessage({
         type: "error",
@@ -181,16 +191,22 @@ export function VerifyOtpForm() {
       const result = await verifyOtp({
         phone,
         code: data.code,
-        fullName: mode === "register" ? pendingFullName : undefined,
       });
 
       sessionStorage.removeItem(PENDING_OTP_KEY);
       setUser(result.user);
-      setStatusMessage({
-        type: "success",
-        text: "ورود شما با موفقیت انجام شد. در حال انتقال...",
-      });
-      router.replace("/");
+
+      // Existing user with name -> sign in immediately; new user without name -> quick name step
+      if (result.user.fullName && result.user.fullName.trim().length >= 2) {
+        setStatusMessage({
+          type: "success",
+          text: "ورود شما با موفقیت انجام شد. در حال انتقال...",
+        });
+        router.replace("/");
+        return;
+      }
+
+      setStep("complete-profile");
     } catch (err) {
       setStatusMessage({
         type: "error",
@@ -202,7 +218,121 @@ export function VerifyOtpForm() {
     }
   }
 
-  const editHref = mode === "register" ? "/register" : "/login";
+  async function onCompleteProfileSubmit(data: CompleteProfilePayload) {
+    setStatusMessage(null);
+    try {
+      const updatedUser = await updateMyProfile({ fullName: data.fullName });
+      setUser(updatedUser);
+      router.replace("/");
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "ذخیره مشخصات با خطا مواجه شد. لطفاً مجدداً تلاش کنید.",
+      });
+    }
+  }
+
+  if (step === "complete-profile") {
+    return (
+      <div>
+        <div className="mb-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
+            <CheckCircle2 className="size-3.5 text-brand" />
+            <span>حساب کاربری شما ساخته شد</span>
+          </span>
+          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
+            نام و نام خانوادگی خود را وارد کنید
+          </h1>
+          <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
+            برای تکمیل ثبت‌نام و نمایش نام شما در پنل مراجعین و نوبت‌های مشاوره،
+            نام کامل خود را وارد نمایید.
+          </p>
+        </div>
+
+        <form
+          onSubmit={profileForm.handleSubmit(onCompleteProfileSubmit)}
+          noValidate
+          className="space-y-5"
+        >
+          <div className="space-y-2">
+            <label
+              htmlFor="complete-full-name"
+              className="block text-sm font-semibold text-foreground"
+            >
+              نام و نام خانوادگی
+            </label>
+            <div className="relative">
+              <UserRound
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                id="complete-full-name"
+                type="text"
+                autoComplete="name"
+                autoFocus
+                placeholder="مثلاً: سارا رضایی"
+                aria-invalid={Boolean(profileForm.formState.errors.fullName)}
+                className={cn(
+                  "h-12 w-full rounded-xl border bg-background/60 pl-4 pr-11 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
+                  profileForm.formState.errors.fullName
+                    ? "border-destructive"
+                    : "border-input"
+                )}
+                {...profileForm.register("fullName")}
+              />
+            </div>
+            {profileForm.formState.errors.fullName ? (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                {profileForm.formState.errors.fullName.message}
+              </p>
+            ) : null}
+          </div>
+
+          {statusMessage ? (
+            <div
+              role="status"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive"
+            >
+              {statusMessage.text}
+            </div>
+          ) : null}
+
+          <div className="space-y-2.5">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={profileForm.formState.isSubmitting}
+              className="h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-sm"
+            >
+              {profileForm.formState.isSubmitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>در حال ذخیره...</span>
+                </>
+              ) : (
+                <>
+                  <span>تکمیل ثبت‌نام و ورود</span>
+                  <ArrowLeft className="size-4" />
+                </>
+              )}
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => router.replace("/")}
+              className="w-full cursor-pointer py-2 text-center text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+            >
+              فعلاً رد شدن و ورود به سایت
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -223,7 +353,7 @@ export function VerifyOtpForm() {
         </p>
 
         <Link
-          href={editHref}
+          href="/login"
           className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-primary hover:underline"
         >
           <Edit3 className="size-3.5" />
@@ -245,7 +375,11 @@ export function VerifyOtpForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+      <form
+        onSubmit={otpForm.handleSubmit(onVerifySubmit)}
+        noValidate
+        className="space-y-5"
+      >
         {/* 6-Digit OTP Boxes */}
         <div className="space-y-2">
           <div
@@ -267,19 +401,21 @@ export function VerifyOtpForm() {
                 onChange={(e) => handleDigitChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 aria-label={`رقم ${index + 1} کد تایید`}
-                aria-invalid={Boolean(errors.code)}
+                aria-invalid={Boolean(otpForm.formState.errors.code)}
                 className={cn(
                   "h-13 w-full rounded-xl border bg-background/60 text-center text-lg font-extrabold text-foreground outline-none transition-all focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
-                  errors.code ? "border-destructive" : "border-input",
+                  otpForm.formState.errors.code
+                    ? "border-destructive"
+                    : "border-input",
                   digit && "border-brand/60 bg-card"
                 )}
               />
             ))}
           </div>
 
-          {errors.code ? (
+          {otpForm.formState.errors.code ? (
             <p role="alert" className="text-xs font-medium text-destructive">
-              {errors.code.message}
+              {otpForm.formState.errors.code.message}
             </p>
           ) : null}
         </div>
@@ -305,10 +441,10 @@ export function VerifyOtpForm() {
         <Button
           type="submit"
           size="lg"
-          disabled={isSubmitting}
+          disabled={otpForm.formState.isSubmitting}
           className="h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-sm"
         >
-          {isSubmitting ? (
+          {otpForm.formState.isSubmitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
               <span>در حال بررسی کد...</span>

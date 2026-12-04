@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,14 +39,11 @@ export function LoginForm() {
       const otpData = await requestOtp(data.phone);
       const meta: PendingOtpMeta = {
         phone: otpData.phone,
-        mode: "login",
         expiresInSeconds: otpData.expiresInSeconds,
         devOtp: otpData.devOtp,
       };
       sessionStorage.setItem(PENDING_OTP_KEY, JSON.stringify(meta));
-      router.push(
-        `/verify-otp?phone=${encodeURIComponent(otpData.phone)}&mode=login`
-      );
+      router.push(`/verify-otp?phone=${encodeURIComponent(otpData.phone)}`);
     } catch (err) {
       if (err instanceof ApiError) {
         setServerError(err.message);
@@ -61,14 +57,14 @@ export function LoginForm() {
     <div>
       <div className="mb-6">
         <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
-          ورود به حساب کاربری
+          ورود یا ثبت‌نام
         </span>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
           خوش آمدید
         </h1>
-        <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-          شماره موبایل خود را وارد کنید تا کد تایید یک‌بارمصرف برایتان ارسال
-          شود.
+        <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
+          شماره موبایل خود را وارد کنید؛ در صورتی که حساب کاربری نداشته باشید،
+          پس از تایید کد به‌صورت خودکار ثبت‌نام و وارد می‌شوید.
         </p>
       </div>
 
@@ -135,16 +131,6 @@ export function LoginForm() {
           )}
         </Button>
       </form>
-
-      <div className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
-        <span>هنوز ثبت‌نام نکرده‌اید؟ </span>
-        <Link
-          href="/register"
-          className="font-bold text-brand transition-colors hover:text-primary hover:underline"
-        >
-          ایجاد حساب کاربری
-        </Link>
-      </div>
     </div>
   );
 }

@@ -143,20 +143,22 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/documentation.md`):**
   - None yet (static MVP until backend CMS/FAQ endpoints are defined).
 
-### Feature: `auth` (Login, Register & OTP Verification — Backend Connected)
-- **Date / Status:** 2026-12-04 — Connected to real NestJS `/api/v1/auth/*` HttpOnly cookie endpoints
+### Feature: `auth` (Unified Passwordless OTP Login / Auto-Register — Backend Connected)
+- **Date / Status:** 2026-12-04 — Unified single-flow OTP auth connected to NestJS `/api/v1/auth/*` + `/api/v1/users/me`
 - **Routes:**
   - `app/(auth)/layout.tsx` — Dedicated auth layout wrapping all auth pages with `AuthShell`.
-  - `/login` (`app/(auth)/login/page.tsx`), `/register` (`app/(auth)/register/page.tsx`), `/verify-otp` (`app/(auth)/verify-otp/page.tsx` wrapped in `<Suspense>`).
+  - `/login` (`app/(auth)/login/page.tsx`) — Unified phone entry («ورود یا ثبت‌نام»).
+  - `/register` (`app/(auth)/register/page.tsx`) — Redirects automatically to `/login` so all auth flows start from one unified screen.
+  - `/verify-otp` (`app/(auth)/verify-otp/page.tsx` wrapped in `<Suspense>`) — Verifies 6-digit OTP via `POST /auth/otp/verify` (auto-registers new users on backend and sets HttpOnly cookies); if the user already has a `fullName`, signs in immediately; if it's a brand-new user without `fullName`, shows an inline one-field name completion step (`PATCH /users/me`) before redirecting home.
 - **Feature Directory:** `features/auth/`
-  - `schemas/auth.schemas.ts` — Zod v4 schemas with Persian/Arabic digit normalization (`normalizeDigits`).
+  - `schemas/auth.schemas.ts` — Zod v4 schemas (`iranPhoneSchema`, `loginSchema`, `verifyOtpSchema`, `completeProfileSchema`) with Persian/Arabic digit normalization (`normalizeDigits`).
   - `types/auth.types.ts` — Form input/output types + backend OTP response DTOs (`OtpRequestData`, `OtpVerifyData`, `LogoutData`, `PendingOtpMeta`).
-  - `services/auth.service.ts` — Real API calls via `apiClient` (`POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`).
+  - `services/auth.service.ts` — Real API calls via `apiClient` (`POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, `PATCH /users/me`).
   - `context/AuthContext.tsx` — `AuthProvider` (mounted in `app/layout.tsx`) & `useAuth()` hook syncing session state via `GET /auth/me` with silent refresh fallback and clean logout.
-  - `components/LoginForm.tsx`, `components/RegisterForm.tsx`, `components/VerifyOtpForm.tsx` — Connected to real OTP request/verify endpoints (including dev-only one-click `devOtp` helper when backend runs in `SMS_MODE=test`), plus `components/shared/HeaderAuthActions.tsx` showing user name + logout when authenticated.
-  - `index.ts` — Public barrel exporting `AuthShell`, `LoginForm`, `RegisterForm`, `VerifyOtpForm`, `AuthProvider`, `useAuth`.
+  - `components/LoginForm.tsx`, `components/VerifyOtpForm.tsx` — Unified login/auto-register + OTP + inline new-user profile completion flow (including dev-only one-click `devOtp` helper in `SMS_MODE=test`), plus `components/shared/HeaderAuthActions.tsx`.
+  - `index.ts` — Public barrel exporting `AuthShell`, `LoginForm`, `VerifyOtpForm`, `AuthProvider`, `useAuth`.
 - **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
-  - `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
+  - `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `PATCH /api/v1/users/me`.
 
 ### Feature: `consultations` (Consultation Booking & Tracking)
 - **Date / Status:** 2026-12-04 — Implemented & connected to real NestJS `/api/v1/consultations/*` endpoints
