@@ -28,14 +28,14 @@ export function SiteFooter() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-xs font-medium text-primary-foreground/75 transition-colors hover:text-brand-bright"
+              className="text-xs font-medium text-primary-foreground/75 transition-colors hover:text-brand-bright dark:text-muted-foreground dark:hover:text-brand"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <p className="text-xs text-primary-foreground/70">
+        <p className="text-xs text-primary-foreground/70 dark:text-muted-foreground">
           © ۱۴۰۵ کلینیک {SITE_INFO.doctorName} — تمامی حقوق محفوظ است.
         </p>
       </div>

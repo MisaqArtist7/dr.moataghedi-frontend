@@ -80,7 +80,7 @@ dr.moataghedi-frontend/
   - `lib/env.ts` + `.env.local` / `.env.production` / `.env.example` (`.gitignore` updated with `!.env.example`) — Typed environment configuration aligned with `agent/backend/backend.md` (`NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`, `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, `NEXT_PUBLIC_APP_ENV`, and optional server-only `INTERNAL_API_URL`). Prevents hardcoded API URLs and keeps secrets/local overrides out of Git while committing `.env.example`.
   - `types/api.types.ts` + `lib/api-client.ts` — Unified backend response envelope types (`ApiSuccessResponse`, `ApiErrorResponse`, `PaginationMeta`, shared enums `UserRole`, `NoseType`, `ConsultationType`, `ConsultationStatus`, `PhotoAngle`, `AuthUser`) and cookie-first `apiClient` (`credentials: "include"`, never `localStorage`) with deduplicated single silent `POST /auth/refresh` on `401` and typed `ApiError`. Prevents token leakage to JS and concurrent refresh-token rotation races.
   - `lib/site-config.ts` — Single source of truth for `SITE_INFO` (Dr. Babak Moataghedi's real credentials, Tehran Zafar clinic address, clinic coordinates, embedded map URL, and direct deep-links for Neshan, Balad, and Google Maps), `CLINIC_SCHEDULE` (Sat–Thu 17:00–21:00), `SITE_NAV_ITEMS`, and `FLOATING_CONTACT_CHANNELS`.
-  - `components/shared/SiteHeader.tsx` + `components/shared/HeaderNav.tsx` + `components/shared/MobileMenu.tsx` — Persistent sticky white header with light/dark logo (`logo.png` / `logo-white.png`), Lucide nav icons, `usePathname()` active-page pill + bottom brand indicator bar (desktop & mobile), and login/consultation CTAs.
+  - `components/shared/SiteHeader.tsx` + `components/shared/HeaderNav.tsx` + `components/shared/HeaderAuthActions.tsx` + `components/shared/ThemeToggle.tsx` + `components/shared/MobileMenu.tsx` — Persistent sticky header with light/dark logo (`logo.png` / `logo-white.png`), Lucide nav icons, `usePathname()` active state, Dark/Light `ThemeToggle` (backed by zero-FOUC inline script in `app/layout.tsx` + `localStorage`), and a user dropdown menu (`پنل کاربری` + `خروج از سیستم`) when signed in.
   - `components/shared/SiteFooter.tsx` — Persistent deep-navy (`bg-primary`) footer with `logo-white.png`.
   - `components/shared/FloatingContactDial.tsx` — Persistent bottom-left Speed Dial FAB (Phone button expanding upward strictly on button hover/tap with Bale, Instagram, and Secretary Phone).
 - **Architecture Decisions & Problems Prevented:**
@@ -100,7 +100,8 @@ dr.moataghedi-frontend/
   - `types/landing.types.ts` — TypeScript interfaces (`NavItem`, `StatItem`, `ServiceItem`, `DoctorHighlight`, `JourneyStep`, `TestimonialItem`, `FaqItem`) designed to cleanly map to future backend DTOs.
   - `data/landing-content.ts` — Centralized Persian clinic copy, rhinoplasty styles (Natural, Semi-Fantasy, Revision, Septorhinoplasty), surgical journey, testimonials, FAQs, and clinic contact info.
   - `components/HeroSection.tsx` — Editorial RTL hero section with trust metrics and Dr. Moataghedi's framed portrait showcase card.
-  - `components/ServicesSection.tsx` — 4 signature rhinoplasty procedure cards.
+  - `components/FeaturedGallerySection.tsx` — Visual before/after results showcase strip directly on the homepage featuring 3 real clinic pairs (`3+4`, `5+6`, `8+7`) with direct link to `/gallery`.
+  - `components/ServicesSection.tsx` — Visual 3-portrait editorial clinic banner + 4 signature rhinoplasty procedure cards.
   - `components/AboutDoctorSection.tsx` — Surgeon philosophy and 4 medical highlight cards.
   - `components/ProcessSection.tsx` — 4-step patient journey from consultation to recovery.
   - `components/TestimonialsSection.tsx` — Patient stories + before/after gallery placeholder badge.
@@ -172,6 +173,12 @@ dr.moataghedi-frontend/
   - `components/ConsultationPage.tsx` + `index.ts` — Public page composition and barrel export.
 - **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
   - `POST /api/v1/consultations`, `GET /api/v1/consultations/track/:trackingCode`, `GET /api/v1/consultations/my`.
+
+### Feature: `dashboard` (User Panel)
+- **Date / Status:** 2026-12-04 — Implemented & connected to `useAuth()` and `GET /api/v1/consultations/my`
+- **Routes:** `/dashboard` (`app/(public)/dashboard/page.tsx`)
+- **Feature Directory:** `features/dashboard/`
+  - `components/DashboardPage.tsx` + `index.ts` — Displays authenticated user info (name, phone, role), lists the user's consultations (`GET /consultations/my`), redirects guests to `/login`, and provides quick booking and logout actions.
 
 ### Feature: `gallery` (Before/After Rhinoplasty Results Gallery)
 - **Date / Status:** 2026-12-03 — Implemented with real clinic photos (`public/gallery/*.jpeg`)
