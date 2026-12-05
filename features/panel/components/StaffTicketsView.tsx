@@ -344,7 +344,7 @@ export function StaffTicketsView() {
                 <div
                   key={ticket.id}
                   className={cn(
-                    "overflow-hidden rounded-2xl border border-border",
+                    "rounded-2xl border border-border",
                     statusStyle.row
                   )}
                 >
@@ -398,7 +398,7 @@ export function StaffTicketsView() {
                   </div>
 
                   {isExpanded ? (
-                    <div className="border-t border-border/70 bg-card p-4 sm:p-5">
+                    <div className="rounded-b-2xl border-t border-border/70 bg-card p-4 sm:p-5">
                       {loadingTicketId === ticket.id ? (
                         <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
                           <Loader2 className="size-4 animate-spin text-brand" />
