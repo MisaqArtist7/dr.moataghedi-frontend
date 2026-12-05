@@ -15,6 +15,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   Sparkles,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -55,47 +56,53 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   ];
 }
 
-function getPageMeta(pathname: string): { title: string; subtitle: string } {
+function getPageMeta(pathname: string): { routeLabel: string; description: string } {
   if (pathname.startsWith("/admin/tickets")) {
     return {
-      title: "تیکت‌های مراجعین",
-      subtitle: "دسته‌بندی تیکت‌های پاسخ داده‌نشده، پاسخ داده‌شده و بسته‌شده",
+      routeLabel: "تیکت‌های مراجعین",
+      description: "دسته‌بندی تیکت‌های پاسخ داده‌نشده، پاسخ داده‌شده و بسته‌شده",
     };
   }
   if (pathname.startsWith("/admin/consultations")) {
     return {
-      title: "نوبت‌های مشاوره",
-      subtitle: "مدیریت و تغییر وضعیت درخواست‌های مشاوره حضوری و آنلاین",
+      routeLabel: "نوبت‌های مشاوره",
+      description: "مدیریت و تغییر وضعیت درخواست‌های مشاوره حضوری و آنلاین",
     };
   }
   if (pathname.startsWith("/admin/users")) {
     return {
-      title: "کاربران و نقش‌ها",
-      subtitle: "لیست کاربران ثبت‌نام‌شده و مدیریت سطوح دسترسی",
+      routeLabel: "کاربران و نقش‌ها",
+      description: "لیست کاربران ثبت‌نام‌شده و مدیریت سطوح دسترسی",
     };
   }
   if (pathname.startsWith("/admin")) {
     return {
-      title: "پنل مدیریت سیستم",
-      subtitle: "اعلان‌ها، شورت‌کات‌ها و نمای کلی کلینیک",
+      routeLabel: "نمای کلی",
+      description: "اعلان‌ها، شورت‌کات‌ها و وضعیت کلینیک",
     };
   }
   if (pathname.startsWith("/secretary")) {
     return {
-      title: "پنل منشی مطب",
-      subtitle: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
+      routeLabel: "نمای کلی",
+      description: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
     };
   }
   if (pathname.startsWith("/dashboard/tickets")) {
     return {
-      title: "تیکت‌های من",
-      subtitle: "مشاهده پاسخ‌های کلینیک، ارسال پیام تکمیلی و مدیریت تیکت‌ها",
+      routeLabel: "تیکت‌های من",
+      description: "مشاهده پاسخ‌های کلینیک، ارسال پیام تکمیلی و مدیریت تیکت‌ها",
     };
   }
   return {
-    title: "پنل اختصاصی مراجع",
-    subtitle: "پیگیری نوبت‌ها و گفتگوی مستقیم با کلینیک",
+    routeLabel: "نمای کلی",
+    description: "پیگیری نوبت‌ها و گفتگوی مستقیم با کلینیک",
   };
+}
+
+function getPanelHeaderTitle(role?: string): string {
+  if (role === "SUPER_ADMIN") return "پنل مدیریت سیستم";
+  if (role === "SECRETARY") return "پنل منشی مطب";
+  return "پنل اختصاصی مراجع";
 }
 
 function getInitials(fullName?: string | null, phone?: string): string {
@@ -117,6 +124,13 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
 
   const navLinks = getPanelNavLinks(user?.role);
   const pageMeta = getPageMeta(pathname);
+  const panelTitle = getPanelHeaderTitle(user?.role);
+  const RoleIcon =
+    user?.role === "SUPER_ADMIN"
+      ? ShieldCheck
+      : user?.role === "SECRETARY"
+        ? CalendarClock
+        : UserRound;
 
   function handleLogout() {
     setSidebarOpen(false);
@@ -292,13 +306,26 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
               >
                 <Menu className="size-5" />
               </button>
-              <div>
-                <p className="text-sm font-extrabold text-foreground sm:text-base">
-                  {pageMeta.title}
-                </p>
-                <p className="hidden text-xs text-muted-foreground sm:block">
-                  {pageMeta.subtitle}
-                </p>
+              <div className="flex items-center gap-3">
+                <span className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand sm:flex">
+                  <RoleIcon className="size-5" />
+                </span>
+                <div>
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground sm:text-base">
+                    <span>{panelTitle}</span>
+                    {user ? (
+                      <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                        ({ROLE_LABELS[user.role]})
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="hidden text-xs text-muted-foreground sm:block">
+                    <span className="font-bold text-brand">
+                      {pageMeta.routeLabel}:
+                    </span>{" "}
+                    <span>{pageMeta.description}</span>
+                  </p>
+                </div>
               </div>
             </div>
 
