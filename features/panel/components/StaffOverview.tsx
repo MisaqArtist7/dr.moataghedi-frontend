@@ -342,11 +342,18 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
                       </div>
                       <span
                         className={cn(
-                          "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                          "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold",
                           TICKET_STATUS_STYLES[t.status].badge
                         )}
                       >
-                        {TICKET_STATUS_LABELS[t.status]}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            TICKET_STATUS_STYLES[t.status].dot
+                          )}
+                        />
+                        <span>{TICKET_STATUS_LABELS[t.status]}</span>
                       </span>
                     </Link>
                   </li>
@@ -409,11 +416,18 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
                       </div>
                       <span
                         className={cn(
-                          "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                          "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold",
                           CONSULTATION_STATUS_STYLES[c.status].badge
                         )}
                       >
-                        {CONSULTATION_STATUS_LABELS[c.status]}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            CONSULTATION_STATUS_STYLES[c.status].dot
+                          )}
+                        />
+                        <span>{CONSULTATION_STATUS_LABELS[c.status]}</span>
                       </span>
                     </Link>
                   </li>
