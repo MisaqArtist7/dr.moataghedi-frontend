@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
-import { ROLE_LABELS, useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
@@ -106,17 +106,6 @@ function getPanelHeaderTitle(role?: string): string {
   return "پنل اختصاصی مراجع";
 }
 
-function getInitials(fullName?: string | null, phone?: string): string {
-  if (fullName && fullName.trim().length > 0) {
-    const parts = fullName.trim().split(/\s+/);
-    return parts
-      .slice(0, 2)
-      .map((p) => p[0])
-      .join("‌");
-  }
-  return phone ? phone.slice(-2) : "ک";
-}
-
 export function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -180,8 +169,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         {user ? (
           <div className="border-y border-border/80 py-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-sm font-extrabold text-brand">
-                {getInitials(user.fullName, user.phone)}
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+                <UserRound className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-foreground">
@@ -194,14 +183,6 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                   {user.phone}
                 </p>
               </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between pt-1">
-              <span className="text-[11px] text-muted-foreground">
-                سطح حساب
-              </span>
-              <span className="rounded-full bg-brand-soft px-3 py-0.5 text-[11px] font-bold text-primary">
-                {ROLE_LABELS[user.role]}
-              </span>
             </div>
           </div>
         ) : null}
@@ -308,13 +289,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                   <RoleIcon className="size-5" />
                 </span>
                 <div className="space-y-1.5">
-                  <p className="flex flex-wrap items-center gap-2.5 text-sm font-extrabold text-foreground sm:text-base">
-                    <span>{panelTitle}</span>
-                    {user ? (
-                      <span className="rounded-full border border-brand/20 bg-brand-soft px-3.5 py-1 text-[11px] font-bold leading-none text-primary">
-                        {ROLE_LABELS[user.role]}
-                      </span>
-                    ) : null}
+                  <p className="text-sm font-extrabold text-foreground sm:text-base">
+                    {panelTitle}
                   </p>
                   <p className="hidden text-xs leading-5 text-muted-foreground sm:block">
                     <span className="font-bold text-brand">

@@ -8,7 +8,6 @@ import {
   Loader2,
   MessageSquareText,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
   Ticket,
   Users,
@@ -118,11 +117,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
         <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/15 bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-brand-bright">
-              <ShieldCheck className="size-3.5" />
-              <span>{isAdmin ? "داشبورد مدیر سیستم" : "داشبورد منشی مطب"}</span>
-            </span>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               خوش آمدید، {user?.fullName || (isAdmin ? "مدیر سیستم" : "منشی مطب")}
             </h1>
             <p className="mt-1.5 text-xs leading-7 text-primary-foreground/80 sm:text-sm">
