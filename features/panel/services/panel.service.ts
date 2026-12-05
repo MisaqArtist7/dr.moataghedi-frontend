@@ -89,7 +89,3 @@ export async function updateUserById(
   const res = await apiClient.patch<AuthUser>(`/users/${id}`, payload);
   return res.data;
 }
-
-export async function deleteUserById(id: string): Promise<void> {
-  await apiClient.delete(`/users/${id}`);
-}
