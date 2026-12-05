@@ -141,28 +141,28 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-5">
       <div>
-        {/* Brand Logo */}
-        <div className="flex items-center justify-between pb-5">
+        {/* Centered Brand Logo */}
+        <div className="relative flex items-center justify-center pb-5">
           <Link
             href="/"
-            className="flex items-center"
+            className="flex items-center justify-center"
             aria-label={`بازگشت به سایت ${SITE_INFO.doctorName}`}
           >
             <Image
               src="/logo.png"
               alt={`لوگو ${SITE_INFO.doctorName}`}
-              width={142}
-              height={54}
+              width={185}
+              height={70}
               priority
-              className="h-10 w-auto object-contain dark:hidden"
+              className="h-13 w-auto object-contain dark:hidden"
             />
             <Image
               src="/logo-white.png"
               alt={`لوگو ${SITE_INFO.doctorName}`}
-              width={142}
-              height={54}
+              width={185}
+              height={70}
               priority
-              className="hidden h-10 w-auto object-contain dark:block"
+              className="hidden h-13 w-auto object-contain dark:block"
             />
           </Link>
 
@@ -170,40 +170,36 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="بستن منوی پنل"
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground lg:hidden"
+            className="absolute left-0 top-1 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground lg:hidden"
           >
             <X className="size-4.5" />
           </button>
         </div>
 
-        {/* Vibrant User Identity Card */}
+        {/* Seamless User Identity Section (matches sidebar surface) */}
         {user ? (
-          <div className="relative overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground shadow-md shadow-primary/15">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full bg-brand-bright/30 blur-2xl"
-            />
-            <div className="relative flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand text-sm font-extrabold text-brand-foreground shadow-sm">
+          <div className="border-y border-border/80 py-4">
+            <div className="flex items-center gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-sm font-extrabold text-brand">
                 {getInitials(user.fullName, user.phone)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">
+                <p className="truncate text-sm font-bold text-foreground">
                   {user.fullName || "کاربر کلینیک"}
                 </p>
                 <p
                   dir="ltr"
-                  className="mt-0.5 truncate text-right font-mono text-[11px] text-primary-foreground/75"
+                  className="mt-0.5 truncate text-right font-mono text-[11px] text-muted-foreground"
                 >
                   {user.phone}
                 </p>
               </div>
             </div>
-            <div className="relative mt-3 flex items-center justify-between border-t border-primary-foreground/12 pt-2.5">
-              <span className="text-[11px] text-primary-foreground/70">
+            <div className="mt-3 flex items-center justify-between pt-1">
+              <span className="text-[11px] text-muted-foreground">
                 سطح حساب
               </span>
-              <span className="rounded-full bg-brand-bright/20 px-2.5 py-0.5 text-[11px] font-bold text-brand-bright">
+              <span className="rounded-full bg-brand-soft px-3 py-0.5 text-[11px] font-bold text-primary">
                 {ROLE_LABELS[user.role]}
               </span>
             </div>
