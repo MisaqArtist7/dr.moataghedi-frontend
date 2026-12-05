@@ -120,8 +120,8 @@ function PatientProfileContent() {
             type="button"
             onClick={() => setShowSupportNotice((prev) => !prev)}
             className={cn(
-              buttonVariants({ variant: "outline" }),
-              "h-10 shrink-0 cursor-pointer gap-2 rounded-xl border-brand/35 bg-brand-soft/60 px-4 text-xs font-bold text-brand hover:bg-brand-soft hover:text-brand"
+              buttonVariants({ variant: "default" }),
+              "h-10 shrink-0 cursor-pointer gap-2 rounded-xl px-4 text-xs font-bold shadow-sm"
             )}
           >
             <Headset className="size-4" />
@@ -135,42 +135,60 @@ function PatientProfileContent() {
             role="alert"
             className="mt-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 sm:p-5"
           >
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                <ShieldAlert className="size-5" />
-              </span>
-              <div className="min-w-0 flex-1 space-y-2">
-                <h2 className="text-sm font-extrabold text-amber-800 dark:text-amber-200">
-                  امکان تغییر مستقیم اطلاعات حساب کاربری وجود ندارد
-                </h2>
-                <p className="text-xs leading-6 text-amber-900/90 dark:text-amber-100/90 sm:text-sm">
-                  برای حفظ صحت سوابق پرونده پزشکی، نوبت‌های مشاوره و جلوگیری از
-                  تداخل اطلاعات در سیستم مطب، ویرایش نام و نام خانوادگی، شماره
-                  موبایل یا سایر مشخصات هویتی تنها پس از تایید و توسط پشتیبانی
-                  مطب انجام می‌شود.
-                </p>
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  <Link
-                    href="/support"
-                    className={cn(
-                      buttonVariants({ variant: "default" }),
-                      "h-9 gap-1.5 rounded-xl px-3.5 text-xs font-bold"
-                    )}
-                  >
-                    <MessageSquarePlus className="size-3.5" />
-                    <span>ارسال تیکت به پشتیبانی</span>
-                  </Link>
-                  <a
-                    href={CLINIC_PHONES[0]?.href ?? "tel:+982188661818"}
-                    className={cn(
-                      buttonVariants({ variant: "outline" }),
-                      "h-9 gap-1.5 rounded-xl bg-card px-3.5 text-xs font-bold"
-                    )}
-                  >
-                    <Phone className="size-3.5 text-brand" />
-                    <span>تماس با مطب ({SITE_INFO.phone})</span>
-                  </a>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                    <ShieldAlert className="size-5" />
+                  </span>
+                  <div className="min-w-0 space-y-1.5">
+                    <h2 className="text-sm font-extrabold text-amber-800 dark:text-amber-200">
+                      امکان تغییر مستقیم اطلاعات حساب کاربری وجود ندارد
+                    </h2>
+                    <p className="text-xs leading-6 text-amber-900/90 dark:text-amber-100/90 sm:text-sm">
+                      برای حفظ صحت سوابق پرونده پزشکی، نوبت‌های مشاوره و
+                      جلوگیری از تداخل اطلاعات در سیستم مطب، ویرایش نام و نام
+                      خانوادگی، شماره موبایل یا سایر مشخصات هویتی تنها پس از
+                      تایید و توسط پشتیبانی مطب انجام می‌شود.
+                    </p>
+                  </div>
                 </div>
+
+                <Link
+                  href="/support"
+                  className={cn(
+                    buttonVariants({ variant: "default" }),
+                    "h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-bold shadow-sm"
+                  )}
+                >
+                  <MessageSquarePlus className="size-4" />
+                  <span>ثبت تیکت تغییر اطلاعات</span>
+                </Link>
+              </div>
+
+              <div className="grid gap-3 border-t border-amber-500/25 pt-4 sm:grid-cols-3">
+                {CLINIC_PHONES.map((phoneItem) => (
+                  <a
+                    key={phoneItem.href}
+                    href={phoneItem.href}
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 transition-all hover:border-brand/50 hover:bg-brand-soft/40"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[11px] font-medium text-muted-foreground">
+                        {phoneItem.label}
+                      </p>
+                      <p
+                        dir="ltr"
+                        className="mt-0.5 text-right font-mono text-sm font-bold text-foreground transition-colors group-hover:text-brand"
+                      >
+                        {phoneItem.display}
+                      </p>
+                    </div>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition-transform group-hover:scale-105">
+                      <Phone className="size-4" />
+                    </span>
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -226,65 +244,6 @@ function PatientProfileContent() {
             value={formatPersianDateTime(user.lastLoginAt)}
             icon={CalendarDays}
           />
-        </div>
-      </section>
-
-      {/* Permanent Support Guidance Card */}
-      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7">
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                <Headset className="size-5" />
-              </span>
-              <div className="space-y-1">
-                <h3 className="text-sm font-extrabold text-foreground sm:text-base">
-                  نیاز به اصلاح مشخصات یا تغییر شماره موبایل دارید؟
-                </h3>
-                <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
-                  برای تغییر نام، کد ملی، ایمیل یا شماره تماس و جلوگیری از
-                  تداخل در نوبت‌ها و پرونده کلینیک، می‌توانید تیکت ثبت کنید یا
-                  با پذیرش مطب تماس بگیرید.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/support"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-bold shadow-sm"
-              )}
-            >
-              <MessageSquarePlus className="size-4" />
-              <span>ثبت تیکت تغییر اطلاعات</span>
-            </Link>
-          </div>
-
-          <div className="grid gap-3 border-t border-border/80 pt-5 sm:grid-cols-3">
-            {CLINIC_PHONES.map((phoneItem) => (
-              <a
-                key={phoneItem.href}
-                href={phoneItem.href}
-                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/70 px-4 py-3 transition-all hover:border-brand/50 hover:bg-brand-soft/40"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-[11px] font-medium text-muted-foreground">
-                    {phoneItem.label}
-                  </p>
-                  <p
-                    dir="ltr"
-                    className="mt-0.5 text-right font-mono text-sm font-bold text-foreground transition-colors group-hover:text-brand"
-                  >
-                    {phoneItem.display}
-                  </p>
-                </div>
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition-transform group-hover:scale-105">
-                  <Phone className="size-4" />
-                </span>
-              </a>
-            ))}
-          </div>
         </div>
       </section>
     </div>
