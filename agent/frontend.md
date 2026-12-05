@@ -22,3 +22,14 @@
 ### Update: Panel-Style Floating Layout for `/assistant` (`2026-12-05`)
 - **Files Updated:** `features/assistant/components/AssistantPage.tsx` and `features/assistant/components/AssistantChat.tsx`.
 - **Layout:** Replaced the old top-hero + 12-col grid with a panel-like floating layout (`max-w-7xl`): floating right sidebar for curated topics (`سوالات پیشنهادی`, category pills, panel-style `border-r-4` buttons, `/support` CTA) and a main left column stacking the **پاسخ فوری به سوالات شما** header section directly above the **دستیار هوشمند** chat form.
+
+### Planned Roadmap (Next Session)
+1. **One-Time Completion in `/dashboard/profile`:** Allow patients with empty `email` or `nationalCode` to submit them **once** (with valid Iranian national code & email validation); once saved, lock them permanently like `fullName`/`phone`, requiring support ticket/call for any future edits.
+2. **Separated Consultation & Visit Flows:**
+   - Ticket / Phone consultation
+   - In-person visit: requires `nationalCode`, **no photo upload**, city selection, appointment date, and clinic location display.
+3. **Surgery Booking & Deposit Workflow:**
+   - Mandatory pre-op steps/checklist acknowledgment
+   - Patient form: age + 3–4 angle photos + lab test upload (clinic imaging sent directly to doctor)
+   - Doctor review & approval **first**, then **5,000,000 Toman deposit payment**, then confirmed surgery date
+   - Automated SMS reminder system (e.g. 1 day before surgery).
