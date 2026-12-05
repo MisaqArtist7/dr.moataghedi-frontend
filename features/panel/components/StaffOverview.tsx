@@ -144,10 +144,14 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
       {/* Actionable Shortcut & Notification Cards */}
       <section className="grid gap-5 md:grid-cols-3">
-        {/* Shortcut 1: Tickets Card (Purple Theme + Ticket Icon + Persian Digits) */}
+        {/* Shortcut 1: Tickets Card (Orange Theme + Gentle Float Animation When Unanswered) */}
         <Link
           href="/admin/tickets"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/30 border-r-4 border-r-status-ticket bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-status-ticket/60 hover:shadow-xl hover:shadow-primary/10"
+          className={cn(
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/30 border-r-4 border-r-status-ticket bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-status-ticket/60 hover:shadow-xl hover:shadow-primary/10",
+            openTickets.length > 0 &&
+              "animate-ticket-alert ring-2 ring-status-ticket/35 shadow-lg shadow-status-ticket/10 motion-reduce:animate-none"
+          )}
         >
           <div>
             <div className="flex items-start justify-between gap-3">

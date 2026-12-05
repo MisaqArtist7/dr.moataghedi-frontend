@@ -166,3 +166,21 @@
     @apply font-sans;
   }
 }
+
+@keyframes ticket-alert-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-ticket-alert {
+  animation: ticket-alert-float 1.8s ease-in-out infinite;
+}
+
+.animate-ticket-alert:hover {
+  animation-play-state: paused;
+}
