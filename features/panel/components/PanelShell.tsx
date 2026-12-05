@@ -138,10 +138,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setSidebarOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm transition-colors",
+                  "flex items-center gap-2.5 rounded-xl border-r-4 px-3.5 py-2.5 text-sm transition-all duration-150",
                   active
-                    ? "bg-brand-soft font-bold text-brand"
-                    : "font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    ? "border-r-brand bg-brand-soft font-bold text-brand shadow-xs"
+                    : "border-r-transparent font-medium text-sidebar-foreground/80 hover:border-r-brand/45 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )}
               >
                 <Icon
@@ -162,7 +162,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/"
           onClick={() => setSidebarOpen(false)}
-          className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="flex items-center gap-2.5 rounded-xl border-r-4 border-r-transparent px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-all duration-150 hover:border-r-brand/45 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <Home className="size-4.5 text-muted-foreground" />
           <span>مشاهده وب‌سایت</span>
@@ -172,7 +172,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-r-4 border-r-transparent px-3.5 py-2.5 text-sm font-semibold text-destructive transition-all duration-150 hover:border-r-destructive hover:bg-destructive/10"
           >
             <LogOut className="size-4.5" />
             <span>خروج از سیستم</span>
