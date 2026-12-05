@@ -22,4 +22,5 @@ export interface ChatMessage {
   ctaLabel?: string | null;
   ctaUrl?: string | null;
   isStreaming?: boolean;
+  deliveryStatus?: "sending" | "sent" | "read";
 }

@@ -6,6 +6,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Bot,
+  Check,
+  CheckCheck,
+  Clock,
   RefreshCw,
   SendHorizontal,
   Sparkles,
@@ -42,13 +45,15 @@ export function AssistantChat() {
   );
   const [typedPrompt, setTypedPrompt] = useState("");
   const [isTypingPrompt, setIsTypingPrompt] = useState(false);
+  const [isDelivering, setIsDelivering] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [isStreamingAnswer, setIsStreamingAnswer] = useState(false);
 
   const typingTimerRef = useRef<number | null>(null);
   const streamTimerRef = useRef<number | null>(null);
+  const deliveryTimersRef = useRef<number[]>([]);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
-  const isBusy = isThinking || isStreamingAnswer;
+  const isBusy = isDelivering || isThinking || isStreamingAnswer;
 
   useEffect(() => {
     let cancelled = false;
@@ -77,7 +82,7 @@ export function AssistantChat() {
     };
   }, []);
 
-  // Clean up typewriter & streaming intervals on unmount
+  // Clean up typewriter, delivery & streaming timers on unmount
   useEffect(() => {
     return () => {
       if (typingTimerRef.current !== null) {
@@ -86,6 +91,10 @@ export function AssistantChat() {
       if (streamTimerRef.current !== null) {
         window.clearInterval(streamTimerRef.current);
       }
+      for (const timerId of deliveryTimersRef.current) {
+        window.clearTimeout(timerId);
+      }
+      deliveryTimersRef.current = [];
     };
   }, []);
 
@@ -226,6 +235,16 @@ export function AssistantChat() {
     }, 18);
   }
 
+  function scheduleDeliveryTimeout(fn: () => void, ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const id = window.setTimeout(() => {
+        fn();
+        resolve();
+      }, ms);
+      deliveryTimersRef.current.push(id);
+    });
+  }
+
   async function handleSend(e?: React.FormEvent) {
     e?.preventDefault();
     if (!canSend || !selectedTopic) return;
@@ -240,18 +259,42 @@ export function AssistantChat() {
         sender: "user",
         text: topicToAsk.title,
         category: topicToAsk.category,
+        deliveryStatus: "sending",
       },
     ]);
 
     setSelectedTopic(null);
     setTypedPrompt("");
-    setIsThinking(true);
+    setIsDelivering(true);
+
+    // Start API call immediately in background while running delivery status progression
+    const answerPromise = askAssistantTopic(topicToAsk.id);
 
     try {
-      // Ensure at least ~850ms of natural AI "thinking" indicator alongside the API call
+      // 1s -> single check (sent)
+      await scheduleDeliveryTimeout(() => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === userMessageId ? { ...m, deliveryStatus: "sent" } : m
+          )
+        );
+      }, 1000);
+
+      // +1s -> double check (read)
+      await scheduleDeliveryTimeout(() => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === userMessageId ? { ...m, deliveryStatus: "read" } : m
+          )
+        );
+      }, 1000);
+
+      setIsDelivering(false);
+      setIsThinking(true);
+
       const [answer] = await Promise.all([
-        askAssistantTopic(topicToAsk.id),
-        new Promise((resolve) => setTimeout(resolve, 850)),
+        answerPromise,
+        new Promise((resolve) => setTimeout(resolve, 650)),
       ]);
       setIsThinking(false);
       streamAssistantReply({
@@ -261,6 +304,7 @@ export function AssistantChat() {
         ctaUrl: answer.ctaUrl,
       });
     } catch (err) {
+      setIsDelivering(false);
       setIsThinking(false);
       streamAssistantReply({
         text:
@@ -302,38 +346,40 @@ export function AssistantChat() {
           ) : null}
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Tabs */}
         {categories.length > 1 ? (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {categories.map((cat) => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                    active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-muted-foreground hover:border-brand/50 hover:text-foreground"
-                  )}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+          <div className="mt-4 rounded-2xl border border-border/80 bg-background/70 p-2">
+            <div className="flex flex-wrap gap-1.5">
+              {categories.map((cat) => {
+                const active = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={cn(
+                      "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all duration-150",
+                      active
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "bg-card text-muted-foreground hover:bg-brand-soft/60 hover:text-foreground"
+                    )}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : null}
 
-        {/* Topics List (Panel-style sidebar links) */}
-        <div className="mt-4 space-y-1.5">
+        {/* Topics List (Lively bordered cards) */}
+        <div className="mt-4 space-y-2.5">
           {loadingTopics ? (
-            <div className="space-y-2 py-2">
+            <div className="space-y-2.5 py-2">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-11 animate-pulse rounded-xl bg-muted"
+                  className="h-12 animate-pulse rounded-2xl bg-muted"
                 />
               ))}
             </div>
@@ -355,15 +401,22 @@ export function AssistantChat() {
                   disabled={isBusy}
                   onClick={() => handleSelectTopic(topic)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border-r-4 px-3.5 py-2.5 text-right text-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
+                    "group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-r-4 px-3.5 py-3 text-right text-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
                     isSelected
-                      ? "border-r-brand bg-brand-soft font-bold text-primary shadow-xs"
-                      : "border-r-transparent font-medium text-foreground/80 hover:border-r-brand/45 hover:bg-muted/80 hover:text-foreground"
+                      ? "border-brand/60 border-r-brand bg-brand-soft font-bold text-primary shadow-sm"
+                      : "border-border/80 border-r-brand/35 bg-background/90 font-semibold text-foreground/90 shadow-xs hover:-translate-x-0.5 hover:border-brand/50 hover:border-r-brand hover:bg-brand-soft/45 hover:text-foreground"
                   )}
                 >
                   <span className="leading-6">{topic.title}</span>
                   {topic.category ? (
-                    <span className="shrink-0 rounded-full bg-card px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-xs">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition-colors",
+                        isSelected
+                          ? "border-brand/30 bg-card text-primary"
+                          : "border-border/70 bg-card text-muted-foreground group-hover:border-brand/30 group-hover:text-foreground"
+                      )}
+                    >
                       {topic.category}
                     </span>
                   ) : null}
@@ -503,6 +556,27 @@ export function AssistantChat() {
                       />
                     ) : null}
                   </p>
+
+                  {isUser && msg.deliveryStatus ? (
+                    <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-primary-foreground/80">
+                      {msg.deliveryStatus === "sending" ? (
+                        <Clock
+                          className="size-3.5 animate-pulse"
+                          aria-label="در حال ارسال"
+                        />
+                      ) : msg.deliveryStatus === "sent" ? (
+                        <Check
+                          className="size-3.5"
+                          aria-label="ارسال شد"
+                        />
+                      ) : (
+                        <CheckCheck
+                          className="size-3.5 text-brand-bright"
+                          aria-label="خوانده شد"
+                        />
+                      )}
+                    </div>
+                  ) : null}
 
                   {!msg.isStreaming && msg.ctaLabel && msg.ctaUrl ? (
                     <div className="mt-3 border-t border-border/70 pt-3">
