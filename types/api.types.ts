@@ -75,3 +75,45 @@ export const CONSULTATION_STATUS_LABELS: Record<ConsultationStatus, string> = {
   COMPLETED: "انجام شده",
   CANCELLED: "لغو شده",
 };
+
+export const CONSULTATION_STATUS_STYLES: Record<
+  ConsultationStatus,
+  {
+    badge: string;
+    trigger: string;
+    row: string;
+    dot: string;
+  }
+> = {
+  PENDING: {
+    badge: "bg-status-pending-soft text-status-pending border-status-pending/30",
+    trigger:
+      "bg-status-pending-soft text-status-pending border-status-pending/35 hover:border-status-pending/60",
+    row: "border-r-4 border-r-status-pending bg-status-pending-soft/35",
+    dot: "bg-status-pending",
+  },
+  CONFIRMED: {
+    badge:
+      "bg-status-confirmed-soft text-status-confirmed border-status-confirmed/30",
+    trigger:
+      "bg-status-confirmed-soft text-status-confirmed border-status-confirmed/35 hover:border-status-confirmed/60",
+    row: "border-r-4 border-r-status-confirmed bg-status-confirmed-soft/35",
+    dot: "bg-status-confirmed",
+  },
+  COMPLETED: {
+    badge:
+      "bg-status-completed-soft text-status-completed border-status-completed/30",
+    trigger:
+      "bg-status-completed-soft text-status-completed border-status-completed/35 hover:border-status-completed/60",
+    row: "border-r-4 border-r-status-completed bg-status-completed-soft/35",
+    dot: "bg-status-completed",
+  },
+  CANCELLED: {
+    badge:
+      "bg-status-cancelled-soft text-status-cancelled border-status-cancelled/30",
+    trigger:
+      "bg-status-cancelled-soft text-status-cancelled border-status-cancelled/35 hover:border-status-cancelled/60",
+    row: "border-r-4 border-r-status-cancelled bg-status-cancelled-soft/35",
+    dot: "bg-status-cancelled",
+  },
+};

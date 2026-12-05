@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
+  CONSULTATION_STATUS_STYLES,
   CONSULTATION_TYPE_LABELS,
 } from "@/types/api.types";
 
@@ -179,33 +180,48 @@ function PatientDashboardContent() {
               </div>
             ) : (
               <ul className="space-y-3">
-                {consultations.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-background/60 p-4 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          dir="ltr"
-                          className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
-                        >
-                          {item.trackingCode}
-                        </span>
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {CONSULTATION_TYPE_LABELS[item.type]}
-                        </span>
+                {consultations.map((item) => {
+                  const statusStyle = CONSULTATION_STATUS_STYLES[item.status];
+                  return (
+                    <li
+                      key={item.id}
+                      className={cn(
+                        "flex flex-col justify-between gap-3 rounded-2xl border border-border p-4 sm:flex-row sm:items-center",
+                        statusStyle.row
+                      )}
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            dir="ltr"
+                            className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                          >
+                            {item.trackingCode}
+                          </span>
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {CONSULTATION_TYPE_LABELS[item.type]}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-bold text-foreground">
+                          {item.fullName}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-sm font-bold text-foreground">
-                        {item.fullName}
-                      </p>
-                    </div>
 
-                    <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-primary">
-                      {CONSULTATION_STATUS_LABELS[item.status]}
-                    </span>
-                  </li>
-                ))}
+                      <span
+                        className={cn(
+                          "inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold",
+                          statusStyle.badge
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-2 rounded-full", statusStyle.dot)}
+                        />
+                        <span>{CONSULTATION_STATUS_LABELS[item.status]}</span>
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

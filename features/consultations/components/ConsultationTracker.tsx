@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
+  CONSULTATION_STATUS_STYLES,
   CONSULTATION_TYPE_LABELS,
 } from "@/types/api.types";
 import { trackConsultationSchema } from "../schemas/consultation.schemas";
@@ -121,8 +122,20 @@ export function ConsultationTracker() {
           </div>
           <div className="flex items-center justify-between border-t border-brand/20 pt-2.5">
             <span className="text-muted-foreground">وضعیت فعلی:</span>
-            <span className="rounded-full bg-brand px-2.5 py-0.5 font-bold text-brand-foreground">
-              {CONSULTATION_STATUS_LABELS[result.status]}
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-bold",
+                CONSULTATION_STATUS_STYLES[result.status].badge
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-2 rounded-full",
+                  CONSULTATION_STATUS_STYLES[result.status].dot
+                )}
+              />
+              <span>{CONSULTATION_STATUS_LABELS[result.status]}</span>
             </span>
           </div>
         </div>

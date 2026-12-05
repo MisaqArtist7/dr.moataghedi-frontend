@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarCheck2,
@@ -14,6 +14,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   getPanelLabelForRole,
   getPanelRouteForRole,
@@ -36,7 +37,13 @@ import type {
   ConsultationRecord,
 } from "../types/consultation.types";
 
-const NOSE_OPTIONS: Array<{ value: NoseType; label: string }> = [
+const CONSULTATION_TYPE_OPTIONS = [
+  { value: "IN_PERSON" as const, label: CONSULTATION_TYPE_LABELS.IN_PERSON },
+  { value: "ONLINE" as const, label: CONSULTATION_TYPE_LABELS.ONLINE },
+];
+
+const NOSE_SELECT_OPTIONS: Array<{ value: NoseType | ""; label: string }> = [
+  { value: "", label: "انتخاب کنید..." },
   { value: "FLESHY", label: NOSE_TYPE_LABELS.FLESHY },
   { value: "BONY", label: NOSE_TYPE_LABELS.BONY },
   { value: "COMBINATION", label: NOSE_TYPE_LABELS.COMBINATION },
@@ -49,6 +56,7 @@ export function ConsultationForm() {
   const [copied, setCopied] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -289,16 +297,21 @@ export function ConsultationForm() {
             >
               نوع مشاوره
             </label>
-            <select
-              id="consult-type"
-              className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15"
-              {...register("type")}
-            >
-              <option value="IN_PERSON">
-                {CONSULTATION_TYPE_LABELS.IN_PERSON}
-              </option>
-              <option value="ONLINE">{CONSULTATION_TYPE_LABELS.ONLINE}</option>
-            </select>
+            <Controller
+              name="type"
+              control={control}
+              render={({ field }) => (
+                <CustomSelect
+                  id="consult-type"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={CONSULTATION_TYPE_OPTIONS}
+                  ariaLabel="نوع مشاوره"
+                  size="lg"
+                  className="w-full"
+                />
+              )}
+            />
           </div>
 
           {/* Nose Type */}
@@ -309,18 +322,22 @@ export function ConsultationForm() {
             >
               نوع بینی (اختیاری)
             </label>
-            <select
-              id="consult-noseType"
-              className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15"
-              {...register("noseType")}
-            >
-              <option value="">انتخاب کنید...</option>
-              {NOSE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            <Controller
+              name="noseType"
+              control={control}
+              render={({ field }) => (
+                <CustomSelect
+                  id="consult-noseType"
+                  value={(field.value ?? "") as NoseType | ""}
+                  onChange={field.onChange}
+                  options={NOSE_SELECT_OPTIONS}
+                  placeholder="انتخاب کنید..."
+                  ariaLabel="نوع بینی"
+                  size="lg"
+                  className="w-full"
+                />
+              )}
+            />
           </div>
 
           {/* Age */}

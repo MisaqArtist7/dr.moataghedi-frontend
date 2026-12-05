@@ -12,11 +12,13 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { ROLE_LABELS, useAuth } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
+  CONSULTATION_STATUS_STYLES,
   CONSULTATION_TYPE_LABELS,
   type AuthUser,
   type ConsultationStatus,
@@ -43,7 +45,31 @@ const STATUS_OPTIONS: ConsultationStatus[] = [
   "CANCELLED",
 ];
 
+const STATUS_FILTER_SELECT_OPTIONS: Array<{
+  value: ConsultationStatus | "";
+  label: string;
+  dotClassName?: string;
+}> = [
+  { value: "", label: "همه وضعیت‌ها" },
+  ...STATUS_OPTIONS.map((st) => ({
+    value: st,
+    label: CONSULTATION_STATUS_LABELS[st],
+    dotClassName: CONSULTATION_STATUS_STYLES[st].dot,
+  })),
+];
+
+const STATUS_SELECT_OPTIONS = STATUS_OPTIONS.map((st) => ({
+  value: st,
+  label: CONSULTATION_STATUS_LABELS[st],
+  dotClassName: CONSULTATION_STATUS_STYLES[st].dot,
+}));
+
 const ROLE_OPTIONS: UserRole[] = ["USER", "SECRETARY", "SUPER_ADMIN"];
+
+const ROLE_SELECT_OPTIONS = ROLE_OPTIONS.map((r) => ({
+  value: r,
+  label: ROLE_LABELS[r],
+}));
 
 export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
   const router = useRouter();
@@ -340,21 +366,14 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {activeTab === "consultations" ? (
-            <select
+            <CustomSelect
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as ConsultationStatus | "")
-              }
-              aria-label="فیلتر وضعیت نوبت"
-              className="h-10 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground outline-none focus:border-brand"
-            >
-              <option value="">همه وضعیت‌ها</option>
-              {STATUS_OPTIONS.map((st) => (
-                <option key={st} value={st}>
-                  {CONSULTATION_STATUS_LABELS[st]}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setStatusFilter(val)}
+              options={STATUS_FILTER_SELECT_OPTIONS}
+              ariaLabel="فیلتر وضعیت نوبت"
+              size="md"
+              className="min-w-44"
+            />
           ) : null}
 
           <div className="relative">
@@ -401,71 +420,71 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
             </p>
           ) : (
             <div className="space-y-3">
-              {consultations.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-background/60 p-4 lg:flex-row lg:items-center"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        dir="ltr"
-                        className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
-                      >
-                        {item.trackingCode}
-                      </span>
-                      <span className="text-sm font-bold text-foreground">
-                        {item.fullName}
-                      </span>
-                      <span
-                        dir="ltr"
-                        className="text-xs font-medium text-muted-foreground"
-                      >
-                        {item.phone}
-                      </span>
+              {consultations.map((item) => {
+                const statusStyle = CONSULTATION_STATUS_STYLES[item.status];
+                return (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      "flex flex-col justify-between gap-4 rounded-2xl border border-border p-4 transition-colors lg:flex-row lg:items-center",
+                      statusStyle.row
+                    )}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          dir="ltr"
+                          className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                        >
+                          {item.trackingCode}
+                        </span>
+                        <span className="text-sm font-bold text-foreground">
+                          {item.fullName}
+                        </span>
+                        <span
+                          dir="ltr"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
+                          {item.phone}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {CONSULTATION_TYPE_LABELS[item.type]}
+                        {item.city ? ` • ${item.city}` : ""}
+                        {item.patientNote ? ` — «${item.patientNote}»` : ""}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {CONSULTATION_TYPE_LABELS[item.type]}
-                      {item.city ? ` • ${item.city}` : ""}
-                      {item.patientNote ? ` — «${item.patientNote}»` : ""}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={item.status}
-                      disabled={busyId === item.id}
-                      onChange={(e) =>
-                        void handleStatusChange(
-                          item.id,
-                          e.target.value as ConsultationStatus
-                        )
-                      }
-                      aria-label={`تغییر وضعیت نوبت ${item.trackingCode}`}
-                      className="h-9 cursor-pointer rounded-xl border border-border bg-card px-3 text-xs font-bold text-foreground outline-none focus:border-brand disabled:opacity-50"
-                    >
-                      {STATUS_OPTIONS.map((st) => (
-                        <option key={st} value={st}>
-                          {CONSULTATION_STATUS_LABELS[st]}
-                        </option>
-                      ))}
-                    </select>
-
-                    {isAdmin ? (
-                      <button
-                        type="button"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CustomSelect
+                        value={item.status}
                         disabled={busyId === item.id}
-                        onClick={() => void handleDeleteConsultation(item.id)}
-                        title="حذف نوبت"
-                        aria-label={`حذف نوبت ${item.trackingCode}`}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    ) : null}
+                        onChange={(val) =>
+                          void handleStatusChange(item.id, val)
+                        }
+                        options={STATUS_SELECT_OPTIONS}
+                        ariaLabel={`تغییر وضعیت نوبت ${item.trackingCode}`}
+                        size="sm"
+                        className="min-w-46"
+                        triggerClassName={statusStyle.trigger}
+                      />
+
+                      {isAdmin ? (
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() => void handleDeleteConsultation(item.id)}
+                          title="حذف نوبت"
+                          aria-label={`حذف نوبت ${item.trackingCode}`}
+                          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )
         ) : users.length === 0 ? (
@@ -505,21 +524,15 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
 
                   {isAdmin && !isSelf ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <select
+                      <CustomSelect
                         value={u.role}
                         disabled={busyId === u.id}
-                        onChange={(e) =>
-                          void handleRoleChange(u.id, e.target.value as UserRole)
-                        }
-                        aria-label={`تغییر نقش ${u.phone}`}
-                        className="h-9 cursor-pointer rounded-xl border border-border bg-card px-3 text-xs font-bold text-foreground outline-none focus:border-brand disabled:opacity-50"
-                      >
-                        {ROLE_OPTIONS.map((r) => (
-                          <option key={r} value={r}>
-                            {ROLE_LABELS[r]}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => void handleRoleChange(u.id, val)}
+                        options={ROLE_SELECT_OPTIONS}
+                        ariaLabel={`تغییر نقش ${u.phone}`}
+                        size="sm"
+                        className="min-w-36"
+                      />
 
                       <button
                         type="button"
