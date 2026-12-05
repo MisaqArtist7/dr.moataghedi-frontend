@@ -13,10 +13,16 @@ export interface TicketSender {
 
 export interface TicketMessageItem {
   id: string;
-  message: string;
+  message?: string;
+  body?: string;
+  content?: string;
   isFromStaff: boolean;
   createdAt: string;
   sender?: TicketSender | null;
+}
+
+export function getTicketMessageText(msg: TicketMessageItem): string {
+  return msg.message || msg.content || msg.body || "";
 }
 
 export interface SupportTicketItem {

@@ -20,6 +20,7 @@ import { ROLE_LABELS, useAuth } from "@/features/auth";
 import {
   fetchAllTickets,
   fetchStaffTicketById,
+  getTicketMessageText,
   sendStaffTicketReply,
   TICKET_STATUS_LABELS,
   TICKET_STATUS_STYLES,
@@ -396,7 +397,7 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
   const pendingCount = consultations.filter((c) => c.status === "PENDING").length;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -737,7 +738,7 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
                                         "مراجع"}
                                   </p>
                                   <p className="whitespace-pre-line text-justify">
-                                    {msg.message}
+                                    {getTicketMessageText(msg) || "—"}
                                   </p>
                                 </div>
                               ))}

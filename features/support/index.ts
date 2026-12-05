@@ -13,6 +13,7 @@ export {
 export {
   TICKET_STATUS_LABELS,
   TICKET_STATUS_STYLES,
+  getTicketMessageText,
   type SupportTicketItem,
   type TicketMessageItem,
 } from "./types/support.types";
