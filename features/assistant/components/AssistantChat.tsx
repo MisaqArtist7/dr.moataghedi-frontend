@@ -391,7 +391,7 @@ export function AssistantChat() {
       </aside>
 
       {/* Left Column (in RTL): Chat Thread + Guided Prompt Bar */}
-      <section className="flex min-h-[540px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 lg:col-span-7">
+      <section className="flex min-h-135 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 lg:col-span-7">
         {/* Chat Header */}
         <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
