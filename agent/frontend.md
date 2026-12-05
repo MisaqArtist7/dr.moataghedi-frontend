@@ -18,3 +18,7 @@
 - **Route Added:** `/dashboard/profile` (`app/(panel)/dashboard/profile/page.tsx`) rendering `PatientProfilePage` from `features/dashboard/`.
 - **Sidebar & Header Integration (`PanelShell.tsx`):** Added «اطلاعات من» to patient sidebar navigation and linked the sidebar user identity block to `/dashboard/profile`.
 - **Read-Only Protection & Support Guidance:** Displays user identity fields (`fullName`, `phone`, `nationalCode`, `email`, `createdAt`, `lastLoginAt`) as locked/read-only cards. Clicking «درخواست تغییر اطلاعات» reveals a notice explaining that direct edits are disabled to prevent medical record/appointment conflicts and directs the user to `/support` or clinic phone numbers (`CLINIC_PHONES`).
+
+### Update: Panel-Style Floating Layout for `/assistant` (`2026-12-05`)
+- **Files Updated:** `features/assistant/components/AssistantPage.tsx` and `features/assistant/components/AssistantChat.tsx`.
+- **Layout:** Replaced the old top-hero + 12-col grid with a panel-like floating layout (`max-w-7xl`): floating right sidebar for curated topics (`سوالات پیشنهادی`, category pills, panel-style `border-r-4` buttons, `/support` CTA) and a main left column stacking the **پاسخ فوری به سوالات شما** header section directly above the **دستیار هوشمند** chat form.

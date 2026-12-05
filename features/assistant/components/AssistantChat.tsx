@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Bot,
   RefreshCw,
   SendHorizontal,
@@ -11,6 +12,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -270,9 +272,9 @@ export function AssistantChat() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      {/* Right Column (in RTL): Curated Topics Picker from DB */}
-      <aside className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6 lg:col-span-5">
+    <div className="flex flex-col items-start gap-6 lg:flex-row">
+      {/* Right Floating Sidebar (in RTL): Curated Topics Picker */}
+      <aside className="w-full shrink-0 rounded-3xl border border-border bg-card p-5 shadow-lg shadow-primary/6 lg:w-88 xl:w-96">
         <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
           <div className="flex items-center gap-2.5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -324,14 +326,14 @@ export function AssistantChat() {
           </div>
         ) : null}
 
-        {/* Topics List */}
-        <div className="mt-4 space-y-2">
+        {/* Topics List (Panel-style sidebar links) */}
+        <div className="mt-4 space-y-1.5">
           {loadingTopics ? (
-            <div className="space-y-2.5 py-2">
+            <div className="space-y-2 py-2">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-12 animate-pulse rounded-xl bg-muted"
+                  className="h-11 animate-pulse rounded-xl bg-muted"
                 />
               ))}
             </div>
@@ -353,10 +355,10 @@ export function AssistantChat() {
                   disabled={isBusy}
                   onClick={() => handleSelectTopic(topic)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-r-4 px-4 py-3 text-right text-xs font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
+                    "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border-r-4 px-3.5 py-2.5 text-right text-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
                     isSelected
-                      ? "border-brand/50 border-r-brand bg-brand-soft text-primary shadow-xs"
-                      : "border-border border-r-transparent bg-background/60 text-foreground/90 hover:border-brand/40 hover:border-r-brand/60 hover:bg-card"
+                      ? "border-r-brand bg-brand-soft font-bold text-primary shadow-xs"
+                      : "border-r-transparent font-medium text-foreground/80 hover:border-r-brand/45 hover:bg-muted/80 hover:text-foreground"
                   )}
                 >
                   <span className="leading-6">{topic.title}</span>
@@ -390,8 +392,41 @@ export function AssistantChat() {
         </div>
       </aside>
 
-      {/* Left Column (in RTL): Chat Thread + Guided Prompt Bar */}
-      <section className="flex min-h-135 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 lg:col-span-7">
+      {/* Left Main Column (in RTL): Top Hero Section + Assistant Chat Form Below */}
+      <div className="flex min-w-0 flex-1 flex-col gap-6">
+        {/* Top Hero Section */}
+        <section className="rounded-3xl border border-border bg-card px-5 py-5 shadow-sm shadow-primary/5 sm:px-7 sm:py-6">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
+                <Sparkles className="size-3.5 text-brand" />
+                <span>دستیار هوشمند کلینیک {SITE_INFO.doctorName}</span>
+              </span>
+              <h1 className="mt-3 text-xl font-extrabold leading-snug tracking-tight text-foreground sm:text-2xl">
+                پاسخ فوری به سوالات شما با{" "}
+                <span className="text-brand">دستیار هوشمند</span>
+              </h1>
+              <p className="mt-1.5 text-xs leading-7 text-muted-foreground sm:text-sm">
+                سوال مورد نظر خود را از لیست موضوعات تاییدشده انتخاب کنید و دکمه
+                ارسال را بزنید تا راهنمایی دقیق کلینیک را دریافت نمایید.
+              </p>
+            </div>
+
+            <Link
+              href="/"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-10 shrink-0 gap-1.5 rounded-xl border-border bg-background px-4 text-xs font-semibold text-foreground"
+              )}
+            >
+              <ArrowRight className="size-4" />
+              <span>صفحه اصلی</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Chat Thread + Guided Prompt Bar */}
+        <section className="flex min-h-130 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5">
         {/* Chat Header */}
         <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
@@ -554,7 +589,8 @@ export function AssistantChat() {
             </button>
           </div>
         </form>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
