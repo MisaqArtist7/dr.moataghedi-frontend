@@ -481,20 +481,24 @@ export function AssistantChat() {
         {/* Chat Thread + Guided Prompt Bar */}
         <section className="flex min-h-130 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5">
         {/* Chat Header */}
-        <div className="flex items-center justify-between border-b border-border bg-background/60 px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="relative flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+        <div className="relative flex items-center justify-between overflow-hidden bg-primary px-5 py-4 text-primary-foreground sm:px-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-brand-bright/25 blur-2xl"
+          />
+          <div className="relative flex items-center gap-3">
+            <span className="relative flex size-10 items-center justify-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/12 text-primary-foreground">
               <Bot className="size-5" />
               <span
                 aria-hidden="true"
-                className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-brand-bright"
+                className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-primary bg-brand-bright"
               />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-foreground sm:text-base">
+              <h2 className="text-sm font-extrabold text-primary-foreground sm:text-base">
                 دستیار هوشمند کلینیک
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-primary-foreground/80">
                 پاسخ‌های تاییدشده توسط {SITE_INFO.doctorName}
               </p>
             </div>
@@ -502,7 +506,14 @@ export function AssistantChat() {
         </div>
 
         {/* Messages Thread */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+        <div
+          className="flex-1 space-y-4 overflow-y-auto bg-muted/55 px-5 py-5 sm:px-6"
+          style={{
+            backgroundImage:
+              "radial-gradient(color-mix(in oklch, var(--foreground) 16%, transparent) 1.25px, transparent 1.25px)",
+            backgroundSize: "18px 18px",
+          }}
+        >
           {messages.map((msg) => {
             const isUser = msg.sender === "user";
             return (
@@ -532,8 +543,8 @@ export function AssistantChat() {
                   className={cn(
                     "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7",
                     isUser
-                      ? "rounded-tr-sm bg-primary text-primary-foreground"
-                      : "rounded-tr-sm border border-border bg-background/80 text-foreground"
+                      ? "rounded-tr-sm bg-primary text-primary-foreground shadow-xs"
+                      : "rounded-tr-sm border border-border/80 bg-card text-foreground shadow-xs"
                   )}
                 >
                   {msg.category && !isUser ? (
