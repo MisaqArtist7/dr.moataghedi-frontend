@@ -7,11 +7,13 @@ import {
   CalendarClock,
   ChevronDown,
   Loader2,
+  Lock,
   MessageSquarePlus,
   MessageSquareText,
   SendHorizontal,
   Sparkles,
   Stethoscope,
+  Trash2,
   Video,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,6 +23,8 @@ import {
   type ConsultationRecord,
 } from "@/features/consultations";
 import {
+  closeMyTicket,
+  deleteMyTicket,
   fetchMyTicketById,
   fetchMyTickets,
   getTicketMessageText,
@@ -64,6 +68,9 @@ function PatientDashboardContent() {
   const [loadingTicketId, setLoadingTicketId] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [sendingTicketId, setSendingTicketId] = useState<string | null>(null);
+  const [busyTicketActionId, setBusyTicketActionId] = useState<string | null>(
+    null
+  );
   const [ticketError, setTicketError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -140,6 +147,52 @@ function PatientDashboardContent() {
       );
     } finally {
       setSendingTicketId(null);
+    }
+  }
+
+  async function handleCloseTicket(ticketId: string) {
+    setBusyTicketActionId(ticketId);
+    setTicketError(null);
+    try {
+      await closeMyTicket(ticketId);
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === ticketId ? { ...t, status: "CLOSED" } : t
+        )
+      );
+      setTicketDetails((prev) =>
+        prev[ticketId]
+          ? { ...prev, [ticketId]: { ...prev[ticketId], status: "CLOSED" } }
+          : prev
+      );
+    } catch (err) {
+      setTicketError(
+        err instanceof ApiError
+          ? err.message
+          : "بستن تیکت با خطا مواجه شد."
+      );
+    } finally {
+      setBusyTicketActionId(null);
+    }
+  }
+
+  async function handleDeleteTicket(ticket: SupportTicketItem) {
+    // Only CLOSED tickets may be deleted by the user
+    if (ticket.status !== "CLOSED") return;
+    setBusyTicketActionId(ticket.id);
+    setTicketError(null);
+    try {
+      await deleteMyTicket(ticket.id);
+      setTickets((prev) => prev.filter((t) => t.id !== ticket.id));
+      if (expandedTicketId === ticket.id) setExpandedTicketId(null);
+    } catch (err) {
+      setTicketError(
+        err instanceof ApiError
+          ? err.message
+          : "حذف تیکت با خطا مواجه شد."
+      );
+    } finally {
+      setBusyTicketActionId(null);
     }
   }
 
@@ -421,54 +474,81 @@ function PatientDashboardContent() {
                       statusStyle.row
                     )}
                   >
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleTicket(ticket.id)}
-                      className="flex w-full cursor-pointer flex-col justify-between gap-3 p-4 text-right sm:flex-row sm:items-center"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            dir="ltr"
-                            className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
-                          >
-                            {ticket.ticketCode}
-                          </span>
-                          <span className="text-sm font-extrabold text-foreground">
-                            {ticket.subject}
-                          </span>
+                    <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleTicket(ticket.id)}
+                        className="flex flex-1 cursor-pointer items-center justify-between gap-3 text-right"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              dir="ltr"
+                              className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                            >
+                              {ticket.ticketCode}
+                            </span>
+                            <span className="text-sm font-extrabold text-foreground">
+                              {ticket.subject}
+                            </span>
+                          </div>
+                          {ticket._count?.messages ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {ticket._count.messages} پیام در این گفتگو
+                            </p>
+                          ) : null}
                         </div>
-                        {ticket._count?.messages ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {ticket._count.messages} پیام در این گفتگو
-                          </p>
-                        ) : null}
-                      </div>
 
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold",
-                            statusStyle.badge
-                          )}
-                        >
+                        <div className="flex items-center gap-2.5">
                           <span
-                            aria-hidden="true"
                             className={cn(
-                              "size-2 rounded-full",
-                              statusStyle.dot
+                              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold",
+                              statusStyle.badge
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "size-2 rounded-full",
+                                statusStyle.dot
+                              )}
+                            />
+                            <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              "size-4 text-muted-foreground transition-transform duration-200",
+                              isExpanded && "rotate-180 text-brand"
                             )}
                           />
-                          <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
-                        </span>
-                        <ChevronDown
-                          className={cn(
-                            "size-4 text-muted-foreground transition-transform duration-200",
-                            isExpanded && "rotate-180 text-brand"
-                          )}
-                        />
+                        </div>
+                      </button>
+
+                      {/* User Ticket Actions: Close when open/answered, Delete ONLY when CLOSED */}
+                      <div className="flex shrink-0 items-center gap-2">
+                        {ticket.status !== "CLOSED" ? (
+                          <button
+                            type="button"
+                            disabled={busyTicketActionId === ticket.id}
+                            onClick={() => void handleCloseTicket(ticket.id)}
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand disabled:opacity-50"
+                          >
+                            <Lock className="size-3.5" />
+                            <span>بستن تیکت</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyTicketActionId === ticket.id}
+                            onClick={() => void handleDeleteTicket(ticket)}
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                          >
+                            <Trash2 className="size-3.5" />
+                            <span>حذف تیکت</span>
+                          </button>
+                        )}
                       </div>
-                    </button>
+                    </div>
 
                     {isExpanded ? (
                       <div className="border-t border-border/70 bg-card p-4 sm:p-5">

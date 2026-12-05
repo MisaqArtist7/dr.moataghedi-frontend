@@ -55,6 +55,19 @@ export async function sendPatientTicketMessage(
   return res.data;
 }
 
+export async function closeMyTicket(
+  ticketId: string
+): Promise<SupportTicketItem> {
+  const res = await apiClient.patch<SupportTicketItem>(
+    `/tickets/my/${ticketId}/close`
+  );
+  return res.data;
+}
+
+export async function deleteMyTicket(ticketId: string): Promise<void> {
+  await apiClient.delete(`/tickets/my/${ticketId}`);
+}
+
 // --- Admin / Secretary Endpoints ---
 
 export async function fetchAllTickets(params?: {
