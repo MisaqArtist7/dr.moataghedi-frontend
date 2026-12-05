@@ -1,0 +1,628 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ChevronDown,
+  Loader2,
+  Lock,
+  MessageSquarePlus,
+  MessageSquareText,
+  RefreshCw,
+  SendHorizontal,
+  Trash2,
+} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { RoleGuard, useAuth } from "@/features/auth";
+import {
+  closeMyTicket,
+  deleteMyTicket,
+  fetchMyTicketById,
+  fetchMyTickets,
+  getTicketMessageText,
+  sendPatientTicketMessage,
+  TICKET_STATUS_LABELS,
+  TICKET_STATUS_STYLES,
+  type SupportTicketItem,
+} from "@/features/support";
+import { ApiError } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+
+type PatientTicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
+
+const MAX_OPEN_TICKETS = 3;
+const MAX_PATIENT_MESSAGES_PER_TICKET = 7;
+
+function PatientTicketsContent() {
+  const { user } = useAuth();
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [activeTab, setActiveTab] = useState<PatientTicketTab>("ALL");
+  const [loading, setLoading] = useState(true);
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
+  const [ticketDetails, setTicketDetails] = useState<
+    Record<string, SupportTicketItem>
+  >({});
+  const [loadingTicketId, setLoadingTicketId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [sendingTicketId, setSendingTicketId] = useState<string | null>(null);
+  const [busyActionId, setBusyActionId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  async function reloadTickets() {
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const res = await fetchMyTickets({ limit: 50 });
+      setTickets(res.data);
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchMyTickets({ limit: 50 })
+      .then((res) => {
+        if (!cancelled) {
+          setTickets(res.data);
+          // Default to ANSWERED if user has new replies, else OPEN if any, else ALL
+          if (res.data.some((t) => t.status === "ANSWERED")) {
+            setActiveTab("ANSWERED");
+          } else if (res.data.some((t) => t.status === "OPEN")) {
+            setActiveTab("OPEN");
+          } else {
+            setActiveTab("ALL");
+          }
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setFeedback({
+            type: "error",
+            text:
+              err instanceof ApiError
+                ? err.message
+                : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  async function handleToggleTicket(ticketId: string) {
+    setFeedback(null);
+    if (expandedTicketId === ticketId) {
+      setExpandedTicketId(null);
+      return;
+    }
+    setExpandedTicketId(ticketId);
+    setLoadingTicketId(ticketId);
+    try {
+      const full = await fetchMyTicketById(ticketId);
+      setTicketDetails((prev) => ({ ...prev, [ticketId]: full }));
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "دریافت جزئیات گفتگو با خطا مواجه شد.",
+      });
+    } finally {
+      setLoadingTicketId(null);
+    }
+  }
+
+  async function handleSendFollowUp(ticketId: string) {
+    const text = (replyDrafts[ticketId] || "").trim();
+    if (text.length < 2) return;
+
+    const currentMessages = ticketDetails[ticketId]?.messages ?? [];
+    const patientCount = currentMessages.filter((m) => !m.isFromStaff).length;
+    if (patientCount >= MAX_PATIENT_MESSAGES_PER_TICKET) {
+      setFeedback({
+        type: "error",
+        text: `سقف مجاز ${MAX_PATIENT_MESSAGES_PER_TICKET} پیام در هر تیکت تکمیل شده است.`,
+      });
+      return;
+    }
+
+    setSendingTicketId(ticketId);
+    setFeedback(null);
+    try {
+      await sendPatientTicketMessage(ticketId, text);
+      setReplyDrafts((prev) => ({ ...prev, [ticketId]: "" }));
+      const full = await fetchMyTicketById(ticketId);
+      setTicketDetails((prev) => ({ ...prev, [ticketId]: full }));
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === ticketId
+            ? {
+                ...t,
+                status: "OPEN",
+                _count: { messages: full.messages?.length ?? 1 },
+              }
+            : t
+        )
+      );
+      setFeedback({
+        type: "success",
+        text: "پیام شما ثبت شد و تیکت برای بررسی منشی در بخش «باز» قرار گرفت.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "ارسال پیام با خطا مواجه شد.",
+      });
+    } finally {
+      setSendingTicketId(null);
+    }
+  }
+
+  async function handleCloseTicket(ticket: SupportTicketItem) {
+    // User can ONLY close tickets that have already been answered by clinic staff
+    if (ticket.status !== "ANSWERED") return;
+
+    setBusyActionId(ticket.id);
+    setFeedback(null);
+    try {
+      await closeMyTicket(ticket.id);
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === ticket.id ? { ...t, status: "CLOSED" } : t
+        )
+      );
+      setTicketDetails((prev) =>
+        prev[ticket.id]
+          ? { ...prev, [ticket.id]: { ...prev[ticket.id], status: "CLOSED" } }
+          : prev
+      );
+      setFeedback({
+        type: "success",
+        text: "تیکت بسته شد و به بخش «بسته شده» منتقل گردید.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "بستن تیکت با خطا مواجه شد.",
+      });
+    } finally {
+      setBusyActionId(null);
+    }
+  }
+
+  async function handleDeleteTicket(ticket: SupportTicketItem) {
+    // Only CLOSED tickets may be deleted
+    if (ticket.status !== "CLOSED") return;
+
+    setBusyActionId(ticket.id);
+    setFeedback(null);
+    try {
+      await deleteMyTicket(ticket.id);
+      setTickets((prev) => prev.filter((t) => t.id !== ticket.id));
+      if (expandedTicketId === ticket.id) setExpandedTicketId(null);
+      setFeedback({ type: "success", text: "تیکت بسته‌شده حذف شد." });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "حذف تیکت با خطا مواجه شد.",
+      });
+    } finally {
+      setBusyActionId(null);
+    }
+  }
+
+  const openCount = tickets.filter((t) => t.status === "OPEN").length;
+  const answeredCount = tickets.filter((t) => t.status === "ANSWERED").length;
+  const closedCount = tickets.filter((t) => t.status === "CLOSED").length;
+  const hasReachedOpenLimit = openCount >= MAX_OPEN_TICKETS;
+
+  const filteredTickets =
+    activeTab === "ALL"
+      ? tickets
+      : tickets.filter((t) => t.status === activeTab);
+
+  const tabs: Array<{
+    id: PatientTicketTab;
+    label: string;
+    count: number;
+    dotClass?: string;
+  }> = [
+    {
+      id: "ANSWERED",
+      label: "پاسخ داده شده",
+      count: answeredCount,
+      dotClass: "bg-status-completed",
+    },
+    {
+      id: "OPEN",
+      label: "باز (در انتظار پاسخ)",
+      count: openCount,
+      dotClass: "bg-status-pending",
+    },
+    {
+      id: "CLOSED",
+      label: "بسته شده",
+      count: closedCount,
+      dotClass: "bg-muted-foreground",
+    },
+    { id: "ALL", label: "همه تیکت‌ها", count: tickets.length },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:flex-row sm:items-center sm:p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <MessageSquareText className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-lg font-extrabold text-foreground sm:text-xl">
+              تیکت‌ها و گفتگوی من با کلینیک
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              حداکثر {MAX_OPEN_TICKETS} تیکت باز هم‌زمان و تا{" "}
+              {MAX_PATIENT_MESSAGES_PER_TICKET} پیام در هر تیکت • تیکت‌های
+              پاسخ‌داده‌شده قابل بستن و تیکت‌های بسته‌شده قابل حذف هستند
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void reloadTickets()}
+            disabled={loading}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand disabled:opacity-50"
+          >
+            <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+            <span>بروزرسانی</span>
+          </button>
+
+          {hasReachedOpenLimit ? (
+            <span
+              title="حداکثر ۳ تیکت باز مجاز است"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-status-pending/35 bg-status-pending-soft px-3.5 text-xs font-bold text-status-pending"
+            >
+              <AlertCircle className="size-4" />
+              <span>سقف ۳ تیکت باز تکمیل است</span>
+            </span>
+          ) : (
+            <Link
+              href="/support"
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "h-10 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground hover:bg-brand-bright"
+              )}
+            >
+              <MessageSquarePlus className="size-4" />
+              <span>ثبت تیکت جدید ({openCount}/{MAX_OPEN_TICKETS})</span>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Anti-spam open tickets warning banner */}
+      {hasReachedOpenLimit ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-status-pending/35 bg-status-pending-soft px-4 py-3.5 text-xs leading-6 font-medium text-status-pending">
+          <AlertCircle className="mt-0.5 size-4.5 shrink-0" />
+          <p>
+            شما در حال حاضر {openCount} تیکت باز و در انتظار پاسخ دارید. برای
+            جلوگیری از ثبت تیکت‌های تکراری، لطفاً تا زمان پاسخگویی منشی صبر کنید
+            یا پیام تکمیلی خود را داخل همان تیکت‌های باز ارسال نمایید.
+          </p>
+        </div>
+      ) : null}
+
+      {/* Category Tabs */}
+      <div
+        role="tablist"
+        aria-label="دسته‌بندی تیکت‌های من"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3.5 text-right transition-all",
+                active
+                  ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/15"
+                  : "border-border bg-card text-foreground hover:border-brand/50"
+              )}
+            >
+              <span className="inline-flex items-center gap-2 text-xs font-bold sm:text-sm">
+                {tab.dotClass ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn("size-2.5 rounded-full", tab.dotClass)}
+                  />
+                ) : null}
+                <span>{tab.label}</span>
+              </span>
+              <span
+                className={cn(
+                  "rounded-full px-2.5 py-0.5 text-xs font-extrabold",
+                  active
+                    ? "bg-primary-foreground/15 text-primary-foreground"
+                    : "bg-secondary text-primary"
+                )}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {feedback ? (
+        <div
+          role="status"
+          className={cn(
+            "rounded-2xl border px-4 py-3 text-xs font-semibold",
+            feedback.type === "success"
+              ? "border-brand/30 bg-brand-soft text-primary"
+              : "border-destructive/30 bg-destructive/10 text-destructive"
+          )}
+        >
+          {feedback.text}
+        </div>
+      ) : null}
+
+      {/* Ticket List */}
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
+        {loading ? (
+          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
+            <Loader2 className="size-5 animate-spin text-brand" />
+            <span>در حال دریافت تیکت‌ها...</span>
+          </div>
+        ) : filteredTickets.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            تیکتی در این دسته‌بندی وجود ندارد.
+          </p>
+        ) : (
+          <ul className="space-y-4">
+            {filteredTickets.map((ticket) => {
+              const statusStyle = TICKET_STATUS_STYLES[ticket.status];
+              const isExpanded = expandedTicketId === ticket.id;
+              const detail = ticketDetails[ticket.id];
+              const messages = detail?.messages ?? [];
+              const patientMessagesCount = messages.filter(
+                (m) => !m.isFromStaff
+              ).length;
+              const remainingMessages = Math.max(
+                0,
+                MAX_PATIENT_MESSAGES_PER_TICKET - patientMessagesCount
+              );
+
+              return (
+                <li
+                  key={ticket.id}
+                  className={cn(
+                    "rounded-2xl border border-border transition-all",
+                    statusStyle.row
+                  )}
+                >
+                  <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleTicket(ticket.id)}
+                      className="flex flex-1 cursor-pointer items-center justify-between gap-3 text-right"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            dir="ltr"
+                            className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                          >
+                            {ticket.ticketCode}
+                          </span>
+                          <span className="text-sm font-extrabold text-foreground">
+                            {ticket.subject}
+                          </span>
+                        </div>
+                        {ticket._count?.messages ? (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {ticket._count.messages} پیام در این گفتگو
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold",
+                            statusStyle.badge
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "size-2 rounded-full",
+                              statusStyle.dot
+                            )}
+                          />
+                          <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "size-4 text-muted-foreground transition-transform duration-200",
+                            isExpanded && "rotate-180 text-brand"
+                          )}
+                        />
+                      </div>
+                    </button>
+
+                    {/* Actions: ONLY ANSWERED can be closed; ONLY CLOSED can be deleted */}
+                    <div className="flex shrink-0 items-center gap-2">
+                      {ticket.status === "ANSWERED" ? (
+                        <button
+                          type="button"
+                          disabled={busyActionId === ticket.id}
+                          onClick={() => void handleCloseTicket(ticket)}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand disabled:opacity-50"
+                        >
+                          <Lock className="size-3.5" />
+                          <span>بستن تیکت</span>
+                        </button>
+                      ) : ticket.status === "CLOSED" ? (
+                        <button
+                          type="button"
+                          disabled={busyActionId === ticket.id}
+                          onClick={() => void handleDeleteTicket(ticket)}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                          <span>حذف تیکت</span>
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {isExpanded ? (
+                    <div className="rounded-b-2xl border-t border-border/70 bg-card p-4 sm:p-5">
+                      {loadingTicketId === ticket.id ? (
+                        <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
+                          <Loader2 className="size-4 animate-spin text-brand" />
+                          <span>در حال بارگذاری گفتگو...</span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="space-y-3">
+                            {messages.map((msg) => (
+                              <div
+                                key={msg.id}
+                                className={cn(
+                                  "flex flex-col",
+                                  msg.isFromStaff ? "items-end" : "items-start"
+                                )}
+                              >
+                                <div
+                                  className={cn(
+                                    "max-w-[90%] rounded-2xl px-4 py-3 text-xs leading-7 sm:max-w-[80%] sm:text-sm",
+                                    msg.isFromStaff
+                                      ? "rounded-tl-sm border border-brand/30 bg-brand-soft text-foreground"
+                                      : "rounded-tr-sm bg-primary text-primary-foreground"
+                                  )}
+                                >
+                                  <p
+                                    className={cn(
+                                      "mb-1 text-[11px] font-bold",
+                                      msg.isFromStaff
+                                        ? "text-brand"
+                                        : "text-brand-bright"
+                                    )}
+                                  >
+                                    {msg.isFromStaff
+                                      ? `پاسخ کلینیک (${msg.sender?.fullName || "پشتیبانی"})`
+                                      : "پیام شما"}
+                                  </p>
+                                  <p className="whitespace-pre-line text-justify">
+                                    {getTicketMessageText(msg) || "—"}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {ticket.status === "CLOSED" ? (
+                            <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                              این تیکت بسته شده است. در صورت نیاز می‌توانید آن را
+                              حذف یا تیکت جدیدی ثبت کنید.
+                            </p>
+                          ) : remainingMessages === 0 ? (
+                            <div className="mt-4 flex items-center gap-2 rounded-xl border border-status-pending/35 bg-status-pending-soft px-3.5 py-2.5 text-xs font-medium text-status-pending">
+                              <AlertCircle className="size-4 shrink-0" />
+                              <span>
+                                به سقف مجاز {MAX_PATIENT_MESSAGES_PER_TICKET}{" "}
+                                پیام در این تیکت رسیده‌اید. لطفاً منتظر پاسخ
+                                منشی باشید.
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="mt-4 space-y-2 border-t border-border pt-4">
+                              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                                <span>
+                                  {ticket.status === "OPEN"
+                                    ? "در انتظار پاسخ منشی (پس از دریافت پاسخ می‌توانید تیکت را ببندید)"
+                                    : "پاسخ دریافت شد — در صورت نیاز پیام تکمیلی بفرستید یا تیکت را ببندید"}
+                                </span>
+                                <span className="font-semibold text-primary">
+                                  {remainingMessages} از{" "}
+                                  {MAX_PATIENT_MESSAGES_PER_TICKET} پیام
+                                  باقی‌مانده
+                                </span>
+                              </div>
+
+                              <div className="flex flex-col gap-2 sm:flex-row">
+                                <input
+                                  type="text"
+                                  value={replyDrafts[ticket.id] ?? ""}
+                                  onChange={(e) =>
+                                    setReplyDrafts((prev) => ({
+                                      ...prev,
+                                      [ticket.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="پیام تکمیلی خود را بنویسید..."
+                                  className="h-11 flex-1 rounded-xl border border-border bg-background px-4 text-xs text-foreground outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={sendingTicketId === ticket.id}
+                                  onClick={() =>
+                                    void handleSendFollowUp(ticket.id)
+                                  }
+                                  className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
+                                >
+                                  <span>ارسال پیام</span>
+                                  <SendHorizontal className="size-3.5 rotate-180" />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function PatientTicketsPage() {
+  return (
+    <RoleGuard allowedRoles={["USER"]} redirectWrongRole>
+      <PatientTicketsContent />
+    </RoleGuard>
+  );
+}

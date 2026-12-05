@@ -48,8 +48,9 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   }
   return [
     { label: "نمای کلی پنل", href: "/dashboard", icon: LayoutDashboard },
+    { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
     { label: "رزرو مشاوره جدید", href: "/consultation", icon: CalendarCheck2 },
-    { label: "ارسال تیکت پشتیبانی", href: "/support", icon: MessageSquarePlus },
+    { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
     { label: "دستیار هوشمند", href: "/assistant", icon: Sparkles },
   ];
 }
@@ -83,6 +84,12 @@ function getPageMeta(pathname: string): { title: string; subtitle: string } {
     return {
       title: "پنل منشی مطب",
       subtitle: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
+    };
+  }
+  if (pathname.startsWith("/dashboard/tickets")) {
+    return {
+      title: "تیکت‌های من",
+      subtitle: "مشاهده پاسخ‌های کلینیک، ارسال پیام تکمیلی و مدیریت تیکت‌ها",
     };
   }
   return {
