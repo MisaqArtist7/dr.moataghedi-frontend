@@ -84,7 +84,7 @@ dr.moataghedi-frontend/
   - `components/shared/SiteFooter.tsx` + `components/shared/ScrollToTopButton.tsx` — Persistent deep-navy (`bg-primary` light / `dark:bg-card` dark) footer with `logo-white.png` and smooth scroll-to-top button.
   - `components/ui/custom-select.tsx` — Reusable RTL custom dropdown select (`listbox`/`option`, Escape & outside-click close, balanced padding between label and `ChevronDown`, `Check` indicator on selected option, 100% shadcn CSS variables) replacing all native browser `<select>` elements across `StaffPanelWorkspace` and `ConsultationForm`.
   - `components/shared/ErrorPageShell.tsx` + Next.js 16 native error pages (`app/not-found.tsx` `404`, `app/error.tsx` `500`, `app/global-error.tsx`, `app/forbidden.tsx` `403`, `app/unauthorized.tsx` `401`, with `experimental.authInterrupts: true` in `next.config.ts`) — Cohesive dark/light branded error pages using Next.js 16 `{ error: unknown; retry: () => void }` signature and Server Components for `404`/`403`/`401` to avoid shipping unnecessary client JS.
-  - `components/shared/FloatingContactDial.tsx` — Persistent bottom-left Speed Dial FAB (Phone button expanding upward strictly on button hover/tap with Bale, Instagram, and Secretary Phone).
+  - `components/shared/FloatingContactDial.tsx` + `components/shared/FloatingAssistantButton.tsx` — Persistent bottom-left Phone Speed Dial FAB + persistent bottom-right Smart Assistant floating button (`/assistant`, auto-hidden when already on `/assistant`).
 - **Architecture Decisions & Problems Prevented:**
   - **Decision:** Extract Header, Footer, and Speed Dial out of `features/landing/` into `components/shared/` and mount them once in `app/(public)/layout.tsx`.
   - **Problem Prevented:** Eliminates duplicated navigation/footer code across pages, keeps the chrome mounted smoothly without flicker when switching between `/` and `/care-guide`, and isolates public chrome from future `(auth)` / `(dashboard)` layouts.
@@ -205,6 +205,17 @@ dr.moataghedi-frontend/
   - **Problem Prevented:** Automatically shares the persistent header/footer/speed-dial without duplication, prevents broken image icons before real clinic photos are uploaded, and lets backend API integration drop in cleanly later.
 - **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
   - `GET /api/v1/gallery/categories` and `GET /api/v1/gallery` (via `features/gallery/services/gallery.service.ts`, with automatic fallback to local `public/gallery/` showcase when backend is offline or empty).
+
+### Feature: `assistant` (Guided Smart Clinic Assistant)
+- **Date / Status:** 2026-12-05 — Implemented & connected to NestJS `/api/v1/assistant/*` endpoints
+- **Routes:** `/assistant` (`app/(public)/assistant/page.tsx`, launched from persistent `FloatingAssistantButton` on all public pages)
+- **Feature Directory:** `features/assistant/`
+  - `types/assistant.types.ts` — `AssistantTopic`, `AssistantAnswer`, `ChatMessage`.
+  - `services/assistant.service.ts` — Real API calls (`GET /assistant/topics`, `POST /assistant/ask`).
+  - `components/AssistantChat.tsx` — `"use client"` guided chat UI: loads DB topics with dynamic category filter pills; clicking a topic animates it character-by-character into the read-only prompt bar; Send button transitions from `pointer-events-none opacity-35` (disabled) to active `bg-brand` once typed; clicking Send calls `POST /assistant/ask` and displays the doctor-approved answer + optional CTA link (`ctaLabel` / `ctaUrl`).
+  - `components/AssistantPage.tsx` + `index.ts` — Page wrapper and public barrel.
+- **Backend Endpoints Consumed (from `agent/backend/backend.md` Section 4.9):**
+  - `GET /api/v1/assistant/topics`, `POST /api/v1/assistant/ask`.
 
 ---
 
