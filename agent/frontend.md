@@ -13,3 +13,8 @@
   - Patients can **only delete `CLOSED` tickets** (`DELETE /tickets/my/:id`).
   - Max **3 concurrent `OPEN` tickets** per user enforced on `/support` (`SupportQuestionForm.tsx`) and `/dashboard/tickets`.
   - Max **7 patient messages per ticket** enforced in `PatientTicketsPage.tsx` with live remaining-messages counter.
+
+### Update: Patient Read-Only Profile Page `/dashboard/profile` (`2026-12-05`)
+- **Route Added:** `/dashboard/profile` (`app/(panel)/dashboard/profile/page.tsx`) rendering `PatientProfilePage` from `features/dashboard/`.
+- **Sidebar & Header Integration (`PanelShell.tsx`):** Added «اطلاعات من» to patient sidebar navigation and linked the sidebar user identity block to `/dashboard/profile`.
+- **Read-Only Protection & Support Guidance:** Displays user identity fields (`fullName`, `phone`, `nationalCode`, `email`, `createdAt`, `lastLoginAt`) as locked/read-only cards. Clicking «درخواست تغییر اطلاعات» reveals a notice explaining that direct edits are disabled to prevent medical record/appointment conflicts and directs the user to `/support` or clinic phone numbers (`CLINIC_PHONES`).

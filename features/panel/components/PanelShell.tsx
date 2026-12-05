@@ -51,6 +51,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   return [
     { label: "نمای کلی پنل", href: "/dashboard", icon: LayoutDashboard },
     { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
+    { label: "اطلاعات من", href: "/dashboard/profile", icon: UserRound },
     { label: "رزرو مشاوره جدید", href: "/consultation", icon: CalendarCheck2 },
     { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
     { label: "دستیار هوشمند", href: "/assistant", icon: Sparkles },
@@ -86,6 +87,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "نمای کلی",
       description: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
+    };
+  }
+  if (pathname.startsWith("/dashboard/profile")) {
+    return {
+      routeLabel: "اطلاعات من",
+      description: "مشاهده مشخصات حساب کاربری و راهنمای درخواست تغییر اطلاعات",
     };
   }
   if (pathname.startsWith("/dashboard/tickets")) {
@@ -164,12 +171,16 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         {/* Seamless User Identity Section (matches sidebar surface) */}
         {user ? (
           <div className="border-b border-border/80 pb-4">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <Link
+              href="/dashboard/profile"
+              onClick={() => setSidebarOpen(false)}
+              className="group flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-muted/70"
+            >
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand transition-transform group-hover:scale-105">
                 <UserRound className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-foreground">
+                <p className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-brand">
                   {user.fullName || "کاربر کلینیک"}
                 </p>
                 <p
@@ -179,7 +190,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                   {user.phone}
                 </p>
               </div>
-            </div>
+            </Link>
           </div>
         ) : null}
 
