@@ -6,7 +6,6 @@ export {
   fetchMyTicketById,
   sendPatientTicketMessage,
   closeMyTicket,
-  deleteMyTicket,
   fetchAllTickets,
   fetchStaffTicketById,
   sendStaffTicketReply,

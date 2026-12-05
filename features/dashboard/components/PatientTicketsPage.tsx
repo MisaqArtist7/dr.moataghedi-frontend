@@ -11,13 +11,11 @@ import {
   MessageSquareText,
   RefreshCw,
   SendHorizontal,
-  Trash2,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { RoleGuard, useAuth } from "@/features/auth";
 import {
   closeMyTicket,
-  deleteMyTicket,
   fetchMyTicketById,
   fetchMyTickets,
   getTicketMessageText,
@@ -209,27 +207,6 @@ function PatientTicketsContent() {
     }
   }
 
-  async function handleDeleteTicket(ticket: SupportTicketItem) {
-    // Only CLOSED tickets may be deleted
-    if (ticket.status !== "CLOSED") return;
-
-    setBusyActionId(ticket.id);
-    setFeedback(null);
-    try {
-      await deleteMyTicket(ticket.id);
-      setTickets((prev) => prev.filter((t) => t.id !== ticket.id));
-      if (expandedTicketId === ticket.id) setExpandedTicketId(null);
-      setFeedback({ type: "success", text: "تیکت بسته‌شده حذف شد." });
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text: err instanceof ApiError ? err.message : "حذف تیکت با خطا مواجه شد.",
-      });
-    } finally {
-      setBusyActionId(null);
-    }
-  }
-
   const openCount = tickets.filter((t) => t.status === "OPEN").length;
   const answeredCount = tickets.filter((t) => t.status === "ANSWERED").length;
   const closedCount = tickets.filter((t) => t.status === "CLOSED").length;
@@ -282,7 +259,7 @@ function PatientTicketsContent() {
             <p className="text-xs text-muted-foreground">
               حداکثر {MAX_OPEN_TICKETS} تیکت باز هم‌زمان و تا{" "}
               {MAX_PATIENT_MESSAGES_PER_TICKET} پیام در هر تیکت • تیکت‌های
-              پاسخ‌داده‌شده قابل بستن و تیکت‌های بسته‌شده قابل حذف هستند
+              پاسخ‌داده‌شده قابل بستن هستند
             </p>
           </div>
         </div>
@@ -477,9 +454,9 @@ function PatientTicketsContent() {
                       </div>
                     </button>
 
-                    {/* Actions: ONLY ANSWERED can be closed; ONLY CLOSED can be deleted */}
-                    <div className="flex shrink-0 items-center gap-2">
-                      {ticket.status === "ANSWERED" ? (
+                    {/* Only ANSWERED tickets can be closed by the patient */}
+                    {ticket.status === "ANSWERED" ? (
+                      <div className="flex shrink-0 items-center gap-2">
                         <button
                           type="button"
                           disabled={busyActionId === ticket.id}
@@ -489,18 +466,8 @@ function PatientTicketsContent() {
                           <Lock className="size-3.5" />
                           <span>بستن تیکت</span>
                         </button>
-                      ) : ticket.status === "CLOSED" ? (
-                        <button
-                          type="button"
-                          disabled={busyActionId === ticket.id}
-                          onClick={() => void handleDeleteTicket(ticket)}
-                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
-                        >
-                          <Trash2 className="size-3.5" />
-                          <span>حذف تیکت</span>
-                        </button>
-                      ) : null}
-                    </div>
+                      </div>
+                    ) : null}
                   </div>
 
                   {isExpanded ? (
@@ -551,8 +518,8 @@ function PatientTicketsContent() {
 
                           {ticket.status === "CLOSED" ? (
                             <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-                              این تیکت بسته شده است. در صورت نیاز می‌توانید آن را
-                              حذف یا تیکت جدیدی ثبت کنید.
+                              این تیکت بسته شده است و تاریخچه گفتگوی آن برای
+                              مراجعه بعدی شما حفظ می‌شود.
                             </p>
                           ) : remainingMessages === 0 ? (
                             <div className="mt-4 flex items-center gap-2 rounded-xl border border-status-pending/35 bg-status-pending-soft px-3.5 py-2.5 text-xs font-medium text-status-pending">

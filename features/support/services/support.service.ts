@@ -64,10 +64,6 @@ export async function closeMyTicket(
   return res.data;
 }
 
-export async function deleteMyTicket(ticketId: string): Promise<void> {
-  await apiClient.delete(`/tickets/my/${ticketId}`);
-}
-
 // --- Admin / Secretary Endpoints ---
 
 export async function fetchAllTickets(params?: {
