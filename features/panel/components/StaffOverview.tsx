@@ -325,7 +325,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
               </div>
             ) : (
               <ul className="space-y-2.5">
-                {openTickets.slice(0, 4).map((t) => (
+                {openTickets.slice(0, 3).map((t) => (
                   <li key={t.id}>
                     <Link
                       href="/admin/tickets"
@@ -392,7 +392,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
               </div>
             ) : (
               <ul className="space-y-2.5">
-                {pendingConsultations.slice(0, 4).map((c) => (
+                {pendingConsultations.slice(0, 3).map((c) => (
                   <li key={c.id}>
                     <Link
                       href="/admin/consultations"

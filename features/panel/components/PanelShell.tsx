@@ -23,6 +23,7 @@ import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { ROLE_LABELS, useAuth } from "@/features/auth";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { PanelNotificationsBell } from "./PanelNotificationsBell";
 
 interface PanelNavLink {
   label: string;
@@ -337,6 +338,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 <Home className="size-3.5 text-brand" />
                 <span>مشاهده سایت</span>
               </Link>
+              <PanelNotificationsBell />
               <ThemeToggle />
             </div>
           </header>
