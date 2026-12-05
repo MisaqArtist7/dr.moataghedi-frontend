@@ -5,7 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { useAuth } from "@/features/auth";
+import {
+  getPanelLabelForRole,
+  getPanelRouteForRole,
+  isStaffRole,
+  ROLE_LABELS,
+  useAuth,
+} from "@/features/auth";
 import { cn } from "@/lib/utils";
 import type { SiteNavItem } from "@/lib/site-config";
 import { isNavItemActive, NavItemIcon } from "./HeaderNav";
@@ -68,17 +74,24 @@ export function MobileMenu({ items }: MobileMenuProps) {
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
             {user ? (
               <div className="space-y-2 rounded-xl border border-border bg-background p-3">
-                <div className="flex items-center gap-2 border-b border-border pb-2.5 text-sm font-bold text-primary">
-                  <UserRound className="size-4 text-brand" />
-                  <span className="truncate">{user.fullName || user.phone}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5 text-sm font-bold text-primary">
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <UserRound className="size-4 shrink-0 text-brand" />
+                    <span className="truncate">
+                      {user.fullName || user.phone}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    {ROLE_LABELS[user.role]}
+                  </span>
                 </div>
                 <Link
-                  href="/dashboard"
+                  href={getPanelRouteForRole(user.role)}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-foreground hover:text-brand"
                 >
                   <LayoutDashboard className="size-4 text-brand" />
-                  <span>پنل کاربری</span>
+                  <span>{getPanelLabelForRole(user.role)}</span>
                 </Link>
                 <button
                   type="button"
@@ -104,16 +117,18 @@ export function MobileMenu({ items }: MobileMenuProps) {
                 ورود / ثبت‌نام
               </Link>
             )}
-            <Link
-              href="/consultation"
-              onClick={() => setOpen(false)}
-              className={cn(
-                buttonVariants({ variant: "default", size: "lg" }),
-                "h-11 w-full rounded-xl text-sm"
-              )}
-            >
-              رزرو نوبت مشاوره
-            </Link>
+            {!isStaffRole(user?.role) ? (
+              <Link
+                href="/consultation"
+                onClick={() => setOpen(false)}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "h-11 w-full rounded-xl text-sm"
+                )}
+              >
+                رزرو نوبت مشاوره
+              </Link>
+            ) : null}
           </div>
         </div>
       ) : null}

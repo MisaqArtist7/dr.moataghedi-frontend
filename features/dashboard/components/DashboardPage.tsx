@@ -13,7 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { useAuth } from "@/features/auth";
+import { ROLE_LABELS, RoleGuard, useAuth } from "@/features/auth";
 import {
   getMyConsultations,
   type ConsultationRecord,
@@ -24,23 +24,11 @@ import {
   CONSULTATION_TYPE_LABELS,
 } from "@/types/api.types";
 
-const ROLE_LABELS = {
-  SUPER_ADMIN: "مدیر سیستم",
-  SECRETARY: "منشی مطب",
-  USER: "مراجع",
-} as const;
-
-export function DashboardPage() {
+function PatientDashboardContent() {
   const router = useRouter();
-  const { user, isLoading, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [consultations, setConsultations] = useState<ConsultationRecord[]>([]);
   const [loadingList, setLoadingList] = useState(true);
-
-  useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace("/login");
-    }
-  }, [isLoading, user, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -60,16 +48,7 @@ export function DashboardPage() {
     };
   }, [user]);
 
-  if (isLoading || !user) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-5">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
-          <Loader2 className="size-5 animate-spin text-brand" />
-          <span>در حال بارگذاری پنل کاربری...</span>
-        </div>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -233,5 +212,13 @@ export function DashboardPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export function DashboardPage() {
+  return (
+    <RoleGuard allowedRoles={["USER"]} redirectWrongRole>
+      <PatientDashboardContent />
+    </RoleGuard>
   );
 }

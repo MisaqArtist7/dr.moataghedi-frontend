@@ -1,17 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarCheck2,
   CheckCircle2,
   Copy,
+  LayoutDashboard,
   Loader2,
+  ShieldCheck,
   Stethoscope,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/features/auth";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  getPanelLabelForRole,
+  getPanelRouteForRole,
+  isStaffRole,
+  ROLE_LABELS,
+  useAuth,
+} from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -100,6 +109,48 @@ export function ConsultationForm() {
     } catch {
       // ignore clipboard errors
     }
+  }
+
+  // Staff (SUPER_ADMIN / SECRETARY) manage consultations in their panel rather than booking as patients
+  if (user && isStaffRole(user.role)) {
+    const panelHref = getPanelRouteForRole(user.role);
+    const panelLabel = getPanelLabelForRole(user.role);
+
+    return (
+      <div className="rounded-3xl border border-brand/30 bg-card p-6 shadow-sm shadow-primary/5 sm:p-8">
+        <div className="flex items-start gap-3.5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <ShieldCheck className="size-6" />
+          </span>
+          <div>
+            <span className="inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+              {ROLE_LABELS[user.role]}
+            </span>
+            <h2 className="mt-2 text-lg font-extrabold text-foreground sm:text-xl">
+              فرم رزرو مشاوره مخصوص مراجعین است
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">
+              شما با نقش{" "}
+              <strong className="font-bold text-foreground">
+                {ROLE_LABELS[user.role]}
+              </strong>{" "}
+              وارد سیستم شده‌اید. برای مشاهده، تایید و مدیریت نوبت‌های مشاوره
+              مراجعین به پنل اختصاصی خود بروید.
+            </p>
+            <Link
+              href={panelHref}
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "mt-5 h-11 rounded-xl px-5 text-sm font-semibold"
+              )}
+            >
+              <LayoutDashboard className="size-4" />
+              <span>ورود به {panelLabel}</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (created) {

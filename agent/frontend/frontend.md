@@ -175,11 +175,17 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
   - `POST /api/v1/consultations`, `GET /api/v1/consultations/track/:trackingCode`, `GET /api/v1/consultations/my`.
 
-### Feature: `dashboard` (User Panel)
-- **Date / Status:** 2026-12-04 — Implemented & connected to `useAuth()` and `GET /api/v1/consultations/my`
-- **Routes:** `/dashboard` (`app/(public)/dashboard/page.tsx`)
-- **Feature Directory:** `features/dashboard/`
-  - `components/DashboardPage.tsx` + `index.ts` — Displays authenticated user info (name, phone, role), lists the user's consultations (`GET /consultations/my`), redirects guests to `/login`, and provides quick booking and logout actions.
+### Feature: `dashboard` & `panel` (3-Role RBAC: `USER`, `SECRETARY`, `SUPER_ADMIN`)
+- **Date / Status:** 2026-12-05 — Implemented & aligned with `agent/backend/docs.md` Section 4.3 RBAC rules
+- **Routes:**
+  - `/dashboard` (`app/(public)/dashboard/page.tsx`) — **Patient (`USER`) only**; wrapped in `<RoleGuard allowedRoles={["USER"]} redirectWrongRole>` so `SECRETARY` and `SUPER_ADMIN` are automatically redirected to `/secretary` or `/admin`.
+  - `/secretary` (`app/(public)/secretary/page.tsx`) — **Secretary (`SECRETARY` & `SUPER_ADMIN`) panel**; `USER` sees a `403` Forbidden view. Manages consultations (`GET /consultations`, `PATCH /consultations/:id`) and views users (`GET /users`) without role-edit or delete powers.
+  - `/admin` (`app/(public)/admin/page.tsx`) — **Super Admin (`SUPER_ADMIN`) only**; `USER` and `SECRETARY` see a `403` Forbidden view. Full consultation management (`GET`/`PATCH`/`DELETE /consultations`) + user & role management (`GET`/`PATCH`/`DELETE /users`).
+- **Role-Aware UX Enforcement:**
+  - `features/auth/utils/role.utils.ts` + `features/auth/components/RoleGuard.tsx` — Centralized `ROLE_LABELS`, `isStaffRole`, `getPanelRouteForRole`, `getPanelLabelForRole`, and reusable `RoleGuard`.
+  - `HeaderAuthActions.tsx`, `MobileMenu.tsx`, `VerifyOtpForm.tsx`, and `ConsultationForm.tsx` — Staff (`SUPER_ADMIN` / `SECRETARY`) are redirected straight to their panel on login, see their panel button instead of patient "رزرو مشاوره", and cannot accidentally submit patient consultation bookings on `/consultation`.
+- **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
+  - `GET /consultations/my` (`USER`), `GET/PATCH /consultations` (`SECRETARY`/`SUPER_ADMIN`), `DELETE /consultations/:id` (`SUPER_ADMIN`), `GET /users` (`SECRETARY`/`SUPER_ADMIN`), `PATCH/DELETE /users/:id` (`SUPER_ADMIN`).
 
 ### Feature: `gallery` (Before/After Rhinoplasty Results Gallery)
 - **Date / Status:** 2026-12-03 — Implemented with real clinic photos (`public/gallery/*.jpeg`)

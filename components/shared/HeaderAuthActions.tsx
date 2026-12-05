@@ -8,18 +8,19 @@ import {
   LayoutDashboard,
   LogIn,
   LogOut,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { useAuth } from "@/features/auth";
+import {
+  getPanelLabelForRole,
+  getPanelRouteForRole,
+  isStaffRole,
+  ROLE_LABELS,
+  useAuth,
+} from "@/features/auth";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
-
-const ROLE_LABELS = {
-  SUPER_ADMIN: "مدیر سیستم",
-  SECRETARY: "منشی مطب",
-  USER: "مراجع",
-} as const;
 
 export function HeaderAuthActions() {
   const { user, isLoading, logout } = useAuth();
@@ -50,6 +51,10 @@ export function HeaderAuthActions() {
     };
   }, [menuOpen]);
 
+  const staff = isStaffRole(user?.role);
+  const panelHref = user ? getPanelRouteForRole(user.role) : "/dashboard";
+  const panelLabel = user ? getPanelLabelForRole(user.role) : "پنل کاربری";
+
   return (
     <div className="hidden items-center gap-2.5 md:flex">
       <ThemeToggle />
@@ -66,7 +71,11 @@ export function HeaderAuthActions() {
               menuOpen ? "border-brand/60 text-brand" : "border-border"
             )}
           >
-            <UserRound className="size-4 text-brand" />
+            {staff ? (
+              <ShieldCheck className="size-4 text-brand" />
+            ) : (
+              <UserRound className="size-4 text-brand" />
+            )}
             <span className="max-w-32 truncate">
               {user.fullName || user.phone}
             </span>
@@ -105,14 +114,26 @@ export function HeaderAuthActions() {
               {/* Menu Links */}
               <div className="mt-1 space-y-1">
                 <Link
-                  href="/dashboard"
+                  href={panelHref}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
                 >
                   <LayoutDashboard className="size-4 text-brand" />
-                  <span>پنل کاربری</span>
+                  <span>{panelLabel}</span>
                 </Link>
+
+                {user.role === "SUPER_ADMIN" ? (
+                  <Link
+                    href="/secretary"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
+                  >
+                    <ShieldCheck className="size-4 text-brand" />
+                    <span>پنل منشی مطب</span>
+                  </Link>
+                ) : null}
 
                 <button
                   type="button"
@@ -143,16 +164,30 @@ export function HeaderAuthActions() {
         </Link>
       )}
 
-      <Link
-        href="/consultation"
-        className={cn(
-          buttonVariants({ variant: "default", size: "lg" }),
-          "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
-        )}
-      >
-        <CalendarCheck2 className="size-4" />
-        <span>رزرو مشاوره</span>
-      </Link>
+      {/* Primary Action: Staff see their Management Panel; Patients/Guests see Consultation Booking */}
+      {staff ? (
+        <Link
+          href={panelHref}
+          className={cn(
+            buttonVariants({ variant: "default", size: "lg" }),
+            "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
+          )}
+        >
+          <LayoutDashboard className="size-4" />
+          <span>{panelLabel}</span>
+        </Link>
+      ) : (
+        <Link
+          href="/consultation"
+          className={cn(
+            buttonVariants({ variant: "default", size: "lg" }),
+            "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
+          )}
+        >
+          <CalendarCheck2 className="size-4" />
+          <span>رزرو مشاوره</span>
+        </Link>
+      )}
     </div>
   );
 }

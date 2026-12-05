@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useAuth } from "../context/AuthContext";
+import { getPanelRouteForRole, isStaffRole } from "../utils/role.utils";
 import {
   completeProfileSchema,
   normalizeDigits,
@@ -196,13 +197,17 @@ export function VerifyOtpForm() {
       sessionStorage.removeItem(PENDING_OTP_KEY);
       setUser(result.user);
 
-      // Existing user with name -> sign in immediately; new user without name -> quick name step
+      // Existing user with name -> redirect staff to their panel, regular USER to home
       if (result.user.fullName && result.user.fullName.trim().length >= 2) {
         setStatusMessage({
           type: "success",
           text: "ورود شما با موفقیت انجام شد. در حال انتقال...",
         });
-        router.replace("/");
+        router.replace(
+          isStaffRole(result.user.role)
+            ? getPanelRouteForRole(result.user.role)
+            : "/"
+        );
         return;
       }
 
