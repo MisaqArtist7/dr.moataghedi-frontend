@@ -4,14 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  BellRing,
   CalendarClock,
-  CheckCircle2,
   Loader2,
   MessageSquareText,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Ticket,
   Users,
 } from "lucide-react";
 import { useAuth } from "@/features/auth";
@@ -99,6 +98,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
   const openTickets = tickets.filter((t) => t.status === "OPEN");
   const answeredTickets = tickets.filter((t) => t.status === "ANSWERED");
+  const closedTickets = tickets.filter((t) => t.status === "CLOSED");
   const pendingConsultations = consultations.filter(
     (c) => c.status === "PENDING"
   );
@@ -144,40 +144,26 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
       {/* Actionable Shortcut & Notification Cards */}
       <section className="grid gap-5 md:grid-cols-3">
-        {/* Shortcut 1: New Unanswered Tickets */}
+        {/* Shortcut 1: Tickets Card (Purple Theme + Ticket Icon + Persian Digits) */}
         <Link
           href="/admin/tickets"
-          className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
-            openTickets.length > 0
-              ? "border-r-status-pending"
-              : "border-r-status-completed"
-          )}
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/30 border-r-4 border-r-status-ticket bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-status-ticket/60 hover:shadow-xl hover:shadow-primary/10"
         >
           <div>
             <div className="flex items-start justify-between gap-3">
-              <span
-                className={cn(
-                  "flex size-12 items-center justify-center rounded-2xl",
-                  openTickets.length > 0
-                    ? "bg-status-pending-soft text-status-pending"
-                    : "bg-status-completed-soft text-status-completed"
-                )}
-              >
-                {openTickets.length > 0 ? (
-                  <BellRing className="size-6" />
-                ) : (
-                  <CheckCircle2 className="size-6" />
-                )}
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-status-ticket-soft text-status-ticket">
+                <Ticket className="size-6" />
               </span>
 
               {openTickets.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-status-pending/30 bg-status-pending-soft px-3 py-1 text-xs font-extrabold text-status-pending">
-                  <span className="size-2 animate-pulse rounded-full bg-status-pending" />
-                  <span>{openTickets.length} تیکت جدید</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-status-ticket/35 bg-status-ticket-soft px-3 py-1 text-xs font-extrabold text-status-ticket">
+                  <span className="size-2 animate-pulse rounded-full bg-status-ticket" />
+                  <span>
+                    {openTickets.length.toLocaleString("fa-IR")} تیکت جدید
+                  </span>
                 </span>
               ) : (
-                <span className="rounded-full bg-status-completed-soft px-3 py-1 text-xs font-bold text-status-completed">
+                <span className="rounded-full bg-status-ticket-soft px-3 py-1 text-xs font-bold text-status-ticket">
                   بدون بی‌پاسخ
                 </span>
               )}
@@ -185,16 +171,48 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
             <h2 className="mt-5 text-base font-extrabold text-foreground">
               {openTickets.length > 0
-                ? `شما ${openTickets.length} تیکت در انتظار پاسخ دارید`
-                : "همه تیکت‌ها پاسخ داده شده‌اند"}
+                ? `شما ${openTickets.length.toLocaleString("fa-IR")} تیکت در انتظار پاسخ دارید`
+                : "تیکت‌های مراجعین"}
             </h2>
-            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-              مجموع {tickets.length} تیکت ({answeredTickets.length} پاسخ داده‌شده)
-              — با دسته‌بندی باز، پاسخ داده‌شده و بسته‌شده.
-            </p>
+
+            <ul className="mt-3.5 space-y-2 rounded-2xl border border-status-ticket/20 bg-status-ticket-soft/45 p-3 text-xs">
+              <li className="flex items-center justify-between">
+                <span className="text-muted-foreground">تعداد کل تیکت‌ها</span>
+                <span className="font-extrabold text-status-ticket">
+                  {tickets.length.toLocaleString("fa-IR")}
+                </span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span className="size-2 rounded-full bg-status-pending" />
+                  <span>پاسخ داده نشده</span>
+                </span>
+                <span className="font-extrabold text-status-pending">
+                  {openTickets.length.toLocaleString("fa-IR")}
+                </span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span className="size-2 rounded-full bg-status-completed" />
+                  <span>پاسخ داده شده</span>
+                </span>
+                <span className="font-extrabold text-status-completed">
+                  {answeredTickets.length.toLocaleString("fa-IR")}
+                </span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span className="size-2 rounded-full bg-muted-foreground" />
+                  <span>بسته شده</span>
+                </span>
+                <span className="font-extrabold text-muted-foreground">
+                  {closedTickets.length.toLocaleString("fa-IR")}
+                </span>
+              </li>
+            </ul>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
+          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-status-ticket">
             <span>ورود به صفحه تیکت‌ها</span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
