@@ -6,6 +6,7 @@ export type ConsultationStatus =
   | "CONFIRMED"
   | "COMPLETED"
   | "CANCELLED";
+export type TicketStatus = "OPEN" | "ANSWERED" | "CLOSED";
 export type PhotoAngle =
   | "FRONT"
   | "RIGHT_PROFILE"

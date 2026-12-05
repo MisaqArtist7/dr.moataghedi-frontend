@@ -1,22 +1,22 @@
 import { z } from "zod";
 
-export const supportQuestionSchema = z.object({
+export const createTicketSchema = z.object({
   subject: z
     .string()
     .trim()
-    .min(3, "عنوان سوال باید حداقل ۳ حرف باشد.")
-    .max(120, "عنوان سوال نمی‌تواند بیشتر از ۱۲۰ حرف باشد."),
-  question: z
+    .min(3, "عنوان تیکت باید حداقل ۳ حرف باشد.")
+    .max(150, "عنوان تیکت نمی‌تواند بیشتر از ۱۵۰ حرف باشد."),
+  message: z
     .string()
     .trim()
-    .min(10, "لطفاً سوال خود را با جزئیات بیشتری (حداقل ۱۰ حرف) بنویسید.")
-    .max(2000, "متن سوال نمی‌تواند بیشتر از ۲۰۰۰ کاراکتر باشد."),
+    .min(5, "لطفاً متن پیام خود را حداقل با ۵ حرف بنویسید.")
+    .max(3000, "متن پیام نمی‌تواند بیشتر از ۳۰۰۰ کاراکتر باشد."),
 });
 
-export const supportReplySchema = z.object({
-  answer: z
+export const ticketMessageSchema = z.object({
+  message: z
     .string()
     .trim()
-    .min(5, "متن پاسخ باید حداقل ۵ حرف باشد.")
-    .max(3000, "متن پاسخ نمی‌تواند بیشتر از ۳۰۰۰ کاراکتر باشد."),
+    .min(2, "متن پیام باید حداقل ۲ حرف باشد.")
+    .max(3000, "متن پیام نمی‌تواند بیشتر از ۳۰۰۰ کاراکتر باشد."),
 });

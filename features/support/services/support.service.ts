@@ -1,135 +1,106 @@
-import { apiClient, ApiError } from "@/lib/api-client";
+import { apiClient } from "@/lib/api-client";
+import type { PaginationMeta, TicketStatus } from "@/types/api.types";
 import type {
-  SupportQuestionItem,
-  SupportQuestionPayload,
+  CreateTicketPayload,
+  SupportTicketItem,
+  TicketMessageItem,
 } from "../types/support.types";
 
 /**
- * Support / Patient Custom Questions service.
- * Target backend endpoints:
- * - POST   /api/v1/support/questions           (Authenticated USER)
- * - GET    /api/v1/support/questions/my        (Authenticated USER)
- * - GET    /api/v1/support/questions           (Roles: SUPER_ADMIN, SECRETARY)
- * - PATCH  /api/v1/support/questions/:id/reply (Roles: SUPER_ADMIN, SECRETARY)
- *
- * Until these endpoints are added to NestJS, 404/network responses gracefully fall back
- * to a local browser preview store so the full patient <-> admin flow works immediately.
+ * Support & Consultation Tickets API services aligned with
+ * `agent/backend/backend.md` Section 4.10 (`/api/v1/tickets`).
  */
 
-const FALLBACK_STORAGE_KEY = "dr_moataghedi_support_questions_preview";
+// --- Patient / User Endpoints ---
 
-function readPreviewStore(): SupportQuestionItem[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as SupportQuestionItem[]) : [];
-  } catch {
-    return [];
-  }
+export async function createSupportTicket(
+  payload: CreateTicketPayload
+): Promise<SupportTicketItem> {
+  const res = await apiClient.post<SupportTicketItem>("/tickets", payload);
+  return res.data;
 }
 
-function writePreviewStore(items: SupportQuestionItem[]) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // ignore storage errors
-  }
-}
+export async function fetchMyTickets(params?: {
+  page?: number;
+  limit?: number;
+  status?: TicketStatus | "";
+}): Promise<{ data: SupportTicketItem[]; meta?: PaginationMeta }> {
+  const search = new URLSearchParams();
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.limit) search.set("limit", String(params.limit));
+  if (params?.status) search.set("status", params.status);
+  const qs = search.toString();
 
-function shouldFallback(err: unknown): boolean {
-  return (
-    err instanceof ApiError && (err.statusCode === 404 || err.statusCode === 0)
+  const res = await apiClient.get<SupportTicketItem[]>(
+    `/tickets/my${qs ? `?${qs}` : ""}`
   );
+  return { data: res.data, meta: res.meta };
 }
 
-export async function submitSupportQuestion(
-  payload: SupportQuestionPayload,
-  author?: { id: string; fullName?: string | null; phone: string }
-): Promise<SupportQuestionItem> {
-  try {
-    const res = await apiClient.post<SupportQuestionItem>(
-      "/support/questions",
-      payload
-    );
-    return res.data;
-  } catch (err) {
-    if (!shouldFallback(err)) throw err;
-    const item: SupportQuestionItem = {
-      id: `local-${Date.now()}`,
-      userId: author?.id,
-      userFullName: author?.fullName,
-      userPhone: author?.phone,
-      subject: payload.subject,
-      question: payload.question,
-      status: "PENDING",
-      answer: null,
-      answeredAt: null,
-      createdAt: new Date().toISOString(),
-    };
-    const next = [item, ...readPreviewStore()];
-    writePreviewStore(next);
-    return item;
-  }
+export async function fetchMyTicketById(
+  id: string
+): Promise<SupportTicketItem> {
+  const res = await apiClient.get<SupportTicketItem>(`/tickets/my/${id}`);
+  return res.data;
 }
 
-export async function fetchMySupportQuestions(
-  userId?: string
-): Promise<SupportQuestionItem[]> {
-  try {
-    const res = await apiClient.get<SupportQuestionItem[]>(
-      "/support/questions/my"
-    );
-    return res.data;
-  } catch (err) {
-    if (!shouldFallback(err)) throw err;
-    const all = readPreviewStore();
-    return userId ? all.filter((q) => !q.userId || q.userId === userId) : all;
-  }
+export async function sendPatientTicketMessage(
+  ticketId: string,
+  message: string
+): Promise<TicketMessageItem> {
+  const res = await apiClient.post<TicketMessageItem>(
+    `/tickets/my/${ticketId}/messages`,
+    { message }
+  );
+  return res.data;
 }
 
-export async function fetchAllSupportQuestions(): Promise<
-  SupportQuestionItem[]
-> {
-  try {
-    const res = await apiClient.get<SupportQuestionItem[]>(
-      "/support/questions"
-    );
-    return res.data;
-  } catch (err) {
-    if (!shouldFallback(err)) throw err;
-    return readPreviewStore();
-  }
+// --- Admin / Secretary Endpoints ---
+
+export async function fetchAllTickets(params?: {
+  page?: number;
+  limit?: number;
+  status?: TicketStatus | "";
+  search?: string;
+}): Promise<{ data: SupportTicketItem[]; meta?: PaginationMeta }> {
+  const search = new URLSearchParams();
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.limit) search.set("limit", String(params.limit));
+  if (params?.status) search.set("status", params.status);
+  if (params?.search?.trim()) search.set("search", params.search.trim());
+  const qs = search.toString();
+
+  const res = await apiClient.get<SupportTicketItem[]>(
+    `/tickets${qs ? `?${qs}` : ""}`
+  );
+  return { data: res.data, meta: res.meta };
 }
 
-export async function replyToSupportQuestion(
-  id: string,
-  answer: string
-): Promise<SupportQuestionItem> {
-  try {
-    const res = await apiClient.patch<SupportQuestionItem>(
-      `/support/questions/${id}/reply`,
-      { answer }
-    );
-    return res.data;
-  } catch (err) {
-    if (!shouldFallback(err)) throw err;
-    const all = readPreviewStore();
-    const updatedList = all.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            status: "ANSWERED" as const,
-            answer,
-            answeredAt: new Date().toISOString(),
-          }
-        : item
-    );
-    writePreviewStore(updatedList);
-    const found = updatedList.find((i) => i.id === id);
-    if (!found) {
-      throw new ApiError({ statusCode: 404, message: "سوال مورد نظر یافت نشد." });
-    }
-    return found;
-  }
+export async function fetchStaffTicketById(
+  id: string
+): Promise<SupportTicketItem> {
+  const res = await apiClient.get<SupportTicketItem>(`/tickets/${id}`);
+  return res.data;
+}
+
+export async function sendStaffTicketReply(
+  ticketId: string,
+  message: string
+): Promise<TicketMessageItem> {
+  const res = await apiClient.post<TicketMessageItem>(
+    `/tickets/${ticketId}/messages`,
+    { message }
+  );
+  return res.data;
+}
+
+export async function updateTicketStatus(
+  ticketId: string,
+  status: TicketStatus
+): Promise<SupportTicketItem> {
+  const res = await apiClient.patch<SupportTicketItem>(
+    `/tickets/${ticketId}/status`,
+    { status }
+  );
+  return res.data;
 }

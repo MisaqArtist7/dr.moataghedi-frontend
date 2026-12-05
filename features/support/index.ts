@@ -1,13 +1,18 @@
 export { SupportPage } from "./components/SupportPage";
 export { SupportQuestionForm } from "./components/SupportQuestionForm";
 export {
-  submitSupportQuestion,
-  fetchMySupportQuestions,
-  fetchAllSupportQuestions,
-  replyToSupportQuestion,
+  createSupportTicket,
+  fetchMyTickets,
+  fetchMyTicketById,
+  sendPatientTicketMessage,
+  fetchAllTickets,
+  fetchStaffTicketById,
+  sendStaffTicketReply,
+  updateTicketStatus,
 } from "./services/support.service";
 export {
-  SUPPORT_STATUS_LABELS,
-  type SupportQuestionItem,
-  type SupportQuestionStatus,
+  TICKET_STATUS_LABELS,
+  TICKET_STATUS_STYLES,
+  type SupportTicketItem,
+  type TicketMessageItem,
 } from "./types/support.types";
