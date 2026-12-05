@@ -58,11 +58,11 @@ export const TICKET_STATUS_STYLES: Record<
   { badge: string; trigger: string; row: string; dot: string }
 > = {
   OPEN: {
-    badge: "bg-status-pending-soft text-status-pending border-status-pending/30",
+    badge: "bg-status-ticket-soft text-status-ticket border-status-ticket/30",
     trigger:
-      "bg-status-pending-soft text-status-pending border-status-pending/35 hover:border-status-pending/60",
-    row: "border-r-4 border-r-status-pending bg-status-pending-soft/30",
-    dot: "bg-status-pending",
+      "bg-status-ticket-soft text-status-ticket border-status-ticket/35 hover:border-status-ticket/60",
+    row: "border-r-4 border-r-status-ticket bg-status-ticket-soft/35",
+    dot: "bg-status-ticket",
   },
   ANSWERED: {
     badge:

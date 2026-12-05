@@ -183,10 +183,10 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
               </li>
               <li className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-2 rounded-full bg-status-pending" />
+                  <span className="size-2 rounded-full bg-status-ticket" />
                   <span>پاسخ داده نشده</span>
                 </span>
-                <span className="font-extrabold text-status-pending">
+                <span className="font-extrabold text-status-ticket">
                   {openTickets.length.toLocaleString("fa-IR")}
                 </span>
               </li>
@@ -300,7 +300,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             </div>
             <Link
               href="/admin/tickets"
-              className="text-xs font-bold text-brand hover:underline"
+              className="relative py-0.5 text-xs font-bold text-brand after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100"
             >
               مشاهده همه
             </Link>
@@ -367,7 +367,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             </div>
             <Link
               href="/admin/consultations"
-              className="text-xs font-bold text-brand hover:underline"
+              className="relative py-0.5 text-xs font-bold text-brand after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-300 hover:after:scale-x-100"
             >
               مشاهده همه
             </Link>
