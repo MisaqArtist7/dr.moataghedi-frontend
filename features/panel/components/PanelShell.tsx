@@ -311,16 +311,16 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand sm:flex">
                   <RoleIcon className="size-5" />
                 </span>
-                <div>
-                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground sm:text-base">
+                <div className="space-y-1.5">
+                  <p className="flex flex-wrap items-center gap-2.5 text-sm font-extrabold text-foreground sm:text-base">
                     <span>{panelTitle}</span>
                     {user ? (
-                      <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                        ({ROLE_LABELS[user.role]})
+                      <span className="rounded-full border border-brand/20 bg-brand-soft px-3.5 py-1 text-[11px] font-bold leading-none text-primary">
+                        {ROLE_LABELS[user.role]}
                       </span>
                     ) : null}
                   </p>
-                  <p className="hidden text-xs text-muted-foreground sm:block">
+                  <p className="hidden text-xs leading-5 text-muted-foreground sm:block">
                     <span className="font-bold text-brand">
                       {pageMeta.routeLabel}:
                     </span>{" "}
