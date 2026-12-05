@@ -217,6 +217,18 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/backend/backend.md` Section 4.9):**
   - `GET /api/v1/assistant/topics`, `POST /api/v1/assistant/ask`.
 
+### Feature: `support` (Custom Patient Questions & Direct Clinic Contact)
+- **Date / Status:** 2026-12-05 — Implemented end-to-end across `/support`, `/dashboard`, and `/admin` & `/secretary` (with safe localStorage preview fallback until NestJS `/support/questions` endpoints are added)
+- **Routes:** `/support` (`app/(public)/support/page.tsx`, linked from `/assistant` via "سوال شما در لیست بالا نبود؟")
+- **Feature Directory:** `features/support/`
+  - `schemas/support.schemas.ts`, `types/support.types.ts` — Zod v4 validation (`subject`, `question`, `answer`) and `SupportQuestionItem`.
+  - `services/support.service.ts` — Ready for `POST /support/questions`, `GET /support/questions/my`, `GET /support/questions`, and `PATCH /support/questions/:id/reply` (falls back gracefully on `404` so patient <-> admin testing works immediately).
+  - `components/SupportQuestionForm.tsx` — Requires authenticated `USER` (guests see login prompt; staff see redirect card to their panel).
+  - `components/SupportPage.tsx` + `index.ts` — Displays all 3 clickable clinic/secretary phone numbers alongside the custom question form.
+- **Dashboard & Panel Integration:**
+  - Patient `/dashboard` (`DashboardPage.tsx`) shows «سوالات و پاسخ‌های من» with live status (`PENDING` / `ANSWERED`) and clinic reply.
+  - Staff `/admin` & `/secretary` (`StaffPanelWorkspace.tsx`) includes a «سوالات مراجعین» tab with pending counter badge and inline reply form.
+
 ---
 
 ## 4. Entry Template (For Each New Feature / Major Change)

@@ -6,14 +6,22 @@ import {
   CalendarClock,
   Loader2,
   LogOut,
+  MessageSquareText,
   RefreshCw,
   Search,
+  SendHorizontal,
   ShieldCheck,
   Trash2,
   Users,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ROLE_LABELS, useAuth } from "@/features/auth";
+import {
+  fetchAllSupportQuestions,
+  replyToSupportQuestion,
+  SUPPORT_STATUS_LABELS,
+  type SupportQuestionItem,
+} from "@/features/support";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -76,12 +84,16 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
   const { user, logout } = useAuth();
   const isAdmin = mode === "admin";
 
-  const [activeTab, setActiveTab] = useState<"consultations" | "users">(
-    "consultations"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "consultations" | "questions" | "users"
+  >("consultations");
   const [consultations, setConsultations] = useState<StaffConsultationItem[]>(
     []
   );
+  const [supportQuestions, setSupportQuestions] = useState<
+    SupportQuestionItem[]
+  >([]);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [statusFilter, setStatusFilter] = useState<ConsultationStatus | "">("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,7 +108,7 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
     setLoading(true);
     setFeedback(null);
     try {
-      const [consultRes, usersRes] = await Promise.all([
+      const [consultRes, usersRes, questionsRes] = await Promise.all([
         fetchAllConsultations({
           limit: 50,
           status: statusFilter,
@@ -106,9 +118,11 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
           limit: 50,
           search: searchQuery,
         }),
+        fetchAllSupportQuestions().catch(() => [] as SupportQuestionItem[]),
       ]);
       setConsultations(consultRes.data);
       setUsers(usersRes.data);
+      setSupportQuestions(questionsRes);
     } catch (err) {
       setFeedback({
         type: "error",
@@ -134,11 +148,13 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
         limit: 50,
         search: searchQuery,
       }),
+      fetchAllSupportQuestions().catch(() => [] as SupportQuestionItem[]),
     ])
-      .then(([consultRes, usersRes]) => {
+      .then(([consultRes, usersRes, questionsRes]) => {
         if (cancelled) return;
         setConsultations(consultRes.data);
         setUsers(usersRes.data);
+        setSupportQuestions(questionsRes);
         setFeedback(null);
       })
       .catch((err) => {
@@ -158,6 +174,38 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
       cancelled = true;
     };
   }, [statusFilter, searchQuery]);
+
+  async function handleReplyQuestion(questionId: string) {
+    const answerText = (replyDrafts[questionId] || "").trim();
+    if (answerText.length < 5) {
+      setFeedback({
+        type: "error",
+        text: "متن پاسخ باید حداقل ۵ کاراکتر باشد.",
+      });
+      return;
+    }
+
+    setBusyId(questionId);
+    setFeedback(null);
+    try {
+      const updated = await replyToSupportQuestion(questionId, answerText);
+      setSupportQuestions((prev) =>
+        prev.map((q) => (q.id === questionId ? updated : q))
+      );
+      setReplyDrafts((prev) => ({ ...prev, [questionId]: "" }));
+      setFeedback({
+        type: "success",
+        text: "پاسخ با موفقیت ثبت شد و در پنل کاربر نمایش داده می‌شود.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "خطا در ثبت پاسخ.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function handleStatusChange(id: string, status: ConsultationStatus) {
     setBusyId(id);
@@ -351,6 +399,26 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
 
           <button
             type="button"
+            onClick={() => setActiveTab("questions")}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors sm:text-sm",
+              activeTab === "questions"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-foreground hover:border-brand/50"
+            )}
+          >
+            <MessageSquareText className="size-4" />
+            <span>سوالات مراجعین</span>
+            {supportQuestions.filter((q) => q.status === "PENDING").length >
+            0 ? (
+              <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-extrabold text-brand-foreground">
+                {supportQuestions.filter((q) => q.status === "PENDING").length}
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("users")}
             className={cn(
               "inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors sm:text-sm",
@@ -481,6 +549,94 @@ export function StaffPanelWorkspace({ mode }: StaffPanelWorkspaceProps) {
                           <Trash2 className="size-4" />
                         </button>
                       ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        ) : activeTab === "questions" ? (
+          supportQuestions.length === 0 ? (
+            <p className="py-12 text-center text-sm text-muted-foreground">
+              هنوز سوالی از طرف مراجعین ارسال نشده است.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {supportQuestions.map((q) => {
+                const isAnswered = q.status === "ANSWERED";
+                return (
+                  <div
+                    key={q.id}
+                    className={cn(
+                      "rounded-2xl border border-border border-r-4 p-4 sm:p-5",
+                      isAnswered
+                        ? "border-r-status-completed bg-status-completed-soft/30"
+                        : "border-r-status-pending bg-status-pending-soft/30"
+                    )}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-foreground">
+                          {q.subject}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {q.userFullName || "کاربر کلینیک"}
+                          {q.userPhone ? ` • ${q.userPhone}` : ""}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
+                          isAnswered
+                            ? "border-status-completed/30 bg-status-completed-soft text-status-completed"
+                            : "border-status-pending/30 bg-status-pending-soft text-status-pending"
+                        )}
+                      >
+                        {SUPPORT_STATUS_LABELS[q.status]}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 text-xs leading-7 text-foreground/90 sm:text-sm">
+                      {q.question}
+                    </p>
+
+                    {q.answer ? (
+                      <div className="mt-3 rounded-xl border border-brand/25 bg-card p-3.5 text-xs leading-7 text-foreground">
+                        <p className="mb-1 font-bold text-brand">
+                          پاسخ ثبت‌شده:
+                        </p>
+                        <p className="whitespace-pre-line text-justify">
+                          {q.answer}
+                        </p>
+                      </div>
+                    ) : null}
+
+                    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        value={replyDrafts[q.id] ?? ""}
+                        onChange={(e) =>
+                          setReplyDrafts((prev) => ({
+                            ...prev,
+                            [q.id]: e.target.value,
+                          }))
+                        }
+                        placeholder={
+                          q.answer
+                            ? "ویرایش یا ثبت پاسخ جدید..."
+                            : "پاسخ خود را برای این مراجع بنویسید..."
+                        }
+                        className="h-10 flex-1 rounded-xl border border-border bg-card px-3.5 text-xs text-foreground outline-none focus:border-brand"
+                      />
+                      <button
+                        type="button"
+                        disabled={busyId === q.id}
+                        onClick={() => void handleReplyQuestion(q.id)}
+                        className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground transition-colors hover:bg-brand-bright disabled:opacity-50"
+                      >
+                        <span>{q.answer ? "بروزرسانی پاسخ" : "ارسال پاسخ"}</span>
+                        <SendHorizontal className="size-3.5 rotate-180" />
+                      </button>
                     </div>
                   </div>
                 );

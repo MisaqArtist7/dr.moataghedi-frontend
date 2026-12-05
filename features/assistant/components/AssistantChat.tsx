@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Bot,
-  Loader2,
   RefreshCw,
   SendHorizontal,
   Sparkles,
@@ -41,10 +40,13 @@ export function AssistantChat() {
   );
   const [typedPrompt, setTypedPrompt] = useState("");
   const [isTypingPrompt, setIsTypingPrompt] = useState(false);
-  const [isAsking, setIsAsking] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
+  const [isStreamingAnswer, setIsStreamingAnswer] = useState(false);
 
   const typingTimerRef = useRef<number | null>(null);
+  const streamTimerRef = useRef<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const isBusy = isThinking || isStreamingAnswer;
 
   useEffect(() => {
     let cancelled = false;
@@ -73,11 +75,14 @@ export function AssistantChat() {
     };
   }, []);
 
-  // Clean up typewriter interval on unmount
+  // Clean up typewriter & streaming intervals on unmount
   useEffect(() => {
     return () => {
       if (typingTimerRef.current !== null) {
         window.clearInterval(typingTimerRef.current);
+      }
+      if (streamTimerRef.current !== null) {
+        window.clearInterval(streamTimerRef.current);
       }
     };
   }, []);
@@ -85,7 +90,7 @@ export function AssistantChat() {
   // Auto-scroll to latest chat message
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [messages, isAsking]);
+  }, [messages, isThinking]);
 
   async function handleRetryTopics() {
     setLoadingTopics(true);
@@ -120,7 +125,7 @@ export function AssistantChat() {
   }, [topics, activeCategory]);
 
   function handleSelectTopic(topic: AssistantTopic) {
-    if (isAsking) return;
+    if (isBusy) return;
 
     if (typingTimerRef.current !== null) {
       window.clearInterval(typingTimerRef.current);
@@ -161,7 +166,63 @@ export function AssistantChat() {
     Boolean(selectedTopic) &&
     typedPrompt.trim().length > 0 &&
     !isTypingPrompt &&
-    !isAsking;
+    !isBusy;
+
+  function streamAssistantReply(payload: {
+    text: string;
+    category?: string | null;
+    ctaLabel?: string | null;
+    ctaUrl?: string | null;
+  }) {
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+
+    const msgId = `assistant-${Date.now()}`;
+    const fullText = payload.text;
+    setIsStreamingAnswer(true);
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: msgId,
+        sender: "assistant",
+        text: "",
+        category: payload.category,
+        ctaLabel: payload.ctaLabel,
+        ctaUrl: payload.ctaUrl,
+        isStreaming: true,
+      },
+    ]);
+
+    let cursor = 0;
+    streamTimerRef.current = window.setInterval(() => {
+      // Stream 2–3 characters per tick for a smooth, natural AI cadence
+      cursor = Math.min(cursor + 2, fullText.length);
+      const finished = cursor >= fullText.length;
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId
+            ? {
+                ...m,
+                text: fullText.slice(0, cursor),
+                isStreaming: !finished,
+              }
+            : m
+        )
+      );
+
+      if (finished) {
+        if (streamTimerRef.current !== null) {
+          window.clearInterval(streamTimerRef.current);
+          streamTimerRef.current = null;
+        }
+        setIsStreamingAnswer(false);
+      }
+    }, 18);
+  }
 
   async function handleSend(e?: React.FormEvent) {
     e?.preventDefault();
@@ -182,35 +243,29 @@ export function AssistantChat() {
 
     setSelectedTopic(null);
     setTypedPrompt("");
-    setIsAsking(true);
+    setIsThinking(true);
 
     try {
-      const answer = await askAssistantTopic(topicToAsk.id);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-${Date.now()}`,
-          sender: "assistant",
-          text: answer.answer,
-          category: answer.category,
-          ctaLabel: answer.ctaLabel,
-          ctaUrl: answer.ctaUrl,
-        },
+      // Ensure at least ~850ms of natural AI "thinking" indicator alongside the API call
+      const [answer] = await Promise.all([
+        askAssistantTopic(topicToAsk.id),
+        new Promise((resolve) => setTimeout(resolve, 850)),
       ]);
+      setIsThinking(false);
+      streamAssistantReply({
+        text: answer.answer,
+        category: answer.category,
+        ctaLabel: answer.ctaLabel,
+        ctaUrl: answer.ctaUrl,
+      });
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-err-${Date.now()}`,
-          sender: "assistant",
-          text:
-            err instanceof ApiError
-              ? err.message
-              : "دریافت پاسخ از سرور با خطا مواجه شد. لطفاً مجدداً تلاش کنید.",
-        },
-      ]);
-    } finally {
-      setIsAsking(false);
+      setIsThinking(false);
+      streamAssistantReply({
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "دریافت پاسخ از سرور با خطا مواجه شد. لطفاً مجدداً تلاش کنید.",
+      });
     }
   }
 
@@ -295,7 +350,7 @@ export function AssistantChat() {
                 <button
                   key={topic.id}
                   type="button"
-                  disabled={isAsking}
+                  disabled={isBusy}
                   onClick={() => handleSelectTopic(topic)}
                   className={cn(
                     "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-r-4 px-4 py-3 text-right text-xs font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
@@ -314,6 +369,24 @@ export function AssistantChat() {
               );
             })
           )}
+        </div>
+
+        {/* Custom Question / Support CTA */}
+        <div className="mt-5 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4">
+          <p className="text-xs font-bold text-primary">
+            سوال شما در لیست بالا نبود؟
+          </p>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">
+            می‌توانید مستقیم با منشی مطب تماس بگیرید یا سوال اختصاصی خود را
+            ارسال کنید تا پاسخ آن در پنل کاربری شما نمایش داده شود.
+          </p>
+          <Link
+            href="/support"
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
+          >
+            <span>ارسال سوال اختصاصی و تماس با مطب</span>
+            <ArrowLeft className="size-3.5" />
+          </Link>
         </div>
       </aside>
 
@@ -381,9 +454,22 @@ export function AssistantChat() {
                     </span>
                   ) : null}
 
-                  <p className="whitespace-pre-line">{msg.text}</p>
+                  <p
+                    className={cn(
+                      "whitespace-pre-line",
+                      !isUser && "text-justify"
+                    )}
+                  >
+                    {msg.text}
+                    {msg.isStreaming ? (
+                      <span
+                        aria-hidden="true"
+                        className="mr-1 inline-block h-4 w-1.5 animate-pulse rounded-xs bg-brand align-middle"
+                      />
+                    ) : null}
+                  </p>
 
-                  {msg.ctaLabel && msg.ctaUrl ? (
+                  {!msg.isStreaming && msg.ctaLabel && msg.ctaUrl ? (
                     <div className="mt-3 border-t border-border/70 pt-3">
                       <Link
                         href={msg.ctaUrl}
@@ -399,14 +485,18 @@ export function AssistantChat() {
             );
           })}
 
-          {isAsking ? (
+          {isThinking ? (
             <div className="flex items-start gap-3">
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <Bot className="size-4" />
               </span>
-              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tr-sm border border-border bg-background/80 px-4 py-3 text-xs font-medium text-muted-foreground">
-                <Loader2 className="size-4 animate-spin text-brand" />
-                <span>در حال دریافت پاسخ از کلینیک...</span>
+              <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tr-sm border border-border bg-background/80 px-4 py-3 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.3s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-brand" />
+                </span>
+                <span>در حال تحلیل و آماده‌سازی پاسخ...</span>
               </div>
             </div>
           ) : null}
@@ -436,7 +526,7 @@ export function AssistantChat() {
               className="h-10 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-xs placeholder:text-muted-foreground sm:placeholder:text-sm"
             />
 
-            {selectedTopic && !isAsking ? (
+            {selectedTopic && !isBusy ? (
               <button
                 type="button"
                 onClick={handleClearSelection}

@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Loader2,
   LogOut,
+  MessageSquareText,
   Phone,
   ShieldCheck,
   UserRound,
@@ -18,6 +19,11 @@ import {
   getMyConsultations,
   type ConsultationRecord,
 } from "@/features/consultations";
+import {
+  fetchMySupportQuestions,
+  SUPPORT_STATUS_LABELS,
+  type SupportQuestionItem,
+} from "@/features/support";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -29,17 +35,21 @@ function PatientDashboardContent() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [consultations, setConsultations] = useState<ConsultationRecord[]>([]);
+  const [questions, setQuestions] = useState<SupportQuestionItem[]>([]);
   const [loadingList, setLoadingList] = useState(true);
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
-    getMyConsultations()
-      .then((items) => {
-        if (!cancelled) setConsultations(items);
-      })
-      .catch(() => {
-        if (!cancelled) setConsultations([]);
+    Promise.all([
+      getMyConsultations().catch(() => [] as ConsultationRecord[]),
+      fetchMySupportQuestions(user.id).catch(() => [] as SupportQuestionItem[]),
+    ])
+      .then(([consultItems, questionItems]) => {
+        if (!cancelled) {
+          setConsultations(consultItems);
+          setQuestions(questionItems);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingList(false);
@@ -219,6 +229,102 @@ function PatientDashboardContent() {
                         />
                         <span>{CONSULTATION_STATUS_LABELS[item.status]}</span>
                       </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+        {/* My Support Questions & Replies */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 lg:col-span-12">
+          <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <MessageSquareText className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-foreground">
+                  سوالات و پاسخ‌های من
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  سوالات اختصاصی ارسال‌شده به تیم کلینیک و پاسخ ثبت‌شده توسط
+                  ادمین/پزشک
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/support"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-9 w-fit rounded-xl border-border bg-background px-3.5 text-xs font-semibold text-foreground"
+              )}
+            >
+              ارسال سوال جدید
+            </Link>
+          </div>
+
+          <div className="mt-5">
+            {loadingList ? (
+              <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
+                <Loader2 className="size-4 animate-spin text-brand" />
+                <span>در حال دریافت سوالات...</span>
+              </div>
+            ) : questions.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-8 text-center">
+                <p className="text-sm font-semibold text-foreground">
+                  هنوز سوال اختصاصی ارسال نکرده‌اید
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  اگر سوالی دارید که در دستیار هوشمند نبود، می‌توانید از صفحه
+                  پشتیبانی بپرسید.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {questions.map((q) => {
+                  const isAnswered = q.status === "ANSWERED";
+                  return (
+                    <li
+                      key={q.id}
+                      className={cn(
+                        "rounded-2xl border border-border border-r-4 p-4",
+                        isAnswered
+                          ? "border-r-status-completed bg-status-completed-soft/30"
+                          : "border-r-status-pending bg-status-pending-soft/30"
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-foreground">
+                          {q.subject}
+                        </h3>
+                        <span
+                          className={cn(
+                            "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
+                            isAnswered
+                              ? "border-status-completed/30 bg-status-completed-soft text-status-completed"
+                              : "border-status-pending/30 bg-status-pending-soft text-status-pending"
+                          )}
+                        >
+                          {SUPPORT_STATUS_LABELS[q.status]}
+                        </span>
+                      </div>
+
+                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                        {q.question}
+                      </p>
+
+                      {q.answer ? (
+                        <div className="mt-3 rounded-xl border border-brand/25 bg-card p-3.5 text-xs leading-7 text-foreground">
+                          <p className="mb-1 font-bold text-brand">
+                            پاسخ کلینیک:
+                          </p>
+                          <p className="whitespace-pre-line text-justify">
+                            {q.answer}
+                          </p>
+                        </div>
+                      ) : null}
                     </li>
                   );
                 })}

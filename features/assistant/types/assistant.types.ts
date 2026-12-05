@@ -21,4 +21,5 @@ export interface ChatMessage {
   category?: string | null;
   ctaLabel?: string | null;
   ctaUrl?: string | null;
+  isStreaming?: boolean;
 }
