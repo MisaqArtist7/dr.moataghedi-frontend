@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, MapPin, MessageSquarePlus, Phone } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { CLINIC_PHONES, SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,35 @@ export function ConsultationPage() {
 
         <div className="space-y-6 lg:col-span-5">
           <ConsultationTracker />
+
+          {/* Direct Support Ticket Link Card */}
+          <div className="rounded-3xl border border-brand/25 bg-card p-6 shadow-sm shadow-primary/5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <MessageSquarePlus className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-sm font-extrabold text-foreground">
+                  سوال اختصاصی قبل از رزرو مشاوره دارید؟
+                </h2>
+                <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                  می‌توانید تیکت پشتیبانی ارسال کنید تا تیم پزشکی و منشی مطب
+                  به‌صورت مستقیم در پنل کاربری شما پاسخ دهند.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/support"
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "mt-4 h-10 w-full rounded-xl bg-brand text-xs font-bold text-brand-foreground hover:bg-brand-bright"
+              )}
+            >
+              <span>ارسال تیکت و گفتگو با کلینیک</span>
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          </div>
 
           <div className="rounded-3xl border border-border bg-primary p-6 text-primary-foreground shadow-sm">
             <h2 className="text-base font-bold">اطلاعات پذیرش مطب</h2>

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckCircle2,
+  Copy,
   LayoutDashboard,
   Loader2,
   LockKeyhole,
@@ -24,17 +25,20 @@ import {
 } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { supportQuestionSchema } from "../schemas/support.schemas";
-import { submitSupportQuestion } from "../services/support.service";
+import { createTicketSchema } from "../schemas/support.schemas";
+import { createSupportTicket } from "../services/support.service";
 import type {
-  SupportQuestionFormInput,
-  SupportQuestionItem,
-  SupportQuestionPayload,
+  CreateTicketFormInput,
+  CreateTicketPayload,
+  SupportTicketItem,
 } from "../types/support.types";
 
 export function SupportQuestionForm() {
   const { user, isLoading } = useAuth();
-  const [submitted, setSubmitted] = useState<SupportQuestionItem | null>(null);
+  const [createdTicket, setCreatedTicket] = useState<SupportTicketItem | null>(
+    null
+  );
+  const [copied, setCopied] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -42,31 +46,37 @@ export function SupportQuestionForm() {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<SupportQuestionFormInput, unknown, SupportQuestionPayload>({
-    resolver: zodResolver(supportQuestionSchema),
+  } = useForm<CreateTicketFormInput, unknown, CreateTicketPayload>({
+    resolver: zodResolver(createTicketSchema),
     defaultValues: {
       subject: "",
-      question: "",
+      message: "",
     },
   });
 
-  async function onSubmit(data: SupportQuestionPayload) {
+  async function onSubmit(data: CreateTicketPayload) {
     if (!user) return;
     setServerError(null);
     try {
-      const created = await submitSupportQuestion(data, {
-        id: user.id,
-        fullName: user.fullName,
-        phone: user.phone,
-      });
-      setSubmitted(created);
+      const ticket = await createSupportTicket(data);
+      setCreatedTicket(ticket);
       reset();
     } catch (err) {
       setServerError(
         err instanceof ApiError
           ? err.message
-          : "ارسال سوال با خطا مواجه شد. لطفاً مجدداً تلاش کنید."
+          : "ثبت تیکت با خطا مواجه شد. لطفاً مجدداً تلاش کنید."
       );
+    }
+  }
+
+  async function handleCopyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
     }
   }
 
@@ -78,7 +88,7 @@ export function SupportQuestionForm() {
     );
   }
 
-  // Must be logged in to submit a question so the user can view the admin's reply in /dashboard
+  // Must be logged in to submit a ticket so the user can view replies in /dashboard
   if (!user) {
     return (
       <div className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 sm:p-8">
@@ -91,15 +101,14 @@ export function SupportQuestionForm() {
               نیاز به ورود به حساب کاربری
             </span>
             <h2 className="mt-2.5 text-lg font-extrabold text-foreground sm:text-xl">
-              برای ارسال سوال ابتدا وارد حساب کاربری شوید
+              برای ارسال تیکت ابتدا وارد حساب کاربری شوید
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">
-              به دلیل اینکه پاسخ کارشناس و تیم پزشکی به‌صورت اختصاصی داخل{" "}
+              پاسخ تیم پزشکی و ادامه گفتگو به‌صورت دائمی در{" "}
               <strong className="font-semibold text-foreground">
                 پنل کاربری شما
               </strong>{" "}
-              ثبت و نمایش داده می‌شود، برای ارسال سوال لازم است با شماره موبایل
-              خود وارد یا ثبت‌نام کنید.
+              نگهداری می‌شود. برای ارسال سوال با شماره موبایل خود وارد شوید.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -120,7 +129,7 @@ export function SupportQuestionForm() {
     );
   }
 
-  // Staff (Admin / Secretary) answer questions in their panel rather than submitting as patients
+  // Staff answer tickets in their panel
   if (isStaffRole(user.role)) {
     const panelHref = getPanelRouteForRole(user.role);
     const panelLabel = getPanelLabelForRole(user.role);
@@ -135,11 +144,11 @@ export function SupportQuestionForm() {
               {ROLE_LABELS[user.role]}
             </span>
             <h2 className="mt-2 text-lg font-extrabold text-foreground">
-              پاسخگویی به سوالات مراجعین در {panelLabel}
+              مدیریت و پاسخ به تیکت‌ها در {panelLabel}
             </h2>
             <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
-              شما با نقش {ROLE_LABELS[user.role]} وارد شده‌اید. برای مشاهده و
-              پاسخ به سوالات ارسال‌شده توسط مراجعین، وارد {panelLabel} شوید.
+              شما با نقش {ROLE_LABELS[user.role]} وارد شده‌اید. برای خواندن و
+              پاسخ به تیکت‌های مراجعین به {panelLabel} بروید.
             </p>
             <Link
               href={panelHref}
@@ -157,7 +166,7 @@ export function SupportQuestionForm() {
     );
   }
 
-  if (submitted) {
+  if (createdTicket) {
     return (
       <div className="rounded-3xl border border-brand/35 bg-card p-6 shadow-sm shadow-primary/5 sm:p-8">
         <div className="flex items-start gap-3.5">
@@ -166,20 +175,33 @@ export function SupportQuestionForm() {
           </span>
           <div>
             <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
-              سوال شما با موفقیت برای تیم کلینیک ارسال شد
+              تیکت شما با موفقیت ثبت شد
             </h2>
             <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
-              پاسخ تیم پزشکی پس از بررسی در بخش «سوالات و پاسخ‌های من» داخل پنل
-              کاربری شما نمایش داده می‌شود.
+              پاسخ تیم کلینیک از طریق پیامک اطلاع‌رسانی شده و به‌صورت کامل در
+              پنل کاربری شما قابل مشاهده و ادامه گفتگو خواهد بود.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 rounded-2xl border border-border bg-background/70 p-4 text-sm">
-          <p className="font-bold text-foreground">{submitted.subject}</p>
-          <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-            {submitted.question}
-          </p>
+        <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs text-muted-foreground">شماره تیکت شما</p>
+            <p
+              dir="ltr"
+              className="mt-0.5 font-mono text-lg font-extrabold tracking-wider text-primary"
+            >
+              {createdTicket.ticketCode}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleCopyCode(createdTicket.ticketCode)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-card px-3.5 py-2 text-xs font-bold text-primary shadow-xs transition-colors hover:bg-brand hover:text-brand-foreground"
+          >
+            <Copy className="size-3.5" />
+            <span>{copied ? "کپی شد" : "کپی کد تیکت"}</span>
+          </button>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -191,17 +213,17 @@ export function SupportQuestionForm() {
             )}
           >
             <LayoutDashboard className="size-4" />
-            <span>مشاهده وضعیت در پنل کاربری</span>
+            <span>مشاهده گفتگو در پنل کاربری</span>
           </Link>
 
           <Button
             type="button"
             variant="outline"
             size="lg"
-            onClick={() => setSubmitted(null)}
+            onClick={() => setCreatedTicket(null)}
             className="h-11 cursor-pointer rounded-xl"
           >
-            ارسال سوال جدید
+            ارسال تیکت جدید
           </Button>
         </div>
       </div>
@@ -216,10 +238,11 @@ export function SupportQuestionForm() {
         </span>
         <div>
           <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
-            سوال خود را برای تیم کلینیک بنویسید
+            ثبت تیکت و ارسال سوال به کلینیک
           </h2>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            پاسخ ادمین و تیم پزشکی در پنل کاربری شما ثبت و نمایش داده می‌شود
+            گفتگوی مستقیم با تیم پزشکی و منشی مطب — پاسخ در پنل کاربری شما ثبت
+            می‌شود
           </p>
         </div>
       </div>
@@ -227,15 +250,15 @@ export function SupportQuestionForm() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <div className="space-y-1.5">
           <label
-            htmlFor="support-subject"
+            htmlFor="ticket-subject"
             className="block text-sm font-semibold text-foreground"
           >
-            عنوان سوال *
+            موضوع / عنوان تیکت *
           </label>
           <input
-            id="support-subject"
+            id="ticket-subject"
             type="text"
-            placeholder="مثلاً: سوال درباره عمل ترمیمی بینی گوشتی"
+            placeholder="مثلاً: سوال درباره جراحی بینی ترمیمی"
             aria-invalid={Boolean(errors.subject)}
             className={cn(
               "h-11 w-full rounded-xl border bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
@@ -252,25 +275,25 @@ export function SupportQuestionForm() {
 
         <div className="space-y-1.5">
           <label
-            htmlFor="support-question"
+            htmlFor="ticket-message"
             className="block text-sm font-semibold text-foreground"
           >
-            متن کامل سوال شما *
+            متن سوال یا پیام شما *
           </label>
           <textarea
-            id="support-question"
+            id="ticket-message"
             rows={5}
             placeholder="سوال خود را با جزئیات کامل بنویسید تا پاسخ دقیق‌تری دریافت کنید..."
-            aria-invalid={Boolean(errors.question)}
+            aria-invalid={Boolean(errors.message)}
             className={cn(
               "w-full rounded-xl border bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
-              errors.question ? "border-destructive" : "border-input"
+              errors.message ? "border-destructive" : "border-input"
             )}
-            {...register("question")}
+            {...register("message")}
           />
-          {errors.question ? (
+          {errors.message ? (
             <p role="alert" className="text-xs font-medium text-destructive">
-              {errors.question.message}
+              {errors.message.message}
             </p>
           ) : null}
         </div>
@@ -293,11 +316,11 @@ export function SupportQuestionForm() {
           {isSubmitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              <span>در حال ارسال سوال...</span>
+              <span>در حال ثبت تیکت...</span>
             </>
           ) : (
             <>
-              <span>ارسال سوال به کلینیک</span>
+              <span>ثبت تیکت و ارسال سوال</span>
               <SendHorizontal className="size-4 rotate-180" />
             </>
           )}

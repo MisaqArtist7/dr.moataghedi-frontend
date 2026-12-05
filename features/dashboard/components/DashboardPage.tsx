@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import {
   CalendarCheck2,
   CalendarClock,
+  ChevronDown,
   Loader2,
   LogOut,
   MessageSquareText,
   Phone,
+  SendHorizontal,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -20,10 +22,14 @@ import {
   type ConsultationRecord,
 } from "@/features/consultations";
 import {
-  fetchMySupportQuestions,
-  SUPPORT_STATUS_LABELS,
-  type SupportQuestionItem,
+  fetchMyTicketById,
+  fetchMyTickets,
+  sendPatientTicketMessage,
+  TICKET_STATUS_LABELS,
+  TICKET_STATUS_STYLES,
+  type SupportTicketItem,
 } from "@/features/support";
+import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -35,20 +41,31 @@ function PatientDashboardContent() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [consultations, setConsultations] = useState<ConsultationRecord[]>([]);
-  const [questions, setQuestions] = useState<SupportQuestionItem[]>([]);
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [loadingList, setLoadingList] = useState(true);
+
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
+  const [ticketDetails, setTicketDetails] = useState<
+    Record<string, SupportTicketItem>
+  >({});
+  const [loadingTicketId, setLoadingTicketId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [sendingTicketId, setSendingTicketId] = useState<string | null>(null);
+  const [ticketError, setTicketError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     Promise.all([
       getMyConsultations().catch(() => [] as ConsultationRecord[]),
-      fetchMySupportQuestions(user.id).catch(() => [] as SupportQuestionItem[]),
+      fetchMyTickets({ limit: 30 })
+        .then((r) => r.data)
+        .catch(() => [] as SupportTicketItem[]),
     ])
-      .then(([consultItems, questionItems]) => {
+      .then(([consultItems, ticketItems]) => {
         if (!cancelled) {
           setConsultations(consultItems);
-          setQuestions(questionItems);
+          setTickets(ticketItems);
         }
       })
       .finally(() => {
@@ -58,6 +75,60 @@ function PatientDashboardContent() {
       cancelled = true;
     };
   }, [user]);
+
+  async function handleToggleTicket(ticketId: string) {
+    setTicketError(null);
+    if (expandedTicketId === ticketId) {
+      setExpandedTicketId(null);
+      return;
+    }
+
+    setExpandedTicketId(ticketId);
+    setLoadingTicketId(ticketId);
+    try {
+      const full = await fetchMyTicketById(ticketId);
+      setTicketDetails((prev) => ({ ...prev, [ticketId]: full }));
+    } catch (err) {
+      setTicketError(
+        err instanceof ApiError
+          ? err.message
+          : "دریافت جزئیات گفتگو با خطا مواجه شد."
+      );
+    } finally {
+      setLoadingTicketId(null);
+    }
+  }
+
+  async function handleSendFollowUp(ticketId: string) {
+    const text = (replyDrafts[ticketId] || "").trim();
+    if (text.length < 2) return;
+
+    setSendingTicketId(ticketId);
+    setTicketError(null);
+    try {
+      await sendPatientTicketMessage(ticketId, text);
+      setReplyDrafts((prev) => ({ ...prev, [ticketId]: "" }));
+      const full = await fetchMyTicketById(ticketId);
+      setTicketDetails((prev) => ({ ...prev, [ticketId]: full }));
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === ticketId
+            ? {
+                ...t,
+                status: "OPEN",
+                _count: { messages: full.messages?.length ?? 1 },
+              }
+            : t
+        )
+      );
+    } catch (err) {
+      setTicketError(
+        err instanceof ApiError ? err.message : "ارسال پیام با خطا مواجه شد."
+      );
+    } finally {
+      setSendingTicketId(null);
+    }
+  }
 
   if (!user) return null;
 
@@ -74,8 +145,8 @@ function PatientDashboardContent() {
             خوش آمدید، {user.fullName || "کاربر گرامی"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            مدیریت اطلاعات حساب و پیگیری نوبت‌های مشاوره شما در کلینیک دکتر
-            بابک معتقدی.
+            مدیریت اطلاعات حساب، نوبت‌های مشاوره و تیکت‌های پشتیبانی شما در
+            کلینیک دکتر بابک معتقدی.
           </p>
         </div>
 
@@ -236,7 +307,8 @@ function PatientDashboardContent() {
             )}
           </div>
         </section>
-        {/* My Support Questions & Replies */}
+
+        {/* My Support Tickets & Threaded Chat */}
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 lg:col-span-12">
           <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
@@ -245,11 +317,11 @@ function PatientDashboardContent() {
               </span>
               <div>
                 <h2 className="text-base font-bold text-foreground">
-                  سوالات و پاسخ‌های من
+                  تیکت‌ها و گفتگوی من با کلینیک
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  سوالات اختصاصی ارسال‌شده به تیم کلینیک و پاسخ ثبت‌شده توسط
-                  ادمین/پزشک
+                  روی هر تیکت بزنید تا پاسخ کلینیک را ببینید یا پیام جدید ارسال
+                  کنید
                 </p>
               </div>
             </div>
@@ -257,72 +329,169 @@ function PatientDashboardContent() {
             <Link
               href="/support"
               className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-9 w-fit rounded-xl border-border bg-background px-3.5 text-xs font-semibold text-foreground"
+                buttonVariants({ variant: "default", size: "sm" }),
+                "h-9 w-fit rounded-xl bg-brand px-4 text-xs font-semibold text-brand-foreground hover:bg-brand-bright"
               )}
             >
-              ارسال سوال جدید
+              ثبت تیکت جدید
             </Link>
           </div>
+
+          {ticketError ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs font-medium text-destructive"
+            >
+              {ticketError}
+            </div>
+          ) : null}
 
           <div className="mt-5">
             {loadingList ? (
               <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-brand" />
-                <span>در حال دریافت سوالات...</span>
+                <span>در حال دریافت تیکت‌ها...</span>
               </div>
-            ) : questions.length === 0 ? (
+            ) : tickets.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-8 text-center">
                 <p className="text-sm font-semibold text-foreground">
-                  هنوز سوال اختصاصی ارسال نکرده‌اید
+                  هنوز تیکتی ثبت نکرده‌اید
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  اگر سوالی دارید که در دستیار هوشمند نبود، می‌توانید از صفحه
-                  پشتیبانی بپرسید.
+                  اگر سوال اختصاصی دارید می‌توانید از صفحه پشتیبانی تیکت ارسال
+                  کنید.
                 </p>
               </div>
             ) : (
               <ul className="space-y-3">
-                {questions.map((q) => {
-                  const isAnswered = q.status === "ANSWERED";
+                {tickets.map((ticket) => {
+                  const statusStyle = TICKET_STATUS_STYLES[ticket.status];
+                  const isExpanded = expandedTicketId === ticket.id;
+                  const detail = ticketDetails[ticket.id];
+
                   return (
                     <li
-                      key={q.id}
+                      key={ticket.id}
                       className={cn(
-                        "rounded-2xl border border-border border-r-4 p-4",
-                        isAnswered
-                          ? "border-r-status-completed bg-status-completed-soft/30"
-                          : "border-r-status-pending bg-status-pending-soft/30"
+                        "overflow-hidden rounded-2xl border border-border transition-colors",
+                        statusStyle.row
                       )}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold text-foreground">
-                          {q.subject}
-                        </h3>
-                        <span
-                          className={cn(
-                            "rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
-                            isAnswered
-                              ? "border-status-completed/30 bg-status-completed-soft text-status-completed"
-                              : "border-status-pending/30 bg-status-pending-soft text-status-pending"
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleTicket(ticket.id)}
+                        className="flex w-full cursor-pointer flex-col justify-between gap-3 p-4 text-right sm:flex-row sm:items-center"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              dir="ltr"
+                              className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                            >
+                              {ticket.ticketCode}
+                            </span>
+                            <span className="text-sm font-bold text-foreground">
+                              {ticket.subject}
+                            </span>
+                          </div>
+                          {ticket._count?.messages ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {ticket._count.messages} پیام در این گفتگو
+                            </p>
+                          ) : null}
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
+                              statusStyle.badge
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "size-2 rounded-full",
+                                statusStyle.dot
+                              )}
+                            />
+                            <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              "size-4 text-muted-foreground transition-transform duration-200",
+                              isExpanded && "rotate-180 text-brand"
+                            )}
+                          />
+                        </div>
+                      </button>
+
+                      {isExpanded ? (
+                        <div className="border-t border-border/70 bg-card/90 p-4 sm:p-5">
+                          {loadingTicketId === ticket.id ? (
+                            <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
+                              <Loader2 className="size-4 animate-spin text-brand" />
+                              <span>در حال بارگذاری گفتگو...</span>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="space-y-3">
+                                {(detail?.messages ?? []).map((msg) => (
+                                  <div
+                                    key={msg.id}
+                                    className={cn(
+                                      "rounded-2xl p-3.5 text-xs leading-7 sm:text-sm",
+                                      msg.isFromStaff
+                                        ? "border border-brand/25 bg-brand-soft/60 text-foreground"
+                                        : "border border-border bg-background/80 text-foreground"
+                                    )}
+                                  >
+                                    <p className="mb-1 text-[11px] font-bold text-brand">
+                                      {msg.isFromStaff
+                                        ? `پاسخ کلینیک (${msg.sender?.fullName || "پشتیبانی"})`
+                                        : "شما"}
+                                    </p>
+                                    <p className="whitespace-pre-line text-justify">
+                                      {msg.message}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {ticket.status !== "CLOSED" ? (
+                                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                                  <input
+                                    type="text"
+                                    value={replyDrafts[ticket.id] ?? ""}
+                                    onChange={(e) =>
+                                      setReplyDrafts((prev) => ({
+                                        ...prev,
+                                        [ticket.id]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder="پیام تکمیلی خود را بنویسید..."
+                                    className="h-10 flex-1 rounded-xl border border-border bg-background px-3.5 text-xs text-foreground outline-none focus:border-brand"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={sendingTicketId === ticket.id}
+                                    onClick={() =>
+                                      void handleSendFollowUp(ticket.id)
+                                    }
+                                    className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground transition-colors hover:bg-brand-bright disabled:opacity-50"
+                                  >
+                                    <span>ارسال پیام</span>
+                                    <SendHorizontal className="size-3.5 rotate-180" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <p className="mt-4 text-xs text-muted-foreground">
+                                  این تیکت بسته شده است. در صورت نیاز می‌توانید
+                                  تیکت جدیدی ثبت کنید.
+                                </p>
+                              )}
+                            </>
                           )}
-                        >
-                          {SUPPORT_STATUS_LABELS[q.status]}
-                        </span>
-                      </div>
-
-                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                        {q.question}
-                      </p>
-
-                      {q.answer ? (
-                        <div className="mt-3 rounded-xl border border-brand/25 bg-card p-3.5 text-xs leading-7 text-foreground">
-                          <p className="mb-1 font-bold text-brand">
-                            پاسخ کلینیک:
-                          </p>
-                          <p className="whitespace-pre-line text-justify">
-                            {q.answer}
-                          </p>
                         </div>
                       ) : null}
                     </li>

@@ -217,17 +217,19 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/backend/backend.md` Section 4.9):**
   - `GET /api/v1/assistant/topics`, `POST /api/v1/assistant/ask`.
 
-### Feature: `support` (Custom Patient Questions & Direct Clinic Contact)
-- **Date / Status:** 2026-12-05 — Implemented end-to-end across `/support`, `/dashboard`, and `/admin` & `/secretary` (with safe localStorage preview fallback until NestJS `/support/questions` endpoints are added)
-- **Routes:** `/support` (`app/(public)/support/page.tsx`, linked from `/assistant` via "سوال شما در لیست بالا نبود؟")
+### Feature: `support` (Persistent Threaded Support & Consultation Tickets — `/tickets`)
+- **Date / Status:** 2026-12-05 — Fully connected to NestJS `/api/v1/tickets/*` endpoints (Section 4.10)
+- **Routes:** `/support` (`app/(public)/support/page.tsx`, linked from both `/assistant` and `/consultation`)
 - **Feature Directory:** `features/support/`
-  - `schemas/support.schemas.ts`, `types/support.types.ts` — Zod v4 validation (`subject`, `question`, `answer`) and `SupportQuestionItem`.
-  - `services/support.service.ts` — Ready for `POST /support/questions`, `GET /support/questions/my`, `GET /support/questions`, and `PATCH /support/questions/:id/reply` (falls back gracefully on `404` so patient <-> admin testing works immediately).
-  - `components/SupportQuestionForm.tsx` — Requires authenticated `USER` (guests see login prompt; staff see redirect card to their panel).
-  - `components/SupportPage.tsx` + `index.ts` — Displays all 3 clickable clinic/secretary phone numbers alongside the custom question form.
+  - `schemas/support.schemas.ts`, `types/support.types.ts` — Zod v4 validation (`createTicketSchema`, `ticketMessageSchema`), `TicketStatus` (`OPEN` / `ANSWERED` / `CLOSED`), semantic `TICKET_STATUS_STYLES`, `SupportTicketItem`, `TicketMessageItem`.
+  - `services/support.service.ts` — Real API calls for all 8 endpoints: `POST /tickets`, `GET /tickets/my`, `GET /tickets/my/:id`, `POST /tickets/my/:id/messages`, `GET /tickets`, `GET /tickets/:id`, `POST /tickets/:id/messages`, `PATCH /tickets/:id/status`.
+  - `components/SupportQuestionForm.tsx` — Auth-gated ticket creation form returning copyable `ticketCode` (`TK-...`).
+  - `components/SupportPage.tsx` + `index.ts` — Displays all 3 clickable clinic/secretary phone numbers alongside the ticket form.
 - **Dashboard & Panel Integration:**
-  - Patient `/dashboard` (`DashboardPage.tsx`) shows «سوالات و پاسخ‌های من» with live status (`PENDING` / `ANSWERED`) and clinic reply.
-  - Staff `/admin` & `/secretary` (`StaffPanelWorkspace.tsx`) includes a «سوالات مراجعین» tab with pending counter badge and inline reply form.
+  - Patient `/dashboard` (`DashboardPage.tsx`) lists all user tickets (`GET /tickets/my`), expands full chronological threads (`GET /tickets/my/:id`), and lets patients send follow-up replies (`POST /tickets/my/:id/messages`).
+  - Staff `/admin` & `/secretary` (`StaffPanelWorkspace.tsx`) includes «تیکت‌های مراجعین» tab with open-ticket counter, `CustomSelect` status updates (`PATCH /tickets/:id/status`), full thread viewer (`GET /tickets/:id`), and staff reply composer (`POST /tickets/:id/messages`).
+- **Backend Endpoints Consumed (from `agent/backend/backend.md` Section 4.10):**
+  - `POST /api/v1/tickets`, `GET /api/v1/tickets/my`, `GET /api/v1/tickets/my/:id`, `POST /api/v1/tickets/my/:id/messages`, `GET /api/v1/tickets`, `GET /api/v1/tickets/:id`, `POST /api/v1/tickets/:id/messages`, `PATCH /api/v1/tickets/:id/status`.
 
 ---
 
