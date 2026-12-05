@@ -445,29 +445,38 @@ export function StaffTicketsView() {
                             ))}
                           </div>
 
-                          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
-                            <input
-                              type="text"
-                              value={replyDrafts[ticket.id] ?? ""}
-                              onChange={(e) =>
-                                setReplyDrafts((prev) => ({
-                                  ...prev,
-                                  [ticket.id]: e.target.value,
-                                }))
-                              }
-                              placeholder="پاسخ خود را برای این تیکت بنویسید..."
-                              className="h-11 flex-1 rounded-xl border border-border bg-background px-4 text-xs text-foreground outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
-                            />
-                            <button
-                              type="button"
-                              disabled={busyId === ticket.id}
-                              onClick={() => void handleReplyTicket(ticket.id)}
-                              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
-                            >
-                              <span>ارسال پاسخ</span>
-                              <SendHorizontal className="size-3.5 rotate-180" />
-                            </button>
-                          </div>
+                          {ticket.status === "CLOSED" ? (
+                            <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                              این تیکت بسته شده است و امکان ارسال پیام جدید وجود
+                              ندارد.
+                            </p>
+                          ) : (
+                            <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
+                              <input
+                                type="text"
+                                value={replyDrafts[ticket.id] ?? ""}
+                                onChange={(e) =>
+                                  setReplyDrafts((prev) => ({
+                                    ...prev,
+                                    [ticket.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="پاسخ خود را برای این تیکت بنویسید..."
+                                className="h-11 flex-1 rounded-xl border border-border bg-background px-4 text-xs text-foreground outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+                              />
+                              <button
+                                type="button"
+                                disabled={busyId === ticket.id}
+                                onClick={() =>
+                                  void handleReplyTicket(ticket.id)
+                                }
+                                className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
+                              >
+                                <span>ارسال پاسخ</span>
+                                <SendHorizontal className="size-3.5 rotate-180" />
+                              </button>
+                            </div>
+                          )}
                         </>
                       )}
                     </div>

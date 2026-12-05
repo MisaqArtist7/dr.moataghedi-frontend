@@ -30,7 +30,22 @@ import { cn } from "@/lib/utils";
 type PatientTicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
 
 const MAX_OPEN_TICKETS = 3;
-const MAX_PATIENT_MESSAGES_PER_TICKET = 7;
+const MAX_CONSECUTIVE_PATIENT_MESSAGES = 7;
+
+/**
+ * Counts consecutive patient messages sent AFTER the latest staff reply.
+ * Resets to 0 automatically as soon as clinic staff replies.
+ */
+function countConsecutivePatientMessages(
+  messages: Array<{ isFromStaff: boolean }>
+): number {
+  let count = 0;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    if (messages[i].isFromStaff) break;
+    count += 1;
+  }
+  return count;
+}
 
 function PatientTicketsContent() {
   const { user } = useAuth();
@@ -134,11 +149,11 @@ function PatientTicketsContent() {
     if (text.length < 2) return;
 
     const currentMessages = ticketDetails[ticketId]?.messages ?? [];
-    const patientCount = currentMessages.filter((m) => !m.isFromStaff).length;
-    if (patientCount >= MAX_PATIENT_MESSAGES_PER_TICKET) {
+    const consecutiveCount = countConsecutivePatientMessages(currentMessages);
+    if (consecutiveCount >= MAX_CONSECUTIVE_PATIENT_MESSAGES) {
       setFeedback({
         type: "error",
-        text: `سقف مجاز ${MAX_PATIENT_MESSAGES_PER_TICKET} پیام در هر تیکت تکمیل شده است.`,
+        text: "لطفاً صبر کنید تا منشی پاسخ دهد.",
       });
       return;
     }
@@ -258,8 +273,8 @@ function PatientTicketsContent() {
             </h1>
             <p className="text-xs text-muted-foreground">
               حداکثر {MAX_OPEN_TICKETS} تیکت باز هم‌زمان و تا{" "}
-              {MAX_PATIENT_MESSAGES_PER_TICKET} پیام در هر تیکت • تیکت‌های
-              پاسخ‌داده‌شده قابل بستن هستند
+              {MAX_CONSECUTIVE_PATIENT_MESSAGES} پیام متوالی پیش از پاسخ منشی •
+              تیکت‌های پاسخ‌داده‌شده قابل بستن هستند
             </p>
           </div>
         </div>
@@ -388,12 +403,13 @@ function PatientTicketsContent() {
               const isExpanded = expandedTicketId === ticket.id;
               const detail = ticketDetails[ticket.id];
               const messages = detail?.messages ?? [];
-              const patientMessagesCount = messages.filter(
-                (m) => !m.isFromStaff
-              ).length;
+              const consecutivePatientCount =
+                countConsecutivePatientMessages(messages);
+              const isWaitingForStaffReply =
+                consecutivePatientCount >= MAX_CONSECUTIVE_PATIENT_MESSAGES;
               const remainingMessages = Math.max(
                 0,
-                MAX_PATIENT_MESSAGES_PER_TICKET - patientMessagesCount
+                MAX_CONSECUTIVE_PATIENT_MESSAGES - consecutivePatientCount
               );
 
               return (
@@ -521,26 +537,19 @@ function PatientTicketsContent() {
                               این تیکت بسته شده است و تاریخچه گفتگوی آن برای
                               مراجعه بعدی شما حفظ می‌شود.
                             </p>
-                          ) : remainingMessages === 0 ? (
-                            <div className="mt-4 flex items-center gap-2 rounded-xl border border-status-pending/35 bg-status-pending-soft px-3.5 py-2.5 text-xs font-medium text-status-pending">
-                              <AlertCircle className="size-4 shrink-0" />
-                              <span>
-                                به سقف مجاز {MAX_PATIENT_MESSAGES_PER_TICKET}{" "}
-                                پیام در این تیکت رسیده‌اید. لطفاً منتظر پاسخ
-                                منشی باشید.
-                              </span>
-                            </div>
                           ) : (
                             <div className="mt-4 space-y-2 border-t border-border pt-4">
                               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                                 <span>
-                                  {ticket.status === "OPEN"
-                                    ? "در انتظار پاسخ منشی (پس از دریافت پاسخ می‌توانید تیکت را ببندید)"
-                                    : "پاسخ دریافت شد — در صورت نیاز پیام تکمیلی بفرستید یا تیکت را ببندید"}
+                                  {isWaitingForStaffReply
+                                    ? "سقف ارسال پیام متوالی پر شده — منتظر پاسخ منشی بمانید"
+                                    : ticket.status === "OPEN"
+                                      ? "در انتظار پاسخ منشی (پس از دریافت پاسخ می‌توانید تیکت را ببندید)"
+                                      : "پاسخ دریافت شد — در صورت نیاز پیام تکمیلی بفرستید یا تیکت را ببندید"}
                                 </span>
                                 <span className="font-semibold text-primary">
                                   {remainingMessages} از{" "}
-                                  {MAX_PATIENT_MESSAGES_PER_TICKET} پیام
+                                  {MAX_CONSECUTIVE_PATIENT_MESSAGES} پیام
                                   باقی‌مانده
                                 </span>
                               </div>
@@ -558,17 +567,41 @@ function PatientTicketsContent() {
                                   placeholder="پیام تکمیلی خود را بنویسید..."
                                   className="h-11 flex-1 rounded-xl border border-border bg-background px-4 text-xs text-foreground outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
                                 />
-                                <button
-                                  type="button"
-                                  disabled={sendingTicketId === ticket.id}
-                                  onClick={() =>
-                                    void handleSendFollowUp(ticket.id)
-                                  }
-                                  className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
-                                >
-                                  <span>ارسال پیام</span>
-                                  <SendHorizontal className="size-3.5 rotate-180" />
-                                </button>
+                                <div className="group/send relative shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      sendingTicketId === ticket.id ||
+                                      isWaitingForStaffReply
+                                    }
+                                    title={
+                                      isWaitingForStaffReply
+                                        ? "لطفاً صبر کنید تا منشی پاسخ دهد"
+                                        : "ارسال پیام"
+                                    }
+                                    onClick={() =>
+                                      void handleSendFollowUp(ticket.id)
+                                    }
+                                    className={cn(
+                                      "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-bold shadow-xs transition-colors sm:w-auto",
+                                      isWaitingForStaffReply
+                                        ? "cursor-not-allowed bg-muted text-muted-foreground opacity-65"
+                                        : "cursor-pointer bg-brand text-brand-foreground hover:bg-brand-bright disabled:opacity-50"
+                                    )}
+                                  >
+                                    <span>ارسال پیام</span>
+                                    <SendHorizontal className="size-3.5 rotate-180" />
+                                  </button>
+
+                                  {isWaitingForStaffReply ? (
+                                    <span
+                                      role="tooltip"
+                                      className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-border bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover/send:opacity-100"
+                                    >
+                                      لطفاً صبر کنید تا منشی پاسخ دهد
+                                    </span>
+                                  ) : null}
+                                </div>
                               </div>
                             </div>
                           )}
