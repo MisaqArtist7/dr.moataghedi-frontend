@@ -130,28 +130,24 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-5">
       <div>
-        {/* Centered Brand Logo */}
-        <div className="relative flex items-center justify-center pb-5">
+        {/* Brand Logo Banner (matches welcome hero card) */}
+        <div className="relative mb-4 flex items-center justify-center overflow-hidden rounded-2xl bg-primary px-4 py-4 text-primary-foreground shadow-md shadow-primary/15">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full bg-brand-bright/30 blur-2xl"
+          />
           <Link
             href="/"
-            className="flex items-center justify-center"
+            className="relative flex items-center justify-center"
             aria-label={`بازگشت به سایت ${SITE_INFO.doctorName}`}
           >
-            <Image
-              src="/logo.png"
-              alt={`لوگو ${SITE_INFO.doctorName}`}
-              width={185}
-              height={70}
-              priority
-              className="h-13 w-auto object-contain dark:hidden"
-            />
             <Image
               src="/logo-white.png"
               alt={`لوگو ${SITE_INFO.doctorName}`}
               width={185}
               height={70}
               priority
-              className="hidden h-13 w-auto object-contain dark:block"
+              className="h-12 w-auto object-contain"
             />
           </Link>
 
@@ -159,15 +155,15 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="بستن منوی پنل"
-            className="absolute left-0 top-1 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground lg:hidden"
+            className="absolute left-2.5 top-2.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground lg:hidden"
           >
-            <X className="size-4.5" />
+            <X className="size-4" />
           </button>
         </div>
 
         {/* Seamless User Identity Section (matches sidebar surface) */}
         {user ? (
-          <div className="border-y border-border/80 py-4">
+          <div className="border-b border-border/80 pb-4">
             <div className="flex items-center gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                 <UserRound className="size-5" />
