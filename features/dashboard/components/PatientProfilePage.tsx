@@ -7,7 +7,6 @@ import {
   CalendarDays,
   CreditCard,
   Headset,
-  Info,
   Lock,
   Mail,
   MessageSquarePlus,
@@ -231,33 +230,58 @@ function PatientProfileContent() {
       </section>
 
       {/* Permanent Support Guidance Card */}
-      <section className="rounded-3xl border border-border bg-muted/40 p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Info className="size-5" />
-            </span>
-            <div className="space-y-1">
-              <h3 className="text-sm font-extrabold text-foreground">
-                نیاز به اصلاح مشخصات یا تغییر شماره موبایل دارید؟
-              </h3>
-              <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
-                در صورت اشتباه تایپی در نام یا تغییر شماره تماس، برای جلوگیری از
-                بروز مشکل در نوبت‌ها و پرونده کلینیک، لطفاً با پشتیبانی مطب تماس
-                بگیرید یا تیکت ثبت کنید.
-              </p>
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3.5">
+              <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <Headset className="size-5" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-extrabold text-foreground sm:text-base">
+                  نیاز به اصلاح مشخصات یا تغییر شماره موبایل دارید؟
+                </h3>
+                <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
+                  برای تغییر نام، کد ملی، ایمیل یا شماره تماس و جلوگیری از
+                  تداخل در نوبت‌ها و پرونده کلینیک، می‌توانید تیکت ثبت کنید یا
+                  با پذیرش مطب تماس بگیرید.
+                </p>
+              </div>
             </div>
+
+            <Link
+              href="/support"
+              className={cn(
+                buttonVariants({ variant: "default" }),
+                "h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-bold shadow-sm"
+              )}
+            >
+              <MessageSquarePlus className="size-4" />
+              <span>ثبت تیکت تغییر اطلاعات</span>
+            </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid gap-3 border-t border-border/80 pt-5 sm:grid-cols-3">
             {CLINIC_PHONES.map((phoneItem) => (
               <a
                 key={phoneItem.href}
                 href={phoneItem.href}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-foreground transition-colors hover:border-brand/50 hover:text-brand"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/70 px-4 py-3 transition-all hover:border-brand/50 hover:bg-brand-soft/40"
               >
-                <Phone className="size-3.5 text-brand" />
-                <span>{phoneItem.display}</span>
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] font-medium text-muted-foreground">
+                    {phoneItem.label}
+                  </p>
+                  <p
+                    dir="ltr"
+                    className="mt-0.5 text-right font-mono text-sm font-bold text-foreground transition-colors group-hover:text-brand"
+                  >
+                    {phoneItem.display}
+                  </p>
+                </div>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition-transform group-hover:scale-105">
+                  <Phone className="size-4" />
+                </span>
               </a>
             ))}
           </div>
