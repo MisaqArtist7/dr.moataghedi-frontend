@@ -72,7 +72,7 @@ function localizeApiErrorMessage(
     lower.includes("account has been disabled") ||
     lower.includes("account is disabled")
   ) {
-    return "حساب کاربری شما به دستور مدیر سیستم موقتاً غیرفعال شده است. برای پیگیری با پشتیبانی مطب تماس بگیرید.";
+    return "حساب کاربری شما توسط مدیر سیستم مسدود شده است. برای پیگیری با پشتیبانی مطب تماس بگیرید.";
   }
 
   if (lower.includes("invalid or expired otp")) {
