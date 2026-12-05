@@ -61,6 +61,57 @@ function getBaseUrl(): string {
   return typeof window === "undefined" ? env.getServerApiUrl() : env.apiUrl;
 }
 
+function localizeApiErrorMessage(
+  statusCode: number,
+  rawMessage?: string
+): string {
+  const msg = (rawMessage ?? "").trim();
+  const lower = msg.toLowerCase();
+
+  if (
+    lower.includes("account has been disabled") ||
+    lower.includes("account is disabled")
+  ) {
+    return "حساب کاربری شما به دستور مدیر سیستم موقتاً غیرفعال شده است. برای پیگیری با پشتیبانی مطب تماس بگیرید.";
+  }
+
+  if (lower.includes("invalid or expired otp")) {
+    return "کد تایید واردشده اشتباه یا منقضی شده است.";
+  }
+
+  if (lower.includes("maximum otp") || lower.includes("max attempts")) {
+    return "تعداد تلاش‌های مجاز برای وارد کردن کد به پایان رسیده است. لطفاً کد جدید درخواست کنید.";
+  }
+
+  if (statusCode === 429 || lower.includes("too many requests") || lower.includes("cooldown")) {
+    return "لطفاً ۶۰ ثانیه صبر کنید و سپس دوباره کد تایید درخواست نمایید.";
+  }
+
+  if (lower.includes("valid iranian mobile")) {
+    return "شماره موبایل واردشده معتبر نیست (مثال: 09123456789).";
+  }
+
+  if (msg) {
+    // If backend already returned a Persian message, preserve it as-is
+    if (/[\u0600-\u06FF]/.test(msg)) return msg;
+    if (statusCode === 403) {
+      return "شما دسترسی لازم برای انجام این عملیات را ندارید.";
+    }
+    if (statusCode === 401) {
+      return "نشست کاربری شما منقضی شده یا اطلاعات ورود نامعتبر است.";
+    }
+    if (statusCode === 404) {
+      return "مورد درخواستی یافت نشد.";
+    }
+  }
+
+  if (statusCode >= 500) {
+    return "خطای غیرمنتظره سرور رخ داد. لطفاً مجدداً تلاش کنید.";
+  }
+
+  return msg || "درخواست با خطا مواجه شد.";
+}
+
 async function parseJsonSafe<T>(response: Response): Promise<ApiResponse<T> | null> {
   try {
     return (await response.json()) as ApiResponse<T>;
@@ -118,13 +169,10 @@ export async function apiRequest<T>(
 
   if (!response.ok || !parsed || parsed.success === false) {
     const errPayload = parsed as ApiErrorResponse | null;
+    const statusCode = errPayload?.statusCode ?? response.status;
     throw new ApiError({
-      statusCode: errPayload?.statusCode ?? response.status,
-      message:
-        errPayload?.message ??
-        (response.status >= 500
-          ? "خطای غیرمنتظره سرور رخ داد. لطفاً مجدداً تلاش کنید."
-          : "درخواست با خطا مواجه شد."),
+      statusCode,
+      message: localizeApiErrorMessage(statusCode, errPayload?.message),
       error: errPayload?.error ?? response.statusText,
       errors: errPayload?.errors,
     });
