@@ -175,12 +175,13 @@ dr.moataghedi-frontend/
 - **Backend Endpoints Consumed (from `agent/backend/backend.md`):**
   - `POST /api/v1/consultations`, `GET /api/v1/consultations/track/:trackingCode`, `GET /api/v1/consultations/my`.
 
-### Feature: `dashboard` & `panel` (3-Role RBAC: `USER`, `SECRETARY`, `SUPER_ADMIN`)
-- **Date / Status:** 2026-12-05 — Implemented & aligned with `agent/backend/docs.md` Section 4.3 RBAC rules
+### Feature: `dashboard` & `panel` (3-Role RBAC in Dedicated `app/(panel)/` Route Group)
+- **Date / Status:** 2026-12-05 — Isolated in `app/(panel)/` with dedicated `PanelShell` & `robots: { index: false, follow: false }`
+- **Route Group:** `app/(panel)/layout.tsx` wraps all authenticated panels with `PanelShell` (role-aware sidebar, mobile drawer, panel topbar with `ThemeToggle`, no marketing footer or Speed Dial) and sets `noindex, nofollow` metadata for all panel pages.
 - **Routes:**
-  - `/dashboard` (`app/(public)/dashboard/page.tsx`) — **Patient (`USER`) only**; wrapped in `<RoleGuard allowedRoles={["USER"]} redirectWrongRole>` so `SECRETARY` and `SUPER_ADMIN` are automatically redirected to `/secretary` or `/admin`.
-  - `/secretary` (`app/(public)/secretary/page.tsx`) — **Secretary (`SECRETARY` & `SUPER_ADMIN`) panel**; `USER` sees a `403` Forbidden view. Manages consultations (`GET /consultations`, `PATCH /consultations/:id`) and views users (`GET /users`) without role-edit or delete powers.
-  - `/admin` (`app/(public)/admin/page.tsx`) — **Super Admin (`SUPER_ADMIN`) only**; `USER` and `SECRETARY` see a `403` Forbidden view. Full consultation management (`GET`/`PATCH`/`DELETE /consultations`) + user & role management (`GET`/`PATCH`/`DELETE /users`).
+  - `/dashboard` (`app/(panel)/dashboard/page.tsx`) — **Patient (`USER`) only**; wrapped in `<RoleGuard allowedRoles={["USER"]} redirectWrongRole>` so `SECRETARY` and `SUPER_ADMIN` are automatically redirected to `/secretary` or `/admin`.
+  - `/secretary` (`app/(panel)/secretary/page.tsx`) — **Secretary (`SECRETARY` & `SUPER_ADMIN`) panel**; `USER` sees a `403` Forbidden view. Manages consultations (`GET /consultations`, `PATCH /consultations/:id`) and views users (`GET /users`) without role-edit or delete powers.
+  - `/admin` (`app/(panel)/admin/page.tsx`) — **Super Admin (`SUPER_ADMIN`) only**; `USER` and `SECRETARY` see a `403` Forbidden view. Full consultation management (`GET`/`PATCH`/`DELETE /consultations`) + user & role management (`GET`/`PATCH`/`DELETE /users`).
 - **Role-Aware UX Enforcement:**
   - `features/auth/utils/role.utils.ts` + `features/auth/components/RoleGuard.tsx` — Centralized `ROLE_LABELS`, `isStaffRole`, `getPanelRouteForRole`, `getPanelLabelForRole`, and reusable `RoleGuard`.
   - `HeaderAuthActions.tsx`, `MobileMenu.tsx`, `VerifyOtpForm.tsx`, and `ConsultationForm.tsx` — Staff (`SUPER_ADMIN` / `SECRETARY`) are redirected straight to their panel on login, see their panel button instead of patient "رزرو مشاوره", and cannot accidentally submit patient consultation bookings on `/consultation`.

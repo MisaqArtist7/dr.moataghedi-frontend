@@ -1,2 +1,3 @@
+export { PanelShell } from "./components/PanelShell";
 export { SecretaryPanelPage } from "./components/SecretaryPanelPage";
 export { AdminPanelPage } from "./components/AdminPanelPage";
