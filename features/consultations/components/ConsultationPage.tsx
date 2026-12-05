@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, MapPin, Phone } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { SITE_INFO } from "@/lib/site-config";
+import { CLINIC_PHONES, SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { ConsultationForm } from "./ConsultationForm";
 import { ConsultationTracker } from "./ConsultationTracker";
@@ -55,11 +55,21 @@ export function ConsultationPage() {
                 <MapPin className="mt-0.5 size-4 shrink-0 text-brand-bright" />
                 <span>{SITE_INFO.address}</span>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="size-4 shrink-0 text-brand-bright" />
-                <span dir="ltr" className="font-bold">
-                  {SITE_INFO.phone}
-                </span>
+              <div className="flex items-start gap-2.5">
+                <Phone className="mt-1 size-4 shrink-0 text-brand-bright" />
+                <div className="flex flex-wrap gap-2">
+                  {CLINIC_PHONES.map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      dir="ltr"
+                      title={item.label}
+                      className="rounded-lg bg-primary-foreground/10 px-2.5 py-1 font-bold text-primary-foreground transition-colors hover:bg-brand hover:text-brand-foreground"
+                    >
+                      {item.display}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

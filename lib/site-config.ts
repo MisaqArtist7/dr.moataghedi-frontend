@@ -25,6 +25,30 @@ const CLINIC_COORDS = {
   lng: 51.415916279381264,
 };
 
+export interface ClinicPhone {
+  label: string;
+  display: string;
+  href: string;
+}
+
+export const CLINIC_PHONES: ClinicPhone[] = [
+  {
+    label: "تلفن ثابت مطب",
+    display: "۰۲۱-۸۸۶۶۱۸۱۸",
+    href: "tel:+982188661818",
+  },
+  {
+    label: "پشتیبانی و نوبت‌دهی ۱",
+    display: "۰۹۹۱۹۳۹۳۸۰۰",
+    href: "tel:+989919393800",
+  },
+  {
+    label: "پشتیبانی و نوبت‌دهی ۲",
+    display: "۰۹۹۱۹۳۹۳۹۰۰",
+    href: "tel:+989919393900",
+  },
+];
+
 export const SITE_INFO = {
   doctorName: "دکتر بابک معتقدی",
   shortName: "دکتر معتقدی",
@@ -33,7 +57,7 @@ export const SITE_INFO = {
   city: "تهران",
   address:
     "تهران، خیابان ظفر، بزرگراه مدرس، خیابان دستگردی، پلاک ۳۵۴، ساختمان پزشکان",
-  phone: "۰۹۹۱۹۳۹۰۰۰۰",
+  phone: "۰۲۱-۸۸۶۶۱۸۱۸",
   hours: "شنبه تا پنجشنبه • ۱۷:۰۰ تا ۲۱:۰۰",
   coordinates: CLINIC_COORDS,
   mapEmbedUrl: `https://maps.google.com/maps?q=${CLINIC_COORDS.lat},${CLINIC_COORDS.lng}&z=16&hl=fa&output=embed`,
@@ -75,7 +99,7 @@ export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: "phone",
     label: "تلفن منشی مطب",
-    href: "tel:+989919390000",
+    href: "tel:+989919393800",
     external: false,
   },
 ];

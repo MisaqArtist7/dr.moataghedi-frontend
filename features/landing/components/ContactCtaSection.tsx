@@ -6,7 +6,7 @@ import {
   Navigation,
   Phone,
 } from "lucide-react";
-import { CLINIC_SCHEDULE } from "@/lib/site-config";
+import { CLINIC_PHONES, CLINIC_SCHEDULE } from "@/lib/site-config";
 import { CLINIC_INFO } from "../data/landing-content";
 
 const MAP_APPS = [
@@ -74,18 +74,25 @@ export function ContactCtaSection() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 border-t border-primary-foreground/10 pt-3.5">
-                  <Phone className="size-4 shrink-0 text-brand-bright" />
-                  <div>
+                <div className="flex items-start gap-3 border-t border-primary-foreground/10 pt-3.5">
+                  <Phone className="mt-1 size-4 shrink-0 text-brand-bright" />
+                  <div className="flex-1">
                     <p className="text-xs text-primary-foreground/70">
-                      تلفن پذیرش مطب
+                      شماره‌های تماس مطب و پشتیبانی
                     </p>
-                    <p
-                      dir="ltr"
-                      className="mt-0.5 text-right text-sm font-bold"
-                    >
-                      {CLINIC_INFO.phone}
-                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {CLINIC_PHONES.map((item) => (
+                        <a
+                          key={item.href}
+                          href={item.href}
+                          dir="ltr"
+                          title={item.label}
+                          className="inline-flex items-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-3 py-1.5 text-xs font-bold tracking-wide text-primary-foreground transition-colors hover:border-brand-bright hover:bg-brand hover:text-brand-foreground"
+                        >
+                          {item.display}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
