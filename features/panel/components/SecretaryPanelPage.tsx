@@ -1,10 +1,10 @@
 import { RoleGuard } from "@/features/auth";
-import { StaffPanelWorkspace } from "./StaffPanelWorkspace";
+import { StaffOverview } from "./StaffOverview";
 
 export function SecretaryPanelPage() {
   return (
     <RoleGuard allowedRoles={["SECRETARY", "SUPER_ADMIN"]}>
-      <StaffPanelWorkspace mode="secretary" />
+      <StaffOverview mode="secretary" />
     </RoleGuard>
   );
 }

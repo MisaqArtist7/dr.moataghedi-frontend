@@ -12,8 +12,10 @@ import {
   LogOut,
   Menu,
   MessageSquarePlus,
+  MessageSquareText,
   ShieldCheck,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
@@ -30,13 +32,18 @@ interface PanelNavLink {
 function getPanelNavLinks(role?: string): PanelNavLink[] {
   if (role === "SUPER_ADMIN") {
     return [
-      { label: "پنل مدیریت سیستم", href: "/admin", icon: ShieldCheck },
-      { label: "پنل منشی مطب", href: "/secretary", icon: CalendarClock },
+      { label: "نمای کلی مدیریت", href: "/admin", icon: ShieldCheck },
+      { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
+      { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      { label: "کاربران و نقش‌ها", href: "/admin/users", icon: Users },
     ];
   }
   if (role === "SECRETARY") {
     return [
-      { label: "پنل منشی مطب", href: "/secretary", icon: CalendarClock },
+      { label: "نمای کلی منشی", href: "/secretary", icon: LayoutDashboard },
+      { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
+      { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      { label: "لیست کاربران", href: "/admin/users", icon: Users },
     ];
   }
   return [
@@ -48,16 +55,34 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
 }
 
 function getPageMeta(pathname: string): { title: string; subtitle: string } {
+  if (pathname.startsWith("/admin/tickets")) {
+    return {
+      title: "تیکت‌های مراجعین",
+      subtitle: "دسته‌بندی تیکت‌های پاسخ داده‌نشده، پاسخ داده‌شده و بسته‌شده",
+    };
+  }
+  if (pathname.startsWith("/admin/consultations")) {
+    return {
+      title: "نوبت‌های مشاوره",
+      subtitle: "مدیریت و تغییر وضعیت درخواست‌های مشاوره حضوری و آنلاین",
+    };
+  }
+  if (pathname.startsWith("/admin/users")) {
+    return {
+      title: "کاربران و نقش‌ها",
+      subtitle: "لیست کاربران ثبت‌نام‌شده و مدیریت سطوح دسترسی",
+    };
+  }
   if (pathname.startsWith("/admin")) {
     return {
       title: "پنل مدیریت سیستم",
-      subtitle: "مدیریت کامل نوبت‌ها، تیکت‌ها و کاربران",
+      subtitle: "اعلان‌ها، شورت‌کات‌ها و نمای کلی کلینیک",
     };
   }
   if (pathname.startsWith("/secretary")) {
     return {
       title: "پنل منشی مطب",
-      subtitle: "بررسی نوبت‌های مشاوره و پاسخ به تیکت‌ها",
+      subtitle: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
     };
   }
   return {
@@ -169,7 +194,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         </p>
         <nav className="mt-2.5 space-y-1.5" aria-label="منوی پنل">
           {navLinks.map(({ label, href, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+            const active =
+              href === "/admin" || href === "/secretary" || href === "/dashboard"
+                ? pathname === href
+                : pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={href}

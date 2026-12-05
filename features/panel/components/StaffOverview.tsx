@@ -1,0 +1,411 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  BellRing,
+  CalendarClock,
+  CheckCircle2,
+  Loader2,
+  MessageSquareText,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { useAuth } from "@/features/auth";
+import {
+  fetchAllTickets,
+  TICKET_STATUS_LABELS,
+  TICKET_STATUS_STYLES,
+  type SupportTicketItem,
+} from "@/features/support";
+import { cn } from "@/lib/utils";
+import {
+  CONSULTATION_STATUS_LABELS,
+  CONSULTATION_STATUS_STYLES,
+  type AuthUser,
+} from "@/types/api.types";
+import {
+  fetchAllConsultations,
+  fetchAllUsers,
+  type StaffConsultationItem,
+} from "../services/panel.service";
+
+interface StaffOverviewProps {
+  mode: "admin" | "secretary";
+}
+
+export function StaffOverview({ mode }: StaffOverviewProps) {
+  const { user } = useAuth();
+  const isAdmin = mode === "admin";
+
+  const [consultations, setConsultations] = useState<StaffConsultationItem[]>(
+    []
+  );
+  const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
+  const [users, setUsers] = useState<AuthUser[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  async function refreshAll() {
+    setLoading(true);
+    try {
+      const [cRes, tRes, uRes] = await Promise.all([
+        fetchAllConsultations({ limit: 50 }).catch(() => ({
+          data: [] as StaffConsultationItem[],
+        })),
+        fetchAllTickets({ limit: 50 }).catch(() => ({
+          data: [] as SupportTicketItem[],
+        })),
+        fetchAllUsers({ limit: 50 }).catch(() => ({
+          data: [] as AuthUser[],
+        })),
+      ]);
+      setConsultations(cRes.data);
+      setTickets(tRes.data);
+      setUsers(uRes.data);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetchAllConsultations({ limit: 50 }).catch(() => ({
+        data: [] as StaffConsultationItem[],
+      })),
+      fetchAllTickets({ limit: 50 }).catch(() => ({
+        data: [] as SupportTicketItem[],
+      })),
+      fetchAllUsers({ limit: 50 }).catch(() => ({
+        data: [] as AuthUser[],
+      })),
+    ])
+      .then(([cRes, tRes, uRes]) => {
+        if (cancelled) return;
+        setConsultations(cRes.data);
+        setTickets(tRes.data);
+        setUsers(uRes.data);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openTickets = tickets.filter((t) => t.status === "OPEN");
+  const answeredTickets = tickets.filter((t) => t.status === "ANSWERED");
+  const pendingConsultations = consultations.filter(
+    (c) => c.status === "PENDING"
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Vibrant Hero Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-xl shadow-primary/15 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 -top-24 size-72 rounded-full bg-brand-bright/30 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-1/3 size-60 rounded-full bg-brand/25 blur-3xl"
+        />
+
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/15 bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-brand-bright">
+              <ShieldCheck className="size-3.5" />
+              <span>{isAdmin ? "داشبورد مدیر سیستم" : "داشبورد منشی مطب"}</span>
+            </span>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              خوش آمدید، {user?.fullName || (isAdmin ? "مدیر سیستم" : "منشی مطب")}
+            </h1>
+            <p className="mt-1.5 text-xs leading-7 text-primary-foreground/80 sm:text-sm">
+              خلاصه وضعیت امروز کلینیک و اعلان‌های نیازمند بررسی شما در یک نگاه.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void refreshAll()}
+            disabled={loading}
+            className="inline-flex h-10 w-fit cursor-pointer items-center gap-2 rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-foreground/20 disabled:opacity-50"
+          >
+            <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+            <span>بروزرسانی آمار</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Actionable Shortcut & Notification Cards */}
+      <section className="grid gap-5 md:grid-cols-3">
+        {/* Shortcut 1: New Unanswered Tickets */}
+        <Link
+          href="/admin/tickets"
+          className={cn(
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+            openTickets.length > 0
+              ? "border-r-status-pending"
+              : "border-r-status-completed"
+          )}
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <span
+                className={cn(
+                  "flex size-12 items-center justify-center rounded-2xl",
+                  openTickets.length > 0
+                    ? "bg-status-pending-soft text-status-pending"
+                    : "bg-status-completed-soft text-status-completed"
+                )}
+              >
+                {openTickets.length > 0 ? (
+                  <BellRing className="size-6" />
+                ) : (
+                  <CheckCircle2 className="size-6" />
+                )}
+              </span>
+
+              {openTickets.length > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-status-pending/30 bg-status-pending-soft px-3 py-1 text-xs font-extrabold text-status-pending">
+                  <span className="size-2 animate-pulse rounded-full bg-status-pending" />
+                  <span>{openTickets.length} تیکت جدید</span>
+                </span>
+              ) : (
+                <span className="rounded-full bg-status-completed-soft px-3 py-1 text-xs font-bold text-status-completed">
+                  بدون بی‌پاسخ
+                </span>
+              )}
+            </div>
+
+            <h2 className="mt-5 text-base font-extrabold text-foreground">
+              {openTickets.length > 0
+                ? `شما ${openTickets.length} تیکت در انتظار پاسخ دارید`
+                : "همه تیکت‌ها پاسخ داده شده‌اند"}
+            </h2>
+            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
+              مجموع {tickets.length} تیکت ({answeredTickets.length} پاسخ داده‌شده)
+              — با دسته‌بندی باز، پاسخ داده‌شده و بسته‌شده.
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
+            <span>ورود به صفحه تیکت‌ها</span>
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          </div>
+        </Link>
+
+        {/* Shortcut 2: Pending Consultations */}
+        <Link
+          href="/admin/consultations"
+          className={cn(
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+            pendingConsultations.length > 0
+              ? "border-r-brand"
+              : "border-r-status-completed"
+          )}
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <CalendarClock className="size-6" />
+              </span>
+
+              <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-primary">
+                {pendingConsultations.length} در انتظار بررسی
+              </span>
+            </div>
+
+            <h2 className="mt-5 text-base font-extrabold text-foreground">
+              {pendingConsultations.length > 0
+                ? `${pendingConsultations.length} نوبت مشاوره منتظر تایید است`
+                : "همه نوبت‌های مشاوره بررسی شده‌اند"}
+            </h2>
+            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
+              مجموع {consultations.length} درخواست مشاوره حضوری و آنلاین ثبت‌شده
+              در سیستم.
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
+            <span>مدیریت نوبت‌های مشاوره</span>
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          </div>
+        </Link>
+
+        {/* Shortcut 3: Users & Roles */}
+        <Link
+          href="/admin/users"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 border-r-primary bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10"
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
+                <Users className="size-6" />
+              </span>
+              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold text-primary">
+                {users.length} کاربر
+              </span>
+            </div>
+
+            <h2 className="mt-5 text-base font-extrabold text-foreground">
+              {isAdmin ? "مدیریت کاربران و نقش‌ها" : "لیست کاربران کلینیک"}
+            </h2>
+            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
+              {isAdmin
+                ? "مشاهده مراجعین، تغییر نقش دسترسی (ادمین / منشی / مراجع) و مدیریت وضعیت حساب‌ها."
+                : "مشاهده اطلاعات مراجعین ثبت‌نام‌شده در سامانه کلینیک."}
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
+            <span>مشاهده لیست کاربران</span>
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          </div>
+        </Link>
+      </section>
+
+      {/* Quick Live Previews */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Recent Open Tickets */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5">
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-2.5">
+              <MessageSquareText className="size-5 text-brand" />
+              <h3 className="text-sm font-extrabold text-foreground">
+                آخرین تیکت‌های در انتظار پاسخ
+              </h3>
+            </div>
+            <Link
+              href="/admin/tickets"
+              className="text-xs font-bold text-brand hover:underline"
+            >
+              مشاهده همه
+            </Link>
+          </div>
+
+          <div className="mt-4">
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="size-5 animate-spin text-brand" />
+              </div>
+            ) : openTickets.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 rounded-2xl bg-background/60 py-8 text-center">
+                <Sparkles className="size-5 text-brand" />
+                <p className="text-xs font-semibold text-muted-foreground">
+                  تیکت بی‌پاسخی وجود ندارد!
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {openTickets.slice(0, 4).map((t) => (
+                  <li key={t.id}>
+                    <Link
+                      href="/admin/tickets"
+                      className={cn(
+                        "flex items-center justify-between gap-3 rounded-2xl border border-border p-3.5 transition-colors hover:border-brand/50",
+                        TICKET_STATUS_STYLES[t.status].row
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-foreground sm:text-sm">
+                          {t.subject}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          {t.user?.fullName || t.user?.phone || "مراجع"} •{" "}
+                          <span dir="ltr" className="font-mono">
+                            {t.ticketCode}
+                          </span>
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                          TICKET_STATUS_STYLES[t.status].badge
+                        )}
+                      >
+                        {TICKET_STATUS_LABELS[t.status]}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Recent Pending Consultations */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5">
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-2.5">
+              <CalendarClock className="size-5 text-brand" />
+              <h3 className="text-sm font-extrabold text-foreground">
+                آخرین نوبت‌های در انتظار بررسی
+              </h3>
+            </div>
+            <Link
+              href="/admin/consultations"
+              className="text-xs font-bold text-brand hover:underline"
+            >
+              مشاهده همه
+            </Link>
+          </div>
+
+          <div className="mt-4">
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="size-5 animate-spin text-brand" />
+              </div>
+            ) : pendingConsultations.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 rounded-2xl bg-background/60 py-8 text-center">
+                <Sparkles className="size-5 text-brand" />
+                <p className="text-xs font-semibold text-muted-foreground">
+                  نوبت بررسی‌نشده‌ای وجود ندارد!
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {pendingConsultations.slice(0, 4).map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href="/admin/consultations"
+                      className={cn(
+                        "flex items-center justify-between gap-3 rounded-2xl border border-border p-3.5 transition-colors hover:border-brand/50",
+                        CONSULTATION_STATUS_STYLES[c.status].row
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-foreground sm:text-sm">
+                          {c.fullName}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <span dir="ltr" className="font-mono">
+                            {c.trackingCode}
+                          </span>{" "}
+                          • {c.phone}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                          CONSULTATION_STATUS_STYLES[c.status].badge
+                        )}
+                      >
+                        {CONSULTATION_STATUS_LABELS[c.status]}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
