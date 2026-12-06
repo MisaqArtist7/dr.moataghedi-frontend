@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Clock,
   Droplets,
+  Eye,
   FileText,
   HeartPulse,
   Moon,
@@ -321,13 +322,14 @@ export function CareGuideTabs() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
                       isSelected
                         ? "bg-primary-foreground/15 text-primary-foreground"
                         : "bg-secondary text-secondary-foreground"
                     )}
                   >
-                    {itemsByPhase[id].length} سوال
+                    <Eye className="size-3.5" />
+                    <span>مشاهده</span>
                   </span>
                 </div>
                 <p
