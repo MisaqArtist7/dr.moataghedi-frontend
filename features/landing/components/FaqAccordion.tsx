@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import {
+  CalendarCheck2,
+  ChevronDown,
+  FileText,
+  HeartPulse,
+  Pill,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 import { fetchPublicFaqs } from "@/features/panel/services/panel.service";
 import { cn } from "@/lib/utils";
 import type { FaqItem } from "../types/landing.types";
@@ -9,6 +17,24 @@ import type { FaqItem } from "../types/landing.types";
 interface FaqAccordionItem extends FaqItem {
   tag?: string | null;
 }
+
+const FAQ_TAG_STYLES: Array<{ icon: typeof Tag; className: string }> = [
+  { icon: Sparkles, className: "border-brand/25 bg-brand-soft text-brand" },
+  { icon: Pill, className: "border-amber-200/90 bg-amber-50 text-amber-700" },
+  {
+    icon: CalendarCheck2,
+    className: "border-indigo-200/90 bg-indigo-50 text-indigo-700",
+  },
+  {
+    icon: HeartPulse,
+    className: "border-rose-200/90 bg-rose-50 text-rose-700",
+  },
+  {
+    icon: FileText,
+    className: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
+  },
+  { icon: Tag, className: "border-sky-200/90 bg-sky-50 text-sky-700" },
+];
 
 interface FaqAccordionProps {
   items: FaqItem[];
@@ -41,8 +67,10 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
 
   return (
     <div className="space-y-3">
-      {displayItems.map((item) => {
+      {displayItems.map((item, index) => {
         const isOpen = openId === item.id;
+        const tagStyle = FAQ_TAG_STYLES[index % FAQ_TAG_STYLES.length];
+        const TagIcon = tagStyle.icon;
         return (
           <div
             key={item.id}
@@ -52,12 +80,18 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               type="button"
               onClick={() => setOpenId(isOpen ? null : item.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4.5 text-right text-sm font-bold text-foreground sm:px-6 sm:text-base"
+              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-right text-sm font-bold text-foreground sm:px-6 sm:text-base"
             >
-              <div className="flex flex-col items-start gap-1.5">
+              <div className="flex flex-col items-start gap-2.5">
                 {item.tag ? (
-                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                    {item.tag}
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs",
+                      tagStyle.className
+                    )}
+                  >
+                    <TagIcon className="size-3.5 shrink-0" />
+                    <span>{item.tag}</span>
                   </span>
                 ) : null}
                 <span>{item.question}</span>
@@ -80,8 +114,10 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               )}
             >
               <div className="overflow-hidden">
-                <div className="border-t border-border/70 px-5 pb-5 pt-4 text-sm leading-7 text-muted-foreground sm:px-6">
-                  {item.answer}
+                <div className="border-t border-border/60 bg-card px-5 pb-6 pt-4 sm:px-6">
+                  <p className="border-r-3 border-r-brand/40 pr-4 text-sm font-normal leading-8 text-foreground/90 sm:text-[15px] sm:leading-8">
+                    {item.answer}
+                  </p>
                 </div>
               </div>
             </div>
