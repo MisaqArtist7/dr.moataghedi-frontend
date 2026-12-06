@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,7 +9,6 @@ import {
   Check,
   CheckCheck,
   Clock,
-  Info,
   RefreshCw,
   SendHorizontal,
   Sparkles,
@@ -25,28 +24,21 @@ import {
 } from "../services/assistant.service";
 import type { AssistantTopic, ChatMessage } from "../types/assistant.types";
 
-const INITIAL_WELCOME_MESSAGE: ChatMessage = {
-  id: "welcome",
-  sender: "assistant",
-  text: `سلام! من دستیار هوشمند کلینیک ${SITE_INFO.doctorName} هستم. یکی از سوالات پیشنهادی زیر را انتخاب کنید تا در کادر پیام نوشته شود، سپس دکمه ارسال را بزنید تا پاسخ تاییدشده پزشک را برایتان نمایش دهم.`,
-};
+const WELCOME_MESSAGE_TEXT = `سلام! من دستیار هوشمند کلینیک ${SITE_INFO.doctorName} هستم. یکی از سوالات پیشنهادی را انتخاب کنید تا در کادر پیام نوشته شود، سپس دکمه ارسال را بزنید تا پاسخ تاییدشده پزشک را برایتان نمایش دهم.`;
 
 export function AssistantChat() {
   const [topics, setTopics] = useState<AssistantTopic[]>([]);
   const [loadingTopics, setLoadingTopics] = useState(true);
   const [topicsError, setTopicsError] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>("همه");
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    INITIAL_WELCOME_MESSAGE,
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<AssistantTopic | null>(
     null
   );
   const [typedPrompt, setTypedPrompt] = useState("");
   const [isTypingPrompt, setIsTypingPrompt] = useState(false);
   const [isDelivering, setIsDelivering] = useState(false);
-  const [isThinking, setIsThinking] = useState(false);
+  const [isThinking, setIsThinking] = useState(true);
   const [isStreamingAnswer, setIsStreamingAnswer] = useState(false);
 
   const typingTimerRef = useRef<number | null>(null);
@@ -120,21 +112,6 @@ export function AssistantChat() {
     }
   }
 
-  const categories = useMemo(() => {
-    const unique = new Set<string>();
-    for (const t of topics) {
-      if (t.category && t.category.trim()) {
-        unique.add(t.category.trim());
-      }
-    }
-    return ["همه", ...Array.from(unique)];
-  }, [topics]);
-
-  const visibleTopics = useMemo(() => {
-    if (activeCategory === "همه") return topics;
-    return topics.filter((t) => t.category?.trim() === activeCategory);
-  }, [topics, activeCategory]);
-
   function handleSelectTopic(topic: AssistantTopic) {
     if (isBusy) return;
 
@@ -179,61 +156,78 @@ export function AssistantChat() {
     !isTypingPrompt &&
     !isBusy;
 
-  function streamAssistantReply(payload: {
-    text: string;
-    category?: string | null;
-    ctaLabel?: string | null;
-    ctaUrl?: string | null;
-  }) {
-    if (streamTimerRef.current !== null) {
-      window.clearInterval(streamTimerRef.current);
-      streamTimerRef.current = null;
-    }
-
-    const msgId = `assistant-${Date.now()}`;
-    const fullText = payload.text;
-    setIsStreamingAnswer(true);
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: msgId,
-        sender: "assistant",
-        text: "",
-        category: payload.category,
-        ctaLabel: payload.ctaLabel,
-        ctaUrl: payload.ctaUrl,
-        isStreaming: true,
-      },
-    ]);
-
-    let cursor = 0;
-    streamTimerRef.current = window.setInterval(() => {
-      // Stream 2–3 characters per tick for a smooth, natural AI cadence
-      cursor = Math.min(cursor + 2, fullText.length);
-      const finished = cursor >= fullText.length;
-
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === msgId
-            ? {
-                ...m,
-                text: fullText.slice(0, cursor),
-                isStreaming: !finished,
-              }
-            : m
-        )
-      );
-
-      if (finished) {
-        if (streamTimerRef.current !== null) {
-          window.clearInterval(streamTimerRef.current);
-          streamTimerRef.current = null;
-        }
-        setIsStreamingAnswer(false);
+  const streamAssistantReply = useCallback(
+    (payload: {
+      id?: string;
+      text: string;
+      ctaLabel?: string | null;
+      ctaUrl?: string | null;
+    }) => {
+      if (streamTimerRef.current !== null) {
+        window.clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
       }
-    }, 18);
-  }
+
+      const msgId = payload.id ?? `assistant-${Date.now()}`;
+      const fullText = payload.text;
+      setIsStreamingAnswer(true);
+
+      setMessages((prev) => [
+        ...prev.filter((m) => m.id !== msgId),
+        {
+          id: msgId,
+          sender: "assistant",
+          text: "",
+          ctaLabel: payload.ctaLabel,
+          ctaUrl: payload.ctaUrl,
+          isStreaming: true,
+        },
+      ]);
+
+      let cursor = 0;
+      streamTimerRef.current = window.setInterval(() => {
+        // Stream 2–3 characters per tick for a smooth, natural AI cadence
+        cursor = Math.min(cursor + 2, fullText.length);
+        const finished = cursor >= fullText.length;
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msgId
+              ? {
+                  ...m,
+                  text: fullText.slice(0, cursor),
+                  isStreaming: !finished,
+                }
+              : m
+          )
+        );
+
+        if (finished) {
+          if (streamTimerRef.current !== null) {
+            window.clearInterval(streamTimerRef.current);
+            streamTimerRef.current = null;
+          }
+          setIsStreamingAnswer(false);
+        }
+      }, 18);
+    },
+    []
+  );
+
+  // Initial welcome sequence: 1s thinking state -> stream welcome message
+  useEffect(() => {
+    const welcomeTimer = window.setTimeout(() => {
+      setIsThinking(false);
+      streamAssistantReply({
+        id: "welcome",
+        text: WELCOME_MESSAGE_TEXT,
+      });
+    }, 1000);
+
+    return () => {
+      window.clearTimeout(welcomeTimer);
+    };
+  }, [streamAssistantReply]);
 
   function scheduleDeliveryTimeout(fn: () => void, ms: number): Promise<void> {
     return new Promise((resolve) => {
@@ -258,7 +252,6 @@ export function AssistantChat() {
         id: userMessageId,
         sender: "user",
         text: topicToAsk.title,
-        category: topicToAsk.category,
         deliveryStatus: "sending",
       },
     ]);
@@ -299,7 +292,6 @@ export function AssistantChat() {
       setIsThinking(false);
       streamAssistantReply({
         text: answer.answer,
-        category: answer.category,
         ctaLabel: answer.ctaLabel,
         ctaUrl: answer.ctaUrl,
       });
@@ -346,52 +338,8 @@ export function AssistantChat() {
           ) : null}
         </div>
 
-        {/* Instructional How-To Guide */}
-        <div className="mt-3.5 rounded-2xl border border-brand/20 bg-brand-soft/45 p-3.5 text-xs">
-          <div className="flex items-center gap-1.5 font-extrabold text-primary">
-            <Info className="size-4 shrink-0 text-brand" />
-            <span>نحوه کار با دستیار</span>
-          </div>
-          <ol className="mt-1.5 list-inside list-decimal space-y-1 text-[11px] leading-5 text-muted-foreground">
-            <li>
-              یکی از سوالات پیشنهادی زیر را انتخاب کنید تا خودکار در کادر
-              گفتگو تایپ شود.
-            </li>
-            <li>
-              دکمه <strong className="text-foreground">«ارسال»</strong> در
-              پایین کادر چت را بزنید تا پاسخ تاییدشده پزشک نمایش داده شود.
-            </li>
-          </ol>
-        </div>
-
-        {/* Category Filter Tabs */}
-        {categories.length > 1 ? (
-          <div className="mt-3 rounded-2xl border border-border/80 bg-background/70 p-2">
-            <div className="flex flex-wrap gap-1.5">
-              {categories.map((cat) => {
-                const active = activeCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={cn(
-                      "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all duration-150",
-                      active
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "bg-card text-muted-foreground hover:bg-brand-soft/60 hover:text-foreground"
-                    )}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
         {/* Topics List (Lively bordered cards, internally scrollable) */}
-        <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pl-1">
+        <div className="mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pl-1">
           {loadingTopics ? (
             <div className="space-y-2.5 py-2">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -405,12 +353,12 @@ export function AssistantChat() {
             <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs leading-6 font-medium text-destructive">
               {topicsError}
             </div>
-          ) : visibleTopics.length === 0 ? (
+          ) : topics.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-background/60 p-6 text-center text-xs text-muted-foreground">
-              هنوز سوالی در این دسته‌بندی ثبت نشده است.
+              هنوز سوالی ثبت نشده است.
             </div>
           ) : (
-            visibleTopics.map((topic) => {
+            topics.map((topic) => {
               const isSelected = selectedTopic?.id === topic.id;
               return (
                 <button
@@ -426,18 +374,6 @@ export function AssistantChat() {
                   )}
                 >
                   <span className="leading-6">{topic.title}</span>
-                  {topic.category ? (
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition-colors",
-                        isSelected
-                          ? "border-brand/30 bg-card text-primary"
-                          : "border-border/70 bg-card text-muted-foreground group-hover:border-brand/30 group-hover:text-foreground"
-                      )}
-                    >
-                      {topic.category}
-                    </span>
-                  ) : null}
                 </button>
               );
             })
@@ -540,12 +476,6 @@ export function AssistantChat() {
                       : "rounded-tr-sm border border-border/80 bg-card text-foreground shadow-xs"
                   )}
                 >
-                  {msg.category && !isUser ? (
-                    <span className="mb-1.5 inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                      {msg.category}
-                    </span>
-                  ) : null}
-
                   <p
                     className={cn(
                       "whitespace-pre-line",
