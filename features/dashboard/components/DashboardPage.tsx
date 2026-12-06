@@ -5,11 +5,14 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BellRing,
-  CalendarClock,
+  CalendarCheck2,
+  CheckCircle2,
   Loader2,
   MessageSquareText,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
+  Stethoscope,
   Ticket,
   UserRound,
 } from "lucide-react";
@@ -35,6 +38,68 @@ import {
   CONSULTATION_STATUS_STYLES,
   CONSULTATION_TYPE_LABELS,
 } from "@/types/api.types";
+
+interface CircularProgressProps {
+  value: number;
+  label: string;
+  strokeClassName: string;
+  trackClassName?: string;
+  textClassName?: string;
+}
+
+function CircularProgress({
+  value,
+  label,
+  strokeClassName,
+  trackClassName = "stroke-muted/60",
+  textClassName = "text-foreground",
+}: CircularProgressProps) {
+  const clamped = Math.max(0, Math.min(100, value));
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="relative flex size-16 shrink-0 items-center justify-center">
+      <svg
+        className="size-16 -rotate-90"
+        viewBox="0 0 64 64"
+        aria-hidden="true"
+      >
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          fill="none"
+          strokeWidth="5.5"
+          className={trackClassName}
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r={radius}
+          fill="none"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className={cn(
+            "transition-all duration-700 ease-out",
+            strokeClassName
+          )}
+        />
+      </svg>
+      <span
+        className={cn(
+          "absolute text-xs font-extrabold tracking-tight",
+          textClassName
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
 
 function PatientOverviewContent() {
   const { user } = useAuth();
@@ -97,13 +162,47 @@ function PatientOverviewContent() {
   const openTickets = tickets.filter((t) => t.status === "OPEN");
   const closedTickets = tickets.filter((t) => t.status === "CLOSED");
 
-  const pendingConsultations = consultations.filter(
-    (c) => c.status === "PENDING"
-  );
-  const confirmedConsultations = consultations.filter(
-    (c) => c.status === "CONFIRMED"
-  );
+  const latestActiveConsultation =
+    consultations.find((c) => c.status === "CONFIRMED") ??
+    consultations.find((c) => c.status === "PENDING") ??
+    consultations[0] ??
+    null;
+
   const unreadNotifications = notifications.filter((n) => !n.isRead);
+
+  // Visit circular progress calculation
+  const visitProgress = !latestActiveConsultation
+    ? 0
+    : latestActiveConsultation.status === "COMPLETED"
+      ? 100
+      : latestActiveConsultation.status === "CONFIRMED"
+        ? 75
+        : latestActiveConsultation.status === "PENDING"
+          ? 38
+          : 0;
+
+  const visitRingLabel = !latestActiveConsultation
+    ? "۰٪"
+    : `${visitProgress.toLocaleString("fa-IR")}٪`;
+
+  // Ticket response circular progress calculation
+  const resolvedOrAnsweredCount = answeredTickets.length + closedTickets.length;
+  const ticketProgress =
+    tickets.length === 0
+      ? 0
+      : Math.round((resolvedOrAnsweredCount / tickets.length) * 100);
+
+  // Profile completeness circular progress calculation
+  const profileChecks = [
+    Boolean(user.phone),
+    Boolean(user.fullName?.trim()),
+    Boolean(user.nationalCode?.trim()),
+    Boolean(user.email?.trim()),
+  ];
+  const completedFields = profileChecks.filter(Boolean).length;
+  const profileProgress = Math.round(
+    (completedFields / profileChecks.length) * 100
+  );
 
   async function handleNotificationClick(notif: UserNotificationItem) {
     if (notif.isRead) return;
@@ -136,8 +235,7 @@ function PatientOverviewContent() {
               خوش آمدید، {user.fullName || "مراجع گرامی"}
             </h1>
             <p className="mt-1.5 text-xs leading-7 text-primary-foreground/80 sm:text-sm">
-              خلاصه اعلان‌ها، وضعیت نوبت‌های ویزیت و پاسخ تیکت‌های شما در یک
-              نگاه.
+              خلاصه اعلان‌ها، پیشرفت نوبت ویزیت و وضعیت گفتگوی شما با کلینیک.
             </p>
           </div>
 
@@ -153,172 +251,181 @@ function PatientOverviewContent() {
         </div>
       </section>
 
-      {/* Actionable Shortcut & Notification Cards (Unified 3-Column Grid) */}
+      {/* Patient-Specific Progress Ring Cards (Distinct from Admin Panel) */}
       <section className="grid gap-5 md:grid-cols-3">
-        {/* Shortcut 1: Tickets Card (Exact same orange breakdown card as StaffOverview) */}
+        {/* Card 1: Visit Journey & Circular Progress */}
+        <Link
+          href="/dashboard/consultations"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-bl from-brand-soft/60 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-brand/10"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-brand/10 blur-2xl transition-opacity group-hover:opacity-100"
+          />
+
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <CircularProgress
+                value={visitProgress}
+                label={visitRingLabel}
+                strokeClassName="stroke-brand"
+                textClassName="text-primary"
+              />
+
+              <div className="flex flex-col items-end gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold text-primary shadow-xs">
+                  <Stethoscope className="size-3.5 text-brand" />
+                  <span>
+                    {consultations.length.toLocaleString("fa-IR")} نوبت ثبت‌شده
+                  </span>
+                </span>
+                {unreadNotifications.length > 0 ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-extrabold text-brand-foreground">
+                    <span className="size-1.5 animate-ping rounded-full bg-brand-foreground" />
+                    <span>
+                      {unreadNotifications.length.toLocaleString("fa-IR")} اعلان
+                      زمان ویزیت
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            <h2 className="mt-5 text-base font-extrabold text-foreground">
+              {latestActiveConsultation?.status === "CONFIRMED"
+                ? "نوبت ویزیت شما تایید شده است"
+                : latestActiveConsultation?.status === "PENDING"
+                  ? "درخواست ویزیت در حال بررسی است"
+                  : latestActiveConsultation?.status === "COMPLETED"
+                    ? "آخرین ویزیت شما تکمیل شد"
+                    : "مسیر رزرو و پیگیری ویزیت"}
+            </h2>
+
+            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
+              {latestActiveConsultation?.queueNumber
+                ? `شماره نوبت شما ${latestActiveConsultation.queueNumber.toLocaleString("fa-IR")} است • جزئیات ساعت حضور را ببینید.`
+                : "وضعیت درخواست‌های ویزیت حضوری و آنلاین و زمان حضور در مطب."}
+            </p>
+          </div>
+
+          <div className="relative mt-5 flex items-center justify-between border-t border-brand/15 pt-3.5 text-xs font-bold text-brand">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarCheck2 className="size-4" />
+              <span>مشاهده وضعیت نوبت‌های من</span>
+            </span>
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+          </div>
+        </Link>
+
+        {/* Card 2: Tickets & Replies Circular Progress */}
         <Link
           href="/dashboard/tickets"
           className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/30 border-r-4 border-r-status-ticket bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-status-ticket/60 hover:shadow-xl hover:shadow-primary/10",
-            answeredTickets.length > 0 &&
-              "animate-ticket-alert ring-2 ring-status-ticket/35 shadow-lg shadow-status-ticket/10 motion-reduce:animate-none"
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/25 bg-gradient-to-bl from-status-ticket-soft/55 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-status-ticket/55 hover:shadow-xl hover:shadow-status-ticket/10",
+            answeredTickets.length > 0 && "ring-2 ring-status-ticket/30"
           )}
         >
-          <div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-status-ticket-soft text-status-ticket">
-                <Ticket className="size-6" />
-              </span>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-status-ticket/10 blur-2xl"
+          />
 
-              {answeredTickets.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-status-ticket/35 bg-status-ticket-soft px-3 py-1 text-xs font-extrabold text-status-ticket">
-                  <span className="size-2 animate-pulse rounded-full bg-status-ticket" />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <CircularProgress
+                value={ticketProgress}
+                label={`${ticketProgress.toLocaleString("fa-IR")}٪`}
+                strokeClassName={
+                  answeredTickets.length > 0
+                    ? "stroke-status-completed"
+                    : "stroke-status-ticket"
+                }
+                textClassName="text-foreground"
+              />
+
+              <div className="flex flex-col items-end gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold text-status-ticket shadow-xs">
+                  <Ticket className="size-3.5" />
                   <span>
-                    {answeredTickets.length.toLocaleString("fa-IR")} پاسخ جدید
+                    {tickets.length.toLocaleString("fa-IR")} تیکت ثبت‌شده
                   </span>
                 </span>
-              ) : (
-                <span className="rounded-full bg-status-ticket-soft px-3 py-1 text-xs font-bold text-status-ticket">
-                  {tickets.length.toLocaleString("fa-IR")} تیکت
-                </span>
-              )}
+                {answeredTickets.length > 0 ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-status-completed px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                    <CheckCircle2 className="size-3" />
+                    <span>
+                      {answeredTickets.length.toLocaleString("fa-IR")} پاسخ جدید
+                    </span>
+                  </span>
+                ) : null}
+              </div>
             </div>
 
             <h2 className="mt-5 text-base font-extrabold text-foreground">
               {answeredTickets.length > 0
-                ? `کلینیک به ${answeredTickets.length.toLocaleString("fa-IR")} تیکت شما پاسخ داده است`
-                : "تیکت‌های من"}
+                ? `${answeredTickets.length.toLocaleString("fa-IR")} پاسخ جدید از کلینیک دارید`
+                : "گفتگو و تیکت‌های پشتیبانی"}
             </h2>
 
-            <ul className="mt-3.5 space-y-2 rounded-2xl border border-status-ticket/20 bg-status-ticket-soft/45 p-3 text-xs">
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">تعداد کل تیکت‌ها</span>
-                <span className="font-extrabold text-status-ticket">
-                  {tickets.length.toLocaleString("fa-IR")}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-2 rounded-full bg-status-completed" />
-                  <span>پاسخ داده شده</span>
-                </span>
-                <span className="font-extrabold text-status-completed">
-                  {answeredTickets.length.toLocaleString("fa-IR")}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-2 rounded-full bg-status-ticket" />
-                  <span>در انتظار پاسخ</span>
-                </span>
-                <span className="font-extrabold text-status-ticket">
-                  {openTickets.length.toLocaleString("fa-IR")}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-2 rounded-full bg-muted-foreground" />
-                  <span>بسته شده</span>
-                </span>
-                <span className="font-extrabold text-muted-foreground">
-                  {closedTickets.length.toLocaleString("fa-IR")}
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-status-ticket">
-            <span>ورود به صفحه تیکت‌های من</span>
-            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
-          </div>
-        </Link>
-
-        {/* Shortcut 2: My Consultations & Visit Status */}
-        <Link
-          href="/dashboard/consultations"
-          className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
-            unreadNotifications.length > 0 || confirmedConsultations.length > 0
-              ? "border-r-brand"
-              : "border-r-status-completed"
-          )}
-        >
-          <div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                {unreadNotifications.length > 0 ? (
-                  <BellRing className="size-6" />
-                ) : (
-                  <CalendarClock className="size-6" />
-                )}
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span className="rounded-full bg-status-completed-soft px-2.5 py-0.5 text-status-completed">
+                پاسخ‌داده‌شده: {answeredTickets.length.toLocaleString("fa-IR")}
               </span>
-
-              {unreadNotifications.length > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-primary">
-                  <span className="size-2 animate-pulse rounded-full bg-brand" />
-                  <span>
-                    {unreadNotifications.length.toLocaleString("fa-IR")} اعلان
-                    نوبت
-                  </span>
-                </span>
-              ) : (
-                <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-primary">
-                  {confirmedConsultations.length.toLocaleString("fa-IR")} تایید
-                  شده
-                </span>
-              )}
+              <span className="rounded-full bg-status-ticket-soft px-2.5 py-0.5 text-status-ticket">
+                در انتظار: {openTickets.length.toLocaleString("fa-IR")}
+              </span>
             </div>
-
-            <h2 className="mt-5 text-base font-extrabold text-foreground">
-              {unreadNotifications.length > 0
-                ? "زمان ویزیت شما تعیین شده است"
-                : confirmedConsultations.length > 0
-                  ? `${confirmedConsultations.length.toLocaleString("fa-IR")} نوبت ویزیت تاییدشده دارید`
-                  : pendingConsultations.length > 0
-                    ? `${pendingConsultations.length.toLocaleString("fa-IR")} نوبت در انتظار بررسی منشی است`
-                    : "نوبت‌های ویزیت من"}
-            </h2>
-            <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-              مجموع {consultations.length.toLocaleString("fa-IR")} درخواست ویزیت
-              حضوری و آنلاین ثبت‌شده برای شما • مشاهده ساعت حضور و شماره نوبت.
-            </p>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
-            <span>مشاهده وضعیت نوبت‌های من</span>
+          <div className="relative mt-5 flex items-center justify-between border-t border-status-ticket/15 pt-3.5 text-xs font-bold text-status-ticket">
+            <span className="inline-flex items-center gap-1.5">
+              <MessageSquareText className="size-4" />
+              <span>مشاهده تیکت‌های من</span>
+            </span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
         </Link>
 
-        {/* Shortcut 3: Profile & Quick Account Info */}
+        {/* Card 3: Profile Completeness Circular Progress */}
         <Link
           href="/dashboard/profile"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 border-r-primary bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-bl from-secondary/70 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl hover:shadow-primary/10"
         >
-          <div>
-            <div className="flex items-start justify-between gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
-                <UserRound className="size-6" />
-              </span>
-              <span
-                dir="ltr"
-                className="rounded-full bg-secondary px-3 py-1 font-mono text-xs font-extrabold text-primary"
-              >
-                {user.phone}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-primary/10 blur-2xl"
+          />
+
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <CircularProgress
+                value={profileProgress}
+                label={`${profileProgress.toLocaleString("fa-IR")}٪`}
+                strokeClassName="stroke-primary"
+                textClassName="text-primary"
+              />
+
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold text-primary shadow-xs">
+                <ShieldCheck className="size-3.5 text-brand" />
+                <span>تکمیل پرونده</span>
               </span>
             </div>
 
             <h2 className="mt-5 text-base font-extrabold text-foreground">
-              اطلاعات حساب کاربری
+              پرونده و اطلاعات من
             </h2>
             <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-              مشاهده مشخصات ثبت‌شده در کلینیک و دسترسی سریع به تنظیمات پروفایل
-              شما.
+              {completedFields === profileChecks.length
+                ? "اطلاعات حساب کاربری شما به‌صورت کامل ثبت شده است."
+                : `${completedFields.toLocaleString("fa-IR")} از ${profileChecks.length.toLocaleString("fa-IR")} مشخصه پرونده شما ثبت شده است.`}
             </p>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
-            <span>مشاهده اطلاعات من</span>
+          <div className="relative mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-primary">
+            <span className="inline-flex items-center gap-1.5">
+              <UserRound className="size-4 text-brand" />
+              <span>مشاهده اطلاعات حساب</span>
+            </span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
         </Link>
