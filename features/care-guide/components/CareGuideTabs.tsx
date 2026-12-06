@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  CheckCircle2,
   ChevronDown,
   ClipboardList,
   HeartPulse,
-  Sparkles,
+  ShieldPlus,
+  Stethoscope,
 } from "lucide-react";
 import {
   fetchPublicFaqs,
@@ -163,7 +163,7 @@ export function CareGuideTabs() {
         {/* Golden Quick Tips Card */}
         <div className="rounded-2xl border border-brand/25 bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
           <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <Sparkles className="size-4 text-brand" />
+            <Stethoscope className="size-4 text-brand" />
             <span>{current.summaryTitle}</span>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -172,8 +172,8 @@ export function CareGuideTabs() {
                 key={tip}
                 className="flex items-start gap-2.5 rounded-xl bg-background/80 p-3.5 text-xs leading-6 text-foreground/90 sm:text-sm"
               >
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" />
-                <span>{tip}</span>
+                <ShieldPlus className="mt-0.5 size-4 shrink-0 text-brand" />
+                <span className="text-justify">{tip}</span>
               </li>
             ))}
           </ul>
