@@ -14,7 +14,12 @@ import { isStaffRole, useAuth } from "@/features/auth";
 import { getMyConsultations } from "@/features/consultations";
 import { fetchAllTickets, fetchMyTickets } from "@/features/support";
 import { cn } from "@/lib/utils";
-import { fetchAllConsultations } from "../services/panel.service";
+import {
+  fetchAllConsultations,
+  fetchMyNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "../services/panel.service";
 
 interface PanelNotificationItem {
   id: string;
@@ -23,6 +28,7 @@ interface PanelNotificationItem {
   subtitle: string;
   count?: number;
   href: string;
+  notificationId?: string;
 }
 
 export function PanelNotificationsBell() {
@@ -81,10 +87,29 @@ export function PanelNotificationsBell() {
           badgeCount += pendingConsultsCount;
         }
       } else {
-        const [ticketsRes, myConsults] = await Promise.all([
+        const [ticketsRes, myConsults, myNotifsRes] = await Promise.all([
           fetchMyTickets({ limit: 30 }).catch(() => ({ data: [] })),
           getMyConsultations().catch(() => []),
+          fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
+            data: [],
+            meta: undefined,
+          })),
         ]);
+
+        const unreadNotifs = myNotifsRes.data;
+        const notifConsultationIds = new Set<string>();
+        for (const n of unreadNotifs.slice(0, 5)) {
+          if (n.consultationId) notifConsultationIds.add(n.consultationId);
+          nextItems.push({
+            id: `notif-${n.id}`,
+            notificationId: n.id,
+            kind: "consultation",
+            title: n.title,
+            subtitle: n.body,
+            href: "/dashboard",
+          });
+        }
+        badgeCount += myNotifsRes.meta?.unreadCount ?? unreadNotifs.length;
 
         const answeredTickets = ticketsRes.data.filter(
           (t) => t.status === "ANSWERED"
@@ -101,14 +126,14 @@ export function PanelNotificationsBell() {
         badgeCount += answeredTickets.length;
 
         const confirmedConsults = myConsults.filter(
-          (c) => c.status === "CONFIRMED"
+          (c) => c.status === "CONFIRMED" && !notifConsultationIds.has(c.id)
         );
         for (const c of confirmedConsults.slice(0, 3)) {
           nextItems.push({
             id: `cn-${c.id}`,
             kind: "consultation",
             title: "نوبت مشاوره شما تایید شد",
-            subtitle: `کد پیگیری ${c.trackingCode}`,
+            subtitle: c.clinicMessage || `کد پیگیری ${c.trackingCode}`,
             href: "/dashboard",
           });
         }
@@ -137,6 +162,29 @@ export function PanelNotificationsBell() {
   }, [open]);
 
   const hasNotifications = totalBadgeCount > 0;
+  const hasUnreadServerNotifs = items.some((i) => Boolean(i.notificationId));
+
+  async function handleItemClick(item: PanelNotificationItem) {
+    setOpen(false);
+    if (!item.notificationId) return;
+    try {
+      await markNotificationAsRead(item.notificationId);
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      setTotalBadgeCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      // ignore
+    }
+  }
+
+  async function handleMarkAllRead() {
+    try {
+      const res = await markAllNotificationsAsRead();
+      setItems((prev) => prev.filter((i) => !i.notificationId));
+      setTotalBadgeCount((prev) => Math.max(0, prev - res.updatedCount));
+    } catch {
+      // ignore
+    }
+  }
 
   return (
     <div
@@ -195,18 +243,29 @@ export function PanelNotificationsBell() {
               <span className="text-xs font-extrabold text-foreground">
                 اعلان‌های سیستم
               </span>
-              <span
-                className={cn(
-                  "rounded-full px-2.5 py-0.5 text-[10px] font-bold",
-                  hasNotifications
-                    ? "bg-status-ticket-soft text-status-ticket"
-                    : "bg-secondary text-muted-foreground"
-                )}
-              >
-                {hasNotifications
-                  ? `${totalBadgeCount.toLocaleString("fa-IR")} مورد جدید`
-                  : "بدون اعلان"}
-              </span>
+              <div className="flex items-center gap-2">
+                {hasUnreadServerNotifs ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleMarkAllRead()}
+                    className="cursor-pointer text-[10px] font-bold text-brand hover:underline"
+                  >
+                    همه را خواندم
+                  </button>
+                ) : null}
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-[10px] font-bold",
+                    hasNotifications
+                      ? "bg-status-ticket-soft text-status-ticket"
+                      : "bg-secondary text-muted-foreground"
+                  )}
+                >
+                  {hasNotifications
+                    ? `${totalBadgeCount.toLocaleString("fa-IR")} مورد جدید`
+                    : "بدون اعلان"}
+                </span>
+              </div>
             </div>
 
             {!hasNotifications ? (
@@ -222,7 +281,7 @@ export function PanelNotificationsBell() {
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      onClick={() => setOpen(false)}
+                      onClick={() => void handleItemClick(item)}
                       role="menuitem"
                       className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted"
                     >

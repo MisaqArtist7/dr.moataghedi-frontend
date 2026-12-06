@@ -33,13 +33,18 @@ import {
   NOSE_TYPE_LABELS,
 } from "@/types/api.types";
 
-function formatPersianDate(iso?: string | null): string | null {
+function formatPersianDate(
+  iso?: string | null,
+  includeTime = false
+): string | null {
   if (!iso) return null;
   try {
     return new Intl.DateTimeFormat("fa-IR", {
+      timeZone: "Asia/Tehran",
       year: "numeric",
       month: "long",
       day: "numeric",
+      ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
     }).format(new Date(iso));
   } catch {
     return null;
@@ -305,7 +310,8 @@ function PatientDashboardContent() {
               {consultations.map((item) => {
                 const statusStyle = CONSULTATION_STATUS_STYLES[item.status];
                 const dateLabel = formatPersianDate(
-                  item.scheduledAt || item.preferredDate || item.createdAt
+                  item.scheduledAt || item.preferredDate || item.createdAt,
+                  Boolean(item.scheduledAt)
                 );
                 const TypeIcon = item.type === "ONLINE" ? Video : Stethoscope;
 
@@ -420,6 +426,30 @@ function PatientDashboardContent() {
                         </div>
                       </div>
                     )}
+
+                    {item.scheduledAt || item.queueNumber || item.clinicMessage ? (
+                      <div className="space-y-1.5 rounded-xl border border-brand/30 bg-brand-soft/60 px-3.5 py-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-primary">
+                            {item.type === "IN_PERSON"
+                              ? "زمان حضور در مطب"
+                              : "زمان ویزیت آنلاین"}
+                          </span>
+                          {item.queueNumber !== null &&
+                          item.queueNumber !== undefined ? (
+                            <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-extrabold text-brand-foreground">
+                              نوبت شماره{" "}
+                              {item.queueNumber.toLocaleString("fa-IR")}
+                            </span>
+                          ) : null}
+                        </div>
+                        {item.clinicMessage ? (
+                          <p className="text-[11px] leading-6 text-foreground">
+                            {item.clinicMessage}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
                       <span>
