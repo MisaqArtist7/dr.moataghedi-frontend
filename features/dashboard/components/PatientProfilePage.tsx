@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
   CalendarDays,
+  Check,
   CreditCard,
   Headset,
+  Loader2,
   Lock,
   Mail,
   MessageSquarePlus,
@@ -16,8 +18,10 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { RoleGuard, useAuth } from "@/features/auth";
+import { apiClient, ApiError } from "@/lib/api-client";
 import { CLINIC_PHONES, SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import type { AuthUser } from "@/types/api.types";
 
 function formatPersianDateTime(iso?: string | null): string {
   if (!iso) return "ثبت نشده";
@@ -85,11 +89,133 @@ function ProfileFieldCard({
   );
 }
 
+interface EditableOneTimeFieldCardProps {
+  field: "nationalCode" | "email";
+  label: string;
+  placeholder: string;
+  icon: typeof UserRound;
+  onSaved: (updatedUser: AuthUser, message: string) => void;
+}
+
+function EditableOneTimeFieldCard({
+  field,
+  label,
+  placeholder,
+  icon: Icon,
+  onSaved,
+}: EditableOneTimeFieldCardProps) {
+  const [value, setValue] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const isNationalCode = field === "nationalCode";
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setError(`لطفاً ${label} را وارد کنید.`);
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const payload = isNationalCode
+        ? { nationalCode: trimmed }
+        : { email: trimmed };
+      const res = await apiClient.patch<AuthUser>("/users/me", payload);
+      onSaved(
+        res.data,
+        `${label} شما با موفقیت ثبت و در پرونده قفل شد.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : `خطا در ثبت ${label}. لطفاً مقدار واردشده را بررسی کنید.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      className="flex flex-col justify-between gap-3 rounded-2xl border border-brand/35 bg-brand-soft/30 p-4 transition-colors"
+    >
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+          <Icon className="size-4.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={`profile-${field}`}
+              className="text-xs font-bold text-foreground"
+            >
+              {label}
+            </label>
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">
+              قابل ثبت یک‌باره
+            </span>
+          </div>
+
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              id={`profile-${field}`}
+              type={isNationalCode ? "text" : "email"}
+              inputMode={isNationalCode ? "numeric" : "email"}
+              maxLength={isNationalCode ? 10 : 255}
+              dir="ltr"
+              value={value}
+              disabled={submitting}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={placeholder}
+              className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-right font-mono text-xs text-foreground outline-none focus:border-brand disabled:opacity-50"
+            />
+            <button
+              type="submit"
+              disabled={submitting || !value.trim()}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitting ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Check className="size-3.5" />
+              )}
+              <span>ثبت و قفل</span>
+            </button>
+          </div>
+
+          {error ? (
+            <p className="mt-1.5 text-[11px] font-semibold text-destructive">
+              {error}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">
+              پس از ثبت، این فیلد قفل می‌شود و تغییر آن فقط از طریق پشتیبانی
+              امکان‌پذیر است.
+            </p>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+}
+
 function PatientProfileContent() {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [showSupportNotice, setShowSupportNotice] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   if (!user) return null;
+
+  function handleFieldSaved(updatedUser: AuthUser, message: string) {
+    setUser(updatedUser);
+    setSaveMessage(message);
+  }
 
   return (
     <div className="space-y-6">
@@ -209,6 +335,16 @@ function PatientProfileContent() {
           </div>
         </div>
 
+        {saveMessage ? (
+          <div
+            role="status"
+            className="mb-4 flex items-center gap-2 rounded-2xl border border-brand/30 bg-brand-soft px-4 py-3 text-xs font-semibold text-primary"
+          >
+            <BadgeCheck className="size-4 shrink-0 text-brand" />
+            <span>{saveMessage}</span>
+          </div>
+        ) : null}
+
         <div className="grid gap-3.5 sm:grid-cols-2">
           <ProfileFieldCard
             label="نام و نام خانوادگی"
@@ -222,18 +358,38 @@ function PatientProfileContent() {
             dir="ltr"
             verifiedBadge={user.isPhoneVerified ? "تایید شده" : undefined}
           />
-          <ProfileFieldCard
-            label="کد ملی"
-            value={user.nationalCode || "ثبت نشده"}
-            icon={CreditCard}
-            dir={user.nationalCode ? "ltr" : "rtl"}
-          />
-          <ProfileFieldCard
-            label="ایمیل"
-            value={user.email || "ثبت نشده"}
-            icon={Mail}
-            dir={user.email ? "ltr" : "rtl"}
-          />
+          {user.nationalCode ? (
+            <ProfileFieldCard
+              label="کد ملی"
+              value={user.nationalCode}
+              icon={CreditCard}
+              dir="ltr"
+            />
+          ) : (
+            <EditableOneTimeFieldCard
+              field="nationalCode"
+              label="کد ملی"
+              placeholder="0012345678"
+              icon={CreditCard}
+              onSaved={handleFieldSaved}
+            />
+          )}
+          {user.email ? (
+            <ProfileFieldCard
+              label="ایمیل"
+              value={user.email}
+              icon={Mail}
+              dir="ltr"
+            />
+          ) : (
+            <EditableOneTimeFieldCard
+              field="email"
+              label="ایمیل"
+              placeholder="name@example.com"
+              icon={Mail}
+              onSaved={handleFieldSaved}
+            />
+          )}
           <ProfileFieldCard
             label="تاریخ عضویت"
             value={formatPersianDateTime(user.createdAt)}
