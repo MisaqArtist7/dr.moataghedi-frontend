@@ -106,7 +106,7 @@ export function PanelNotificationsBell() {
             kind: "consultation",
             title: n.title,
             subtitle: n.body,
-            href: "/dashboard",
+            href: "/dashboard/consultations",
           });
         }
         badgeCount += myNotifsRes.meta?.unreadCount ?? unreadNotifs.length;
@@ -134,7 +134,7 @@ export function PanelNotificationsBell() {
             kind: "consultation",
             title: "نوبت مشاوره شما تایید شد",
             subtitle: c.clinicMessage || `کد پیگیری ${c.trackingCode}`,
-            href: "/dashboard",
+            href: "/dashboard/consultations",
           });
         }
         badgeCount += confirmedConsults.length;

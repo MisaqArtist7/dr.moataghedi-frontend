@@ -50,6 +50,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   }
   return [
     { label: "نمای کلی پنل", href: "/dashboard", icon: LayoutDashboard },
+    { label: "نوبت‌های من", href: "/dashboard/consultations", icon: CalendarClock },
     { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
     { label: "رزرو مشاوره جدید", href: "/consultation", icon: CalendarCheck2 },
     { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
@@ -87,6 +88,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "نمای کلی",
       description: "اعلان‌ها و مدیریت سریع نوبت‌ها و تیکت‌ها",
+    };
+  }
+  if (pathname.startsWith("/dashboard/consultations")) {
+    return {
+      routeLabel: "نوبت‌های من",
+      description: "مشاهده وضعیت ویزیت‌های حضوری و آنلاین، زمان حضور و شماره نوبت",
     };
   }
   if (pathname.startsWith("/dashboard/profile")) {
