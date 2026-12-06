@@ -311,17 +311,27 @@ export function CareGuideTabs() {
 
                   <ChevronDown
                     className={cn(
-                      "size-5 shrink-0 text-muted-foreground transition-transform duration-200",
+                      "size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-out",
                       isOpen && "rotate-180 text-brand"
                     )}
                   />
                 </button>
 
-                {isOpen ? (
-                  <div className="border-t border-border/70 bg-background/40 px-5 pb-5 pt-4 text-sm leading-8 text-muted-foreground sm:px-6">
-                    {item.answer}
+                <div
+                  aria-hidden={!isOpen}
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity] duration-350 ease-out",
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-border/70 bg-background/40 px-5 pb-5 pt-4 text-sm leading-8 text-muted-foreground sm:px-6">
+                      {item.answer}
+                    </div>
                   </div>
-                ) : null}
+                </div>
               </div>
             );
           })}
