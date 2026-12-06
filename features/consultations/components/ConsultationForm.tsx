@@ -223,15 +223,28 @@ export function ConsultationForm() {
           )}
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => setCreated(null)}
-          className="mt-6 h-11 cursor-pointer rounded-xl"
-        >
-          ثبت درخواست مشاوره جدید
-        </Button>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            href={user ? getPanelRouteForRole(user.role) : "/dashboard"}
+            className={cn(
+              buttonVariants({ variant: "default", size: "lg" }),
+              "h-11 gap-2 rounded-xl px-5 text-xs font-bold shadow-sm sm:text-sm"
+            )}
+          >
+            <LayoutDashboard className="size-4" />
+            <span>مشاهده نوبت در پنل کاربری</span>
+          </Link>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => setCreated(null)}
+            className="h-11 cursor-pointer rounded-xl px-5 text-xs sm:text-sm"
+          >
+            ثبت درخواست ویزیت جدید
+          </Button>
+        </div>
       </div>
     );
   }
