@@ -322,13 +322,13 @@ export function CareGuideTabs() {
                   </span>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200",
                       isSelected
-                        ? "bg-primary-foreground/15 text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground"
+                        ? "bg-primary-foreground/15 text-primary-foreground group-hover:bg-brand group-hover:text-brand-foreground"
+                        : "bg-secondary text-secondary-foreground group-hover:bg-brand group-hover:text-brand-foreground"
                     )}
                   >
-                    <Eye className="size-3.5" />
+                    <Eye className="size-3.5 animate-pulse" />
                     <span>مشاهده</span>
                   </span>
                 </div>
