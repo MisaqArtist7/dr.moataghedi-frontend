@@ -379,7 +379,7 @@ export function ConsultationForm() {
                 htmlFor="consult-city"
                 className="block text-sm font-semibold text-foreground"
               >
-                شهر محل سکونت (اختیاری)
+                شهر محل سکونت *
               </label>
               <Controller
                 name="city"
@@ -398,10 +398,18 @@ export function ConsultationForm() {
                     ariaLabel="شهر محل سکونت"
                     size="lg"
                     className="w-full"
-                    triggerClassName="bg-background/60"
+                    triggerClassName={cn(
+                      "bg-background/60",
+                      errors.city && "border-destructive"
+                    )}
                   />
                 )}
               />
+              {errors.city ? (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  {errors.city.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="rounded-2xl border border-brand/25 bg-brand-soft/50 p-4 text-xs leading-6 text-foreground/85">
@@ -475,7 +483,7 @@ export function ConsultationForm() {
                   htmlFor="consult-city-online"
                   className="block text-sm font-semibold text-foreground"
                 >
-                  شهر محل سکونت (اختیاری)
+                  شهر محل سکونت *
                 </label>
                 <Controller
                   name="city"
@@ -490,13 +498,22 @@ export function ConsultationForm() {
                       searchable
                       searchPlaceholder="جستجوی شهر یا استان (مثلاً: دماوند)..."
                       emptyText="شهری با این نام یافت نشد."
+                      maxVisibleOptions={2000}
                       ariaLabel="شهر محل سکونت"
                       size="lg"
                       className="w-full"
-                      triggerClassName="bg-background/60"
+                      triggerClassName={cn(
+                        "bg-background/60",
+                        errors.city && "border-destructive"
+                      )}
                     />
                   )}
                 />
+                {errors.city ? (
+                  <p role="alert" className="text-xs font-medium text-destructive">
+                    {errors.city.message}
+                  </p>
+                ) : null}
               </div>
             </div>
 
