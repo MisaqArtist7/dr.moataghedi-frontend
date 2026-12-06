@@ -33,6 +33,7 @@ const TIP_VISUALS: Record<
   Array<{
     icon: typeof Stethoscope;
     cardClassName: string;
+    glowClassName: string;
     badgeClassName: string;
   }>
 > = {
@@ -40,39 +41,52 @@ const TIP_VISUALS: Record<
     {
       icon: Pill,
       cardClassName:
-        "border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/35",
-      badgeClassName: "bg-amber-500/18 text-amber-600 dark:text-amber-400",
+        "border-amber-400/35 bg-gradient-to-b from-amber-500/14 via-card/65 to-card/55 shadow-amber-500/8 hover:border-amber-400/60 hover:shadow-amber-500/15 dark:from-amber-400/14 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-amber-400/30",
+      badgeClassName:
+        "bg-gradient-to-br from-amber-400/25 to-orange-500/20 text-amber-600 shadow-amber-500/20 dark:text-amber-300",
     },
     {
       icon: Clock,
-      cardClassName: "border-brand/30 bg-brand-soft/85 dark:bg-brand-soft/60",
-      badgeClassName: "bg-brand/15 text-brand",
+      cardClassName:
+        "border-brand/35 bg-gradient-to-b from-brand/14 via-card/65 to-card/55 shadow-brand/8 hover:border-brand/60 hover:shadow-brand/15 dark:from-brand/18 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-brand/30",
+      badgeClassName:
+        "bg-gradient-to-br from-brand/25 to-brand-bright/20 text-brand shadow-brand/20",
     },
     {
       icon: Stethoscope,
       cardClassName:
-        "border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/35",
-      badgeClassName: "bg-indigo-500/18 text-indigo-600 dark:text-indigo-400",
+        "border-indigo-400/35 bg-gradient-to-b from-indigo-500/14 via-card/65 to-card/55 shadow-indigo-500/8 hover:border-indigo-400/60 hover:shadow-indigo-500/15 dark:from-indigo-400/15 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-indigo-500/30",
+      badgeClassName:
+        "bg-gradient-to-br from-indigo-400/25 to-violet-500/20 text-indigo-600 shadow-indigo-500/20 dark:text-indigo-300",
     },
   ],
   after: [
     {
       icon: Moon,
       cardClassName:
-        "border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/35",
-      badgeClassName: "bg-indigo-500/18 text-indigo-600 dark:text-indigo-400",
+        "border-indigo-400/35 bg-gradient-to-b from-indigo-500/14 via-card/65 to-card/55 shadow-indigo-500/8 hover:border-indigo-400/60 hover:shadow-indigo-500/15 dark:from-indigo-400/15 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-indigo-500/30",
+      badgeClassName:
+        "bg-gradient-to-br from-indigo-400/25 to-violet-500/20 text-indigo-600 shadow-indigo-500/20 dark:text-indigo-300",
     },
     {
       icon: Snowflake,
-      cardClassName: "border-sky-500/30 bg-sky-50/90 dark:bg-sky-950/35",
-      badgeClassName: "bg-sky-500/18 text-sky-600 dark:text-sky-400",
+      cardClassName:
+        "border-sky-400/35 bg-gradient-to-b from-sky-500/14 via-card/65 to-card/55 shadow-sky-500/8 hover:border-sky-400/60 hover:shadow-sky-500/15 dark:from-sky-400/15 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-sky-400/30",
+      badgeClassName:
+        "bg-gradient-to-br from-sky-400/25 to-cyan-500/20 text-sky-600 shadow-sky-500/20 dark:text-sky-300",
     },
     {
       icon: Droplets,
       cardClassName:
-        "border-emerald-500/30 bg-emerald-50/90 dark:bg-emerald-950/35",
+        "border-emerald-400/35 bg-gradient-to-b from-emerald-500/14 via-card/65 to-card/55 shadow-emerald-500/8 hover:border-emerald-400/60 hover:shadow-emerald-500/15 dark:from-emerald-400/15 dark:via-card/55 dark:to-card/40",
+      glowClassName: "bg-emerald-400/30",
       badgeClassName:
-        "bg-emerald-500/18 text-emerald-600 dark:text-emerald-400",
+        "bg-gradient-to-br from-emerald-400/25 to-teal-500/20 text-emerald-600 shadow-emerald-500/20 dark:text-emerald-300",
     },
   ],
 };
@@ -213,13 +227,25 @@ export function CareGuideTabs() {
         aria-labelledby={`tab-${activePhase}`}
         className="space-y-6"
       >
-        {/* Golden Quick Tips Card */}
-        <div className="rounded-2xl border border-brand/25 bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <Stethoscope className="size-4 text-brand" />
+        {/* Golden Quick Tips Card (Modern Glassmorphism) */}
+        <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card/70 p-5 shadow-md shadow-primary/5 backdrop-blur-md sm:p-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-brand/12 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-indigo-500/10 blur-3xl"
+          />
+
+          <div className="relative flex items-center gap-2.5 text-sm font-extrabold text-primary sm:text-base">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand shadow-xs">
+              <Stethoscope className="size-4.5" />
+            </span>
             <span>{current.summaryTitle}</span>
           </div>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+
+          <ul className="relative mt-5 grid gap-4 sm:grid-cols-3">
             {current.quickTips.map((tip, index) => {
               const visual =
                 TIP_VISUALS[activePhase][index] ?? TIP_VISUALS[activePhase][0];
@@ -228,19 +254,28 @@ export function CareGuideTabs() {
                 <li
                   key={tip}
                   className={cn(
-                    "flex flex-col items-center gap-3.5 rounded-2xl border p-4 text-center text-xs leading-6 text-foreground/90 sm:p-5 sm:text-sm",
+                    "group relative flex flex-col items-center gap-3.5 overflow-hidden rounded-2xl border p-5 text-center text-xs font-medium leading-7 text-foreground/90 shadow-lg ring-1 ring-inset ring-white/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:ring-white/10 sm:p-6 sm:text-sm",
                     visual.cardClassName
                   )}
                 >
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute -top-10 left-1/2 size-24 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100",
+                      visual.glowClassName
+                    )}
+                  />
                   <span
                     className={cn(
-                      "flex size-14 items-center justify-center rounded-2xl",
+                      "relative flex size-14 items-center justify-center rounded-2xl shadow-md ring-1 ring-inset ring-white/60 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 dark:ring-white/15",
                       visual.badgeClassName
                     )}
                   >
                     <TipIcon className="size-7" />
                   </span>
-                  <span className="text-center text-pretty">{tip}</span>
+                  <span className="relative text-center text-pretty">
+                    {tip}
+                  </span>
                 </li>
               );
             })}
