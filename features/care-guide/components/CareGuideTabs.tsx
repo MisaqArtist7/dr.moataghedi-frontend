@@ -30,34 +30,49 @@ const PHASE_OPTIONS: {
 
 const TIP_VISUALS: Record<
   CarePhase,
-  Array<{ icon: typeof Stethoscope; badgeClassName: string }>
+  Array<{
+    icon: typeof Stethoscope;
+    cardClassName: string;
+    badgeClassName: string;
+  }>
 > = {
   before: [
     {
       icon: Pill,
-      badgeClassName: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+      cardClassName:
+        "border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/35",
+      badgeClassName: "bg-amber-500/18 text-amber-600 dark:text-amber-400",
     },
     {
       icon: Clock,
-      badgeClassName: "bg-brand-soft text-brand",
+      cardClassName: "border-brand/30 bg-brand-soft/85 dark:bg-brand-soft/60",
+      badgeClassName: "bg-brand/15 text-brand",
     },
     {
       icon: Stethoscope,
-      badgeClassName: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+      cardClassName:
+        "border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/35",
+      badgeClassName: "bg-indigo-500/18 text-indigo-600 dark:text-indigo-400",
     },
   ],
   after: [
     {
       icon: Moon,
-      badgeClassName: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+      cardClassName:
+        "border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/35",
+      badgeClassName: "bg-indigo-500/18 text-indigo-600 dark:text-indigo-400",
     },
     {
       icon: Snowflake,
-      badgeClassName: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
+      cardClassName: "border-sky-500/30 bg-sky-50/90 dark:bg-sky-950/35",
+      badgeClassName: "bg-sky-500/18 text-sky-600 dark:text-sky-400",
     },
     {
       icon: Droplets,
-      badgeClassName: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+      cardClassName:
+        "border-emerald-500/30 bg-emerald-50/90 dark:bg-emerald-950/35",
+      badgeClassName:
+        "bg-emerald-500/18 text-emerald-600 dark:text-emerald-400",
     },
   ],
 };
@@ -212,15 +227,18 @@ export function CareGuideTabs() {
               return (
                 <li
                   key={tip}
-                  className="flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-background/80 p-4 text-center text-xs leading-6 text-foreground/90 sm:p-5 sm:text-sm"
+                  className={cn(
+                    "flex flex-col items-center gap-3.5 rounded-2xl border p-4 text-center text-xs leading-6 text-foreground/90 sm:p-5 sm:text-sm",
+                    visual.cardClassName
+                  )}
                 >
                   <span
                     className={cn(
-                      "flex size-11 items-center justify-center rounded-2xl",
+                      "flex size-14 items-center justify-center rounded-2xl",
                       visual.badgeClassName
                     )}
                   >
-                    <TipIcon className="size-5" />
+                    <TipIcon className="size-7" />
                   </span>
                   <span className="text-center text-pretty">{tip}</span>
                 </li>
