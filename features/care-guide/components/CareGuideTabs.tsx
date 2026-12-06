@@ -275,24 +275,46 @@ export function CareGuideTabs() {
               id={`tab-${id}`}
               onClick={() => handleSelectPhase(id)}
               className={cn(
-                "group flex cursor-pointer items-start gap-4 rounded-2xl border p-5 text-right transition-all duration-200 sm:p-6",
+                "group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-2xl border p-5 text-right transition-all duration-300 sm:p-6",
                 isSelected
-                  ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/15"
+                  ? "border-brand/50 bg-gradient-to-bl from-primary via-primary to-brand/85 text-primary-foreground shadow-xl shadow-primary/20"
                   : "border-border bg-card text-foreground shadow-sm shadow-primary/5 hover:border-brand/60 hover:shadow-md"
               )}
             >
+              {isSelected ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-12 -top-12 size-40 rounded-full bg-brand-bright/30 blur-2xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-14 right-1/4 size-36 rounded-full bg-brand/30 blur-2xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(rgba(255,255,255,0.75) 1px, transparent 1px)",
+                      backgroundSize: "16px 16px",
+                    }}
+                  />
+                </>
+              ) : null}
+
               <span
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors",
+                  "relative flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors",
                   isSelected
-                    ? "bg-brand text-brand-foreground"
+                    ? "bg-brand text-brand-foreground shadow-sm ring-1 ring-white/25"
                     : "bg-brand-soft text-brand group-hover:bg-brand group-hover:text-brand-foreground"
                 )}
               >
                 <Icon className="size-6" />
               </span>
 
-              <div className="flex-1">
+              <div className="relative flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-base font-extrabold sm:text-lg">
                     {phase.shortTitle}
