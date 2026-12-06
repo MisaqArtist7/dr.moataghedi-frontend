@@ -8,6 +8,7 @@ import {
   Droplets,
   HeartPulse,
   Info,
+  MessageSquarePlus,
   Moon,
   Pill,
   Snowflake,
@@ -162,14 +163,14 @@ export function CareGuidePage() {
         </div>
 
         <Link
-          href="/#contact"
+          href="/support"
           className={cn(
             buttonVariants({ variant: "secondary", size: "lg" }),
             "h-11 shrink-0 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-foreground hover:bg-brand-bright"
           )}
         >
-          <CalendarCheck2 className="size-4" />
-          <span>تماس و رزرو مشاوره</span>
+          <MessageSquarePlus className="size-4" />
+          <span>ارسال سوال به پشتیبانی</span>
         </Link>
       </div>
     </div>
