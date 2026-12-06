@@ -162,6 +162,13 @@ function PatientOverviewContent() {
   const openTickets = tickets.filter((t) => t.status === "OPEN");
   const closedTickets = tickets.filter((t) => t.status === "CLOSED");
 
+  const pendingConsultationsCount = consultations.filter(
+    (c) => c.status === "PENDING"
+  ).length;
+  const confirmedConsultationsCount = consultations.filter(
+    (c) => c.status === "CONFIRMED"
+  ).length;
+
   const latestActiveConsultation =
     consultations.find((c) => c.status === "CONFIRMED") ??
     consultations.find((c) => c.status === "PENDING") ??
@@ -256,11 +263,14 @@ function PatientOverviewContent() {
         {/* Card 1: Visit Journey & Circular Progress */}
         <Link
           href="/dashboard/consultations"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/25 bg-gradient-to-bl from-brand-soft/60 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-brand/10"
+          className={cn(
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/35 bg-gradient-to-bl from-brand-soft via-brand-soft/45 to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/60 hover:shadow-xl hover:shadow-brand/15",
+            unreadNotifications.length > 0 && "ring-2 ring-brand/30"
+          )}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-brand/10 blur-2xl transition-opacity group-hover:opacity-100"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-brand/15 blur-2xl"
           />
 
           <div className="relative">
@@ -269,12 +279,13 @@ function PatientOverviewContent() {
                 value={visitProgress}
                 label={visitRingLabel}
                 strokeClassName="stroke-brand"
-                textClassName="text-primary"
+                trackClassName="stroke-brand/20"
+                textClassName="text-brand"
               />
 
               <div className="flex flex-col items-end gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold text-primary shadow-xs">
-                  <Stethoscope className="size-3.5 text-brand" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-card/90 px-3 py-1 text-[11px] font-bold text-brand shadow-xs">
+                  <Stethoscope className="size-3.5" />
                   <span>
                     {consultations.length.toLocaleString("fa-IR")} نوبت ثبت‌شده
                   </span>
@@ -306,9 +317,18 @@ function PatientOverviewContent() {
                 ? `شماره نوبت شما ${latestActiveConsultation.queueNumber.toLocaleString("fa-IR")} است • جزئیات ساعت حضور را ببینید.`
                 : "وضعیت درخواست‌های ویزیت حضوری و آنلاین و زمان حضور در مطب."}
             </p>
+
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span className="rounded-full bg-status-completed-soft px-2.5 py-0.5 text-status-completed">
+                تاییدشده: {confirmedConsultationsCount.toLocaleString("fa-IR")}
+              </span>
+              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-brand">
+                در انتظار: {pendingConsultationsCount.toLocaleString("fa-IR")}
+              </span>
+            </div>
           </div>
 
-          <div className="relative mt-5 flex items-center justify-between border-t border-brand/15 pt-3.5 text-xs font-bold text-brand">
+          <div className="relative mt-5 flex items-center justify-between border-t border-brand/20 pt-3.5 text-xs font-bold text-brand">
             <span className="inline-flex items-center gap-1.5">
               <CalendarCheck2 className="size-4" />
               <span>مشاهده وضعیت نوبت‌های من</span>
@@ -340,6 +360,7 @@ function PatientOverviewContent() {
                     ? "stroke-status-completed"
                     : "stroke-status-ticket"
                 }
+                trackClassName="stroke-status-ticket/20"
                 textClassName="text-foreground"
               />
 
@@ -389,11 +410,11 @@ function PatientOverviewContent() {
         {/* Card 3: Profile Completeness Circular Progress */}
         <Link
           href="/dashboard/profile"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-bl from-secondary/70 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl hover:shadow-primary/10"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-bl from-indigo-100/80 via-indigo-50/40 to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-500/55 hover:shadow-xl hover:shadow-indigo-500/15 dark:from-indigo-950/50 dark:via-indigo-950/20 dark:to-card"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-primary/10 blur-2xl"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-indigo-500/15 blur-2xl"
           />
 
           <div className="relative">
@@ -401,12 +422,13 @@ function PatientOverviewContent() {
               <CircularProgress
                 value={profileProgress}
                 label={`${profileProgress.toLocaleString("fa-IR")}٪`}
-                strokeClassName="stroke-primary"
-                textClassName="text-primary"
+                strokeClassName="stroke-indigo-600 dark:stroke-indigo-400"
+                trackClassName="stroke-indigo-500/20"
+                textClassName="text-indigo-700 dark:text-indigo-300"
               />
 
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 text-[11px] font-bold text-primary shadow-xs">
-                <ShieldCheck className="size-3.5 text-brand" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-card/90 px-3 py-1 text-[11px] font-bold text-indigo-700 shadow-xs dark:text-indigo-300">
+                <ShieldCheck className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>تکمیل پرونده</span>
               </span>
             </div>
@@ -419,11 +441,18 @@ function PatientOverviewContent() {
                 ? "اطلاعات حساب کاربری شما به‌صورت کامل ثبت شده است."
                 : `${completedFields.toLocaleString("fa-IR")} از ${profileChecks.length.toLocaleString("fa-IR")} مشخصه پرونده شما ثبت شده است.`}
             </p>
+
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-indigo-700 dark:text-indigo-300">
+                {completedFields.toLocaleString("fa-IR")} از{" "}
+                {profileChecks.length.toLocaleString("fa-IR")} مورد تکمیل
+              </span>
+            </div>
           </div>
 
-          <div className="relative mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-primary">
+          <div className="relative mt-5 flex items-center justify-between border-t border-indigo-500/20 pt-3.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
             <span className="inline-flex items-center gap-1.5">
-              <UserRound className="size-4 text-brand" />
+              <UserRound className="size-4" />
               <span>مشاهده اطلاعات حساب</span>
             </span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
