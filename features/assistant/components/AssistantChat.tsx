@@ -309,9 +309,9 @@ export function AssistantChat() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         {/* Right Floating Sidebar (in RTL): Curated Topics Picker */}
-        <aside className="flex w-full shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-lg shadow-primary/6 sm:p-5 lg:h-[calc(100dvh-7rem)] lg:min-h-120 lg:max-h-185 lg:w-88 xl:w-96">
+        <aside className="flex w-full shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-lg shadow-primary/6 sm:p-5 lg:max-h-[calc(100dvh-7rem)] lg:w-88 xl:w-96">
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -340,7 +340,7 @@ export function AssistantChat() {
         </div>
 
         {/* Topics List (Lively bordered cards, internally scrollable) */}
-        <div className="mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pl-1">
+        <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pl-1">
           {loadingTopics ? (
             <div className="space-y-2.5 py-2">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -368,7 +368,7 @@ export function AssistantChat() {
                   disabled={isBusy}
                   onClick={() => handleSelectTopic(topic)}
                   className={cn(
-                    "group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-r-4 px-3.5 py-3 text-right text-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
+                    "group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-r-4 px-3.5 py-2.5 text-right text-xs transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm",
                     isSelected
                       ? "border-brand/60 border-r-brand bg-brand-soft font-bold text-primary shadow-sm"
                       : "border-border/80 border-r-brand/35 bg-background/90 font-semibold text-foreground/90 shadow-xs hover:-translate-x-0.5 hover:border-brand/50 hover:border-r-brand hover:bg-brand-soft/45 hover:text-foreground"
