@@ -26,6 +26,7 @@ import {
   useAuth,
 } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
+import { IRAN_CITY_OPTIONS } from "@/lib/iran-locations";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import {
@@ -380,12 +381,26 @@ export function ConsultationForm() {
               >
                 شهر محل سکونت (اختیاری)
               </label>
-              <input
-                id="consult-city"
-                type="text"
-                placeholder="مثلاً: تهران"
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15"
-                {...register("city")}
+              <Controller
+                name="city"
+                control={control}
+                render={({ field }) => (
+                  <CustomSelect
+                    id="consult-city"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    options={IRAN_CITY_OPTIONS}
+                    placeholder="انتخاب یا جستجوی شهر..."
+                    searchable
+                    searchPlaceholder="جستجوی شهر یا استان (مثلاً: دماوند)..."
+                    emptyText="شهری با این نام یافت نشد."
+                    maxVisibleOptions={2000}
+                    ariaLabel="شهر محل سکونت"
+                    size="lg"
+                    className="w-full"
+                    triggerClassName="bg-background/60"
+                  />
+                )}
               />
             </div>
 
@@ -457,17 +472,30 @@ export function ConsultationForm() {
               {/* City */}
               <div className="space-y-1.5">
                 <label
-                  htmlFor="consult-city"
+                  htmlFor="consult-city-online"
                   className="block text-sm font-semibold text-foreground"
                 >
                   شهر محل سکونت (اختیاری)
                 </label>
-                <input
-                  id="consult-city"
-                  type="text"
-                  placeholder="مثلاً: شیراز"
-                  className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15"
-                  {...register("city")}
+                <Controller
+                  name="city"
+                  control={control}
+                  render={({ field }) => (
+                    <CustomSelect
+                      id="consult-city-online"
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      options={IRAN_CITY_OPTIONS}
+                      placeholder="انتخاب یا جستجوی شهر..."
+                      searchable
+                      searchPlaceholder="جستجوی شهر یا استان (مثلاً: دماوند)..."
+                      emptyText="شهری با این نام یافت نشد."
+                      ariaLabel="شهر محل سکونت"
+                      size="lg"
+                      className="w-full"
+                      triggerClassName="bg-background/60"
+                    />
+                  )}
                 />
               </div>
             </div>
