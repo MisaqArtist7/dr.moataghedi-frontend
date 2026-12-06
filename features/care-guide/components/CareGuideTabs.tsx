@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
@@ -8,9 +8,13 @@ import {
   HeartPulse,
   Sparkles,
 } from "lucide-react";
+import {
+  fetchPublicFaqs,
+  type AdminFaqItem,
+} from "@/features/panel/services/panel.service";
 import { cn } from "@/lib/utils";
 import { CARE_GUIDE_CONTENT } from "../data/care-guide-content";
-import type { CarePhase } from "../types/care-guide.types";
+import type { CarePhase, CareQaItem } from "../types/care-guide.types";
 
 const PHASE_OPTIONS: {
   id: CarePhase;
@@ -20,17 +24,62 @@ const PHASE_OPTIONS: {
   { id: "after", icon: HeartPulse },
 ];
 
+function mapDbFaqToCareQaItem(row: AdminFaqItem): CareQaItem {
+  return {
+    id: row.id,
+    question: row.question,
+    answer: row.answer,
+    category: row.tag?.trim() || row.category?.name || "مراقبت‌های جراحی",
+  };
+}
+
 export function CareGuideTabs() {
   const [activePhase, setActivePhase] = useState<CarePhase>("before");
+  const [dbFaqs, setDbFaqs] = useState<AdminFaqItem[]>([]);
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(
     CARE_GUIDE_CONTENT.before.items[0]?.id ?? null
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicFaqs()
+      .then((rows) => {
+        if (!cancelled) {
+          setDbFaqs(rows);
+          const beforeRows = rows.filter((r) => r.phase === "BEFORE_SURGERY");
+          if (beforeRows.length > 0) {
+            setOpenQuestionId(beforeRows[0].id);
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const beforeDbItems = dbFaqs
+    .filter((r) => r.phase === "BEFORE_SURGERY")
+    .map(mapDbFaqToCareQaItem);
+  const afterDbItems = dbFaqs
+    .filter((r) => r.phase === "AFTER_SURGERY")
+    .map(mapDbFaqToCareQaItem);
+
+  const itemsByPhase: Record<CarePhase, CareQaItem[]> = {
+    before:
+      beforeDbItems.length > 0
+        ? beforeDbItems
+        : CARE_GUIDE_CONTENT.before.items,
+    after:
+      afterDbItems.length > 0 ? afterDbItems : CARE_GUIDE_CONTENT.after.items,
+  };
+
   const current = CARE_GUIDE_CONTENT[activePhase];
+  const currentItems = itemsByPhase[activePhase];
 
   function handleSelectPhase(phase: CarePhase) {
     setActivePhase(phase);
-    setOpenQuestionId(CARE_GUIDE_CONTENT[phase].items[0]?.id ?? null);
+    setOpenQuestionId(itemsByPhase[phase][0]?.id ?? null);
   }
 
   return (
@@ -85,7 +134,7 @@ export function CareGuideTabs() {
                         : "bg-secondary text-secondary-foreground"
                     )}
                   >
-                    {phase.items.length} سوال
+                    {itemsByPhase[id].length} سوال
                   </span>
                 </div>
                 <p
@@ -132,7 +181,7 @@ export function CareGuideTabs() {
 
         {/* Questions & Answers Accordion */}
         <div className="space-y-3">
-          {current.items.map((item) => {
+          {currentItems.map((item) => {
             const isOpen = openQuestionId === item.id;
             return (
               <div
