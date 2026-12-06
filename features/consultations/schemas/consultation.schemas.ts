@@ -42,7 +42,11 @@ export const consultationFormSchema = z.object({
       (val) => val === undefined || (Number.isInteger(val) && val >= 14 && val <= 90),
       "سن باید عددی بین ۱۴ تا ۹۰ باشد."
     ),
-  city: z.string().trim().max(80, "نام شهر طولانی است.").optional(),
+  city: z
+    .string()
+    .trim()
+    .min(1, "انتخاب شهر محل سکونت الزامی است.")
+    .max(80, "نام شهر طولانی است."),
   type: z.enum(["IN_PERSON", "ONLINE"]),
   noseType: z.enum(["BONY", "FLESHY", "COMBINATION", ""]).optional(),
   hasPreviousSurgery: z.boolean(),
