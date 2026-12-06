@@ -42,7 +42,7 @@ const PHASE_OPTIONS: {
     defaultIconClassName:
       "bg-amber-500/15 text-amber-600 group-hover:bg-amber-500 group-hover:text-white",
     selectedIconClassName:
-      "bg-amber-500 text-white shadow-sm ring-1 ring-white/30",
+      "bg-white/20 text-white shadow-sm ring-1 ring-white/35",
   },
   {
     id: "after",
@@ -50,7 +50,7 @@ const PHASE_OPTIONS: {
     defaultIconClassName:
       "bg-emerald-500/15 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
     selectedIconClassName:
-      "bg-emerald-500 text-white shadow-sm ring-1 ring-white/30",
+      "bg-white/20 text-white shadow-sm ring-1 ring-white/35",
   },
 ];
 
@@ -341,7 +341,7 @@ export function CareGuideTabs() {
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-200",
                       isSelected
-                        ? "bg-primary-foreground/15 text-primary-foreground group-hover:bg-brand group-hover:text-brand-foreground"
+                        ? "bg-white/20 text-white ring-1 ring-white/30 group-hover:bg-white group-hover:text-primary"
                         : "bg-secondary text-secondary-foreground group-hover:bg-brand group-hover:text-brand-foreground"
                     )}
                   >
