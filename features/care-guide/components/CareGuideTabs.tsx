@@ -5,6 +5,7 @@ import {
   Activity,
   CalendarCheck2,
   ChevronDown,
+  CigaretteOff,
   ClipboardList,
   Clock,
   Droplets,
@@ -47,12 +48,12 @@ const TIP_VISUALS: Record<
 > = {
   before: [
     {
-      icon: Pill,
+      icon: CigaretteOff,
       cardClassName:
-        "border-amber-400/35 bg-gradient-to-b from-amber-500/14 via-card/65 to-card/55 shadow-amber-500/8 hover:border-amber-400/60 hover:shadow-amber-500/15 dark:from-amber-400/14 dark:via-card/55 dark:to-card/40",
-      glowClassName: "bg-amber-400/30",
+        "border-red-400/40 bg-gradient-to-b from-red-500/14 via-card/65 to-card/55 shadow-red-500/8 hover:border-red-500/60 hover:shadow-red-500/15",
+      glowClassName: "bg-red-500/25",
       badgeClassName:
-        "bg-gradient-to-br from-amber-400/25 to-orange-500/20 text-amber-600 shadow-amber-500/20 dark:text-amber-300",
+        "bg-gradient-to-br from-red-500/25 to-rose-500/20 text-red-600 shadow-red-500/20",
     },
     {
       icon: Clock,
@@ -355,60 +356,42 @@ export function CareGuideTabs() {
         aria-labelledby={`tab-${activePhase}`}
         className="space-y-6"
       >
-        {/* Golden Quick Tips Card (Modern Glassmorphism) */}
-        <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card/70 p-5 shadow-md shadow-primary/5 backdrop-blur-md sm:p-6">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-brand/12 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-indigo-500/10 blur-3xl"
-          />
-
-          <div className="relative flex items-center gap-2.5 text-sm font-extrabold text-primary sm:text-base">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand shadow-xs">
-              <Stethoscope className="size-4.5" />
-            </span>
-            <span>{current.summaryTitle}</span>
-          </div>
-
-          <ul className="relative mt-5 grid gap-4 sm:grid-cols-3">
-            {current.quickTips.map((tip, index) => {
-              const visual =
-                TIP_VISUALS[activePhase][index] ?? TIP_VISUALS[activePhase][0];
-              const TipIcon = visual.icon;
-              return (
-                <li
-                  key={tip}
+        {/* Golden Quick Tips Cards (Directly above accordions, no outer section wrapper) */}
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {current.quickTips.map((tip, index) => {
+            const visual =
+              TIP_VISUALS[activePhase][index] ?? TIP_VISUALS[activePhase][0];
+            const TipIcon = visual.icon;
+            return (
+              <li
+                key={tip}
+                className={cn(
+                  "group relative flex flex-col items-center gap-3.5 overflow-hidden rounded-2xl border p-5 text-center text-xs font-medium leading-7 text-foreground/90 shadow-lg ring-1 ring-inset ring-white/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6 sm:text-sm",
+                  visual.cardClassName
+                )}
+              >
+                <div
+                  aria-hidden="true"
                   className={cn(
-                    "group relative flex flex-col items-center gap-3.5 overflow-hidden rounded-2xl border p-5 text-center text-xs font-medium leading-7 text-foreground/90 shadow-lg ring-1 ring-inset ring-white/50 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:ring-white/10 sm:p-6 sm:text-sm",
-                    visual.cardClassName
+                    "pointer-events-none absolute -top-10 left-1/2 size-24 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100",
+                    visual.glowClassName
+                  )}
+                />
+                <span
+                  className={cn(
+                    "relative flex size-14 items-center justify-center rounded-2xl shadow-md ring-1 ring-inset ring-white/60 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105",
+                    visual.badgeClassName
                   )}
                 >
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute -top-10 left-1/2 size-24 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100",
-                      visual.glowClassName
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "relative flex size-14 items-center justify-center rounded-2xl shadow-md ring-1 ring-inset ring-white/60 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 dark:ring-white/15",
-                      visual.badgeClassName
-                    )}
-                  >
-                    <TipIcon className="size-7" />
-                  </span>
-                  <span className="relative text-center text-pretty">
-                    {tip}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                  <TipIcon className="size-7" />
+                </span>
+                <span className="relative text-center text-pretty">
+                  {tip}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
 
         {/* Questions & Answers Accordion */}
         <div className="space-y-3">
