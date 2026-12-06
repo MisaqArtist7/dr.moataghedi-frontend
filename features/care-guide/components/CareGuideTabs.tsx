@@ -35,16 +35,14 @@ const PHASE_OPTIONS: {
   {
     id: "before",
     icon: ClipboardCheck,
-    defaultIconClassName:
-      "bg-amber-500/15 text-amber-600 group-hover:bg-amber-500 group-hover:text-white",
+    defaultIconClassName: "bg-amber-500/15 text-amber-600",
     selectedIconClassName:
       "bg-white/20 text-white shadow-sm ring-1 ring-white/35",
   },
   {
     id: "after",
     icon: HeartHandshake,
-    defaultIconClassName:
-      "bg-emerald-500/15 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
+    defaultIconClassName: "bg-emerald-500/15 text-emerald-600",
     selectedIconClassName:
       "bg-white/20 text-white shadow-sm ring-1 ring-white/35",
   },
