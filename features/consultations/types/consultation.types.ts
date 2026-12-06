@@ -36,5 +36,7 @@ export interface ConsultationRecord {
   noseType?: NoseType | null;
   preferredDate?: string | null;
   scheduledAt?: string | null;
+  queueNumber?: number | null;
+  clinicMessage?: string | null;
   createdAt: string;
 }

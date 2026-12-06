@@ -24,6 +24,47 @@ export interface StaffConsultationItem {
   staffNote?: string | null;
   preferredDate?: string | null;
   scheduledAt?: string | null;
+  queueNumber?: number | null;
+  clinicMessage?: string | null;
+  createdAt: string;
+}
+
+export interface ConsultationStatsBucket {
+  total: number;
+  pending: number;
+  confirmed: number;
+  completed: number;
+  cancelled: number;
+}
+
+export interface ConsultationStats {
+  inPerson: ConsultationStatsBucket;
+  online: ConsultationStatsBucket;
+}
+
+export interface ScheduleConsultationPayload {
+  scheduledAt: string;
+  queueNumber?: number;
+  clinicMessage?: string | null;
+  staffNote?: string | null;
+  sendSms?: boolean;
+}
+
+export interface UserNotificationItem {
+  id: string;
+  userId: string;
+  type: "VISIT_SCHEDULED" | "VISIT_STATUS_CHANGED" | "GENERAL";
+  title: string;
+  body: string;
+  consultationId?: string | null;
+  metadata?: {
+    trackingCode?: string;
+    consultationType?: ConsultationType;
+    scheduledAt?: string | null;
+    queueNumber?: number;
+  } | null;
+  isRead: boolean;
+  readAt?: string | null;
   createdAt: string;
 }
 
@@ -31,19 +72,88 @@ export async function fetchAllConsultations(params?: {
   page?: number;
   limit?: number;
   status?: ConsultationStatus | "";
+  type?: ConsultationType | "";
+  scheduledDate?: string;
   search?: string;
 }): Promise<{ data: StaffConsultationItem[]; meta?: PaginationMeta }> {
   const search = new URLSearchParams();
   if (params?.page) search.set("page", String(params.page));
   if (params?.limit) search.set("limit", String(params.limit));
   if (params?.status) search.set("status", params.status);
+  if (params?.scheduledDate) search.set("scheduledDate", params.scheduledDate);
   if (params?.search?.trim()) search.set("search", params.search.trim());
   const qs = search.toString();
 
+  const endpoint =
+    params?.type === "IN_PERSON"
+      ? "/consultations/in-person"
+      : params?.type === "ONLINE"
+        ? "/consultations/online"
+        : "/consultations";
+
   const res = await apiClient.get<StaffConsultationItem[]>(
-    `/consultations${qs ? `?${qs}` : ""}`
+    `${endpoint}${qs ? `?${qs}` : ""}`
   );
   return { data: res.data, meta: res.meta };
+}
+
+export async function fetchConsultationsStats(): Promise<ConsultationStats> {
+  const res = await apiClient.get<ConsultationStats>("/consultations/stats");
+  return res.data;
+}
+
+export async function scheduleConsultationById(
+  id: string,
+  payload: ScheduleConsultationPayload
+): Promise<StaffConsultationItem> {
+  const res = await apiClient.patch<StaffConsultationItem>(
+    `/consultations/${id}/schedule`,
+    payload
+  );
+  return res.data;
+}
+
+export async function fetchMyNotifications(params?: {
+  page?: number;
+  limit?: number;
+  unreadOnly?: boolean;
+}): Promise<{
+  data: UserNotificationItem[];
+  meta?: PaginationMeta & { unreadCount?: number };
+}> {
+  const search = new URLSearchParams();
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.limit) search.set("limit", String(params.limit));
+  if (params?.unreadOnly) search.set("unreadOnly", "true");
+  const qs = search.toString();
+
+  const res = await apiClient.get<UserNotificationItem[]>(
+    `/notifications/my${qs ? `?${qs}` : ""}`
+  );
+  return {
+    data: res.data,
+    meta: res.meta as (PaginationMeta & { unreadCount?: number }) | undefined,
+  };
+}
+
+export async function markNotificationAsRead(
+  id: string
+): Promise<UserNotificationItem> {
+  const res = await apiClient.patch<UserNotificationItem>(
+    `/notifications/${id}/read`,
+    {}
+  );
+  return res.data;
+}
+
+export async function markAllNotificationsAsRead(): Promise<{
+  updatedCount: number;
+}> {
+  const res = await apiClient.patch<{ updatedCount: number }>(
+    "/notifications/my/read-all",
+    {}
+  );
+  return res.data;
 }
 
 export async function updateConsultationById(
