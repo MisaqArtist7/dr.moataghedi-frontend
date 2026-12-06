@@ -9,13 +9,13 @@ import {
   Check,
   CheckCheck,
   Clock,
+  Info,
   RefreshCw,
   SendHorizontal,
   Sparkles,
   UserRound,
   X,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -316,20 +316,20 @@ export function AssistantChat() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-6 lg:flex-row">
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
       {/* Right Floating Sidebar (in RTL): Curated Topics Picker */}
-      <aside className="w-full shrink-0 rounded-3xl border border-border bg-card p-5 shadow-lg shadow-primary/6 lg:w-88 xl:w-96">
-        <div className="flex items-center justify-between gap-2 border-b border-border pb-4">
+      <aside className="flex w-full shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-lg shadow-primary/6 sm:p-5 lg:h-[calc(100dvh-7rem)] lg:min-h-120 lg:max-h-185 lg:w-88 xl:w-96">
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
               <Sparkles className="size-5" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold text-foreground">
+              <h1 className="text-base font-extrabold text-foreground">
                 سوالات پیشنهادی
-              </h2>
+              </h1>
               <p className="text-xs text-muted-foreground">
-                روی هر سوال بزنید تا در کادر گفتگو تایپ شود
+                انتخاب موضوع و دریافت پاسخ تاییدشده
               </p>
             </div>
           </div>
@@ -346,9 +346,27 @@ export function AssistantChat() {
           ) : null}
         </div>
 
+        {/* Instructional How-To Guide */}
+        <div className="mt-3.5 rounded-2xl border border-brand/20 bg-brand-soft/45 p-3.5 text-xs">
+          <div className="flex items-center gap-1.5 font-extrabold text-primary">
+            <Info className="size-4 shrink-0 text-brand" />
+            <span>نحوه کار با دستیار</span>
+          </div>
+          <ol className="mt-1.5 list-inside list-decimal space-y-1 text-[11px] leading-5 text-muted-foreground">
+            <li>
+              یکی از سوالات پیشنهادی زیر را انتخاب کنید تا خودکار در کادر
+              گفتگو تایپ شود.
+            </li>
+            <li>
+              دکمه <strong className="text-foreground">«ارسال»</strong> در
+              پایین کادر چت را بزنید تا پاسخ تاییدشده پزشک نمایش داده شود.
+            </li>
+          </ol>
+        </div>
+
         {/* Category Filter Tabs */}
         {categories.length > 1 ? (
-          <div className="mt-4 rounded-2xl border border-border/80 bg-background/70 p-2">
+          <div className="mt-3 rounded-2xl border border-border/80 bg-background/70 p-2">
             <div className="flex flex-wrap gap-1.5">
               {categories.map((cat) => {
                 const active = activeCategory === cat;
@@ -372,8 +390,8 @@ export function AssistantChat() {
           </div>
         ) : null}
 
-        {/* Topics List (Lively bordered cards) */}
-        <div className="mt-4 space-y-2.5">
+        {/* Topics List (Lively bordered cards, internally scrollable) */}
+        <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pl-1">
           {loadingTopics ? (
             <div className="space-y-2.5 py-2">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -427,17 +445,17 @@ export function AssistantChat() {
         </div>
 
         {/* Custom Question / Support CTA */}
-        <div className="mt-5 rounded-2xl border border-brand/25 bg-brand-soft/70 p-4">
+        <div className="mt-4 shrink-0 rounded-2xl border border-brand/25 bg-brand-soft/70 p-3.5">
           <p className="text-xs font-bold text-primary">
             سوال شما در لیست بالا نبود؟
           </p>
-          <p className="mt-1 text-xs leading-6 text-muted-foreground">
+          <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
             می‌توانید مستقیم با منشی مطب تماس بگیرید یا سوال اختصاصی خود را
             ارسال کنید تا پاسخ آن در پنل کاربری شما نمایش داده شود.
           </p>
           <Link
             href="/support"
-            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
+            className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
           >
             <span>ارسال سوال اختصاصی و تماس با مطب</span>
             <ArrowLeft className="size-3.5" />
@@ -445,43 +463,10 @@ export function AssistantChat() {
         </div>
       </aside>
 
-      {/* Left Main Column (in RTL): Top Hero Section + Assistant Chat Form Below */}
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
-        {/* Top Hero Section */}
-        <section className="rounded-3xl border border-border bg-card px-5 py-5 shadow-sm shadow-primary/5 sm:px-7 sm:py-6">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
-                <Sparkles className="size-3.5 text-brand" />
-                <span>دستیار هوشمند کلینیک {SITE_INFO.doctorName}</span>
-              </span>
-              <h1 className="mt-3 text-xl font-extrabold leading-snug tracking-tight text-foreground sm:text-2xl">
-                پاسخ فوری به سوالات شما با{" "}
-                <span className="text-brand">دستیار هوشمند</span>
-              </h1>
-              <p className="mt-1.5 text-xs leading-7 text-muted-foreground sm:text-sm">
-                سوال مورد نظر خود را از لیست موضوعات تاییدشده انتخاب کنید و دکمه
-                ارسال را بزنید تا راهنمایی دقیق کلینیک را دریافت نمایید.
-              </p>
-            </div>
-
-            <Link
-              href="/"
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-10 shrink-0 gap-1.5 rounded-xl border-border bg-background px-4 text-xs font-semibold text-foreground"
-              )}
-            >
-              <ArrowRight className="size-4" />
-              <span>صفحه اصلی</span>
-            </Link>
-          </div>
-        </section>
-
-        {/* Chat Thread + Guided Prompt Bar */}
-        <section className="flex min-h-130 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5">
+      {/* Left Main Column (in RTL): Viewport-fitted Chat Thread + Guided Prompt Bar */}
+      <section className="flex h-[75dvh] min-h-110 min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 lg:h-[calc(100dvh-7rem)] lg:min-h-120 lg:max-h-185">
         {/* Chat Header */}
-        <div className="relative flex items-center justify-between overflow-hidden bg-primary px-5 py-4 text-primary-foreground sm:px-6">
+        <div className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden bg-primary px-5 py-4 text-primary-foreground sm:px-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full bg-brand-bright/25 blur-2xl"
@@ -503,11 +488,19 @@ export function AssistantChat() {
               </p>
             </div>
           </div>
+
+          <Link
+            href="/"
+            className="relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/20"
+          >
+            <ArrowRight className="size-3.5" />
+            <span>صفحه اصلی</span>
+          </Link>
         </div>
 
         {/* Messages Thread */}
         <div
-          className="flex-1 space-y-4 overflow-y-auto bg-muted/55 px-5 py-5 sm:px-6"
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/55 px-5 py-5 sm:px-6"
           style={{
             backgroundImage:
               "radial-gradient(color-mix(in oklch, var(--foreground) 16%, transparent) 1.25px, transparent 1.25px)",
@@ -674,8 +667,7 @@ export function AssistantChat() {
             </button>
           </div>
         </form>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }
