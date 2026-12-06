@@ -354,16 +354,88 @@ function PatientDashboardContent() {
                       </span>
                     </div>
 
-                    {dateLabel ? (
-                      <div className="flex items-center justify-between border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
-                        <span>
-                          {item.scheduledAt ? "زمان تاییدشده:" : "تاریخ ثبت:"}
-                        </span>
-                        <span className="font-semibold text-foreground">
-                          {dateLabel}
-                        </span>
+                    {item.status === "CANCELLED" ? (
+                      <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-[11px] font-semibold text-destructive">
+                        این نوبت لغو شده است. در صورت نیاز می‌توانید نوبت جدید ثبت کنید.
                       </div>
-                    ) : null}
+                    ) : (
+                      <div className="space-y-2 rounded-xl border border-border/60 bg-card/80 p-3">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-foreground">
+                            مرحله فعلی نوبت
+                          </span>
+                          <span className="font-semibold text-brand">
+                            {item.status === "PENDING"
+                              ? "مرحله ۲ از ۳: در انتظار بررسی منشی"
+                              : item.status === "CONFIRMED"
+                                ? "مرحله ۳ از ۳: تایید شده و آماده ویزیت"
+                                : "تکمیل‌شده (انجام شده)"}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { label: "ثبت درخواست", done: true },
+                            {
+                              label: "بررسی منشی",
+                              done:
+                                item.status === "CONFIRMED" ||
+                                item.status === "COMPLETED",
+                              active: item.status === "PENDING",
+                            },
+                            {
+                              label:
+                                item.status === "COMPLETED"
+                                  ? "انجام ویزیت"
+                                  : "تایید نهایی",
+                              done: item.status === "COMPLETED",
+                              active: item.status === "CONFIRMED",
+                            },
+                          ].map((step) => (
+                            <div key={step.label} className="space-y-1">
+                              <div
+                                className={cn(
+                                  "h-1.5 w-full rounded-full transition-colors",
+                                  step.done
+                                    ? "bg-emerald-500"
+                                    : step.active
+                                      ? "animate-pulse bg-brand"
+                                      : "bg-muted"
+                                )}
+                              />
+                              <p
+                                className={cn(
+                                  "truncate text-[10px] font-semibold",
+                                  step.done
+                                    ? "text-emerald-700 dark:text-emerald-300"
+                                    : step.active
+                                      ? "text-brand"
+                                      : "text-muted-foreground"
+                                )}
+                              >
+                                {step.label}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+                      <span>
+                        {item.type === "ONLINE"
+                          ? "ویزیت آنلاین (۳۰۰,۰۰۰ تومان)"
+                          : "پرداخت در مطب (۳۰۰,۰۰۰ تومان)"}
+                      </span>
+                      {dateLabel ? (
+                        <span>
+                          {item.scheduledAt ? "زمان تاییدشده: " : "تاریخ ثبت: "}
+                          <strong className="font-semibold text-foreground">
+                            {dateLabel}
+                          </strong>
+                        </span>
+                      ) : null}
+                    </div>
                   </li>
                 );
               })}
