@@ -16,11 +16,11 @@ export function ConsultationPage() {
           </span>
           <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-4xl">
             رزرو و پیگیری{" "}
-            <span className="text-brand">نوبت مشاوره جراحی بینی</span>
+            <span className="text-brand">نوبت ویزیت حضوری و آنلاین</span>
           </h1>
           <p className="mt-3 text-sm leading-8 text-muted-foreground sm:text-base">
-            درخواست مشاوره حضوری در مطب تهران یا مشاوره آنلاین را ثبت کنید و با
-            کد پیگیری وضعیت نوبت خود را مشاهده نمایید.
+            نوع ویزیت (حضوری در مطب تهران یا ویزیت آنلاین) را انتخاب کنید،
+            فرم مربوطه را ثبت نمایید و با کد پیگیری وضعیت نوبت خود را دنبال کنید.
           </p>
         </div>
 

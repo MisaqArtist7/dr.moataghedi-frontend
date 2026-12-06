@@ -126,7 +126,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
                   "h-11 w-full rounded-xl text-sm"
                 )}
               >
-                رزرو نوبت مشاوره
+                رزرو نوبت ویزیت
               </Link>
             ) : null}
           </div>

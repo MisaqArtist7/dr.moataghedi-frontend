@@ -185,7 +185,7 @@ export function HeaderAuthActions() {
           )}
         >
           <CalendarCheck2 className="size-4" />
-          <span>رزرو مشاوره</span>
+          <span>رزرو نوبت ویزیت</span>
         </Link>
       )}
     </div>
