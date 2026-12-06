@@ -5,4 +5,5 @@ export {
   StaffTicketsPage,
   StaffConsultationsPage,
   StaffUsersPage,
+  StaffAssistantPage,
 } from "./components/StaffSubPages";

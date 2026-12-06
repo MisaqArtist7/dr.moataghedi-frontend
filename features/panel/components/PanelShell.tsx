@@ -37,6 +37,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "نمای کلی مدیریت", href: "/admin", icon: ShieldCheck },
       { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
       { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "کاربران و نقش‌ها", href: "/admin/users", icon: Users },
     ];
   }
@@ -45,6 +46,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "نمای کلی منشی", href: "/secretary", icon: LayoutDashboard },
       { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
       { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "لیست کاربران", href: "/admin/users", icon: Users },
     ];
   }
@@ -70,6 +72,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "نوبت‌های مشاوره",
       description: "مدیریت و تغییر وضعیت درخواست‌های مشاوره حضوری و آنلاین",
+    };
+  }
+  if (pathname.startsWith("/admin/assistant")) {
+    return {
+      routeLabel: "سوالات دستیار هوشمند",
+      description: "افزودن، ویرایش و حذف سوالات پیشنهادی دستیار هوشمند کلینیک",
     };
   }
   if (pathname.startsWith("/admin/users")) {

@@ -199,3 +199,61 @@ export async function updateUserById(
   const res = await apiClient.patch<AuthUser>(`/users/${id}`, payload);
   return res.data;
 }
+
+export interface AdminAssistantTopic {
+  id: string;
+  title: string;
+  category?: string | null;
+  answer: string;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  clickCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertAssistantTopicPayload {
+  title: string;
+  category?: string | null;
+  answer: string;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export async function fetchAdminAssistantTopics(): Promise<
+  AdminAssistantTopic[]
+> {
+  const res = await apiClient.get<AdminAssistantTopic[]>(
+    "/assistant/admin/topics"
+  );
+  return res.data;
+}
+
+export async function createAdminAssistantTopic(
+  payload: UpsertAssistantTopicPayload
+): Promise<AdminAssistantTopic> {
+  const res = await apiClient.post<AdminAssistantTopic>(
+    "/assistant/topics",
+    payload
+  );
+  return res.data;
+}
+
+export async function updateAdminAssistantTopic(
+  id: string,
+  payload: Partial<UpsertAssistantTopicPayload>
+): Promise<AdminAssistantTopic> {
+  const res = await apiClient.patch<AdminAssistantTopic>(
+    `/assistant/topics/${id}`,
+    payload
+  );
+  return res.data;
+}
+
+export async function deleteAdminAssistantTopic(id: string): Promise<void> {
+  await apiClient.delete(`/assistant/topics/${id}`);
+}
