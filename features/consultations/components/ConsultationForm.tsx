@@ -204,6 +204,25 @@ export function ConsultationForm() {
           </button>
         </div>
 
+        <div className="mt-4 rounded-2xl border border-border bg-background/70 px-4 py-3 text-xs leading-6 text-foreground/85">
+          {created.type === "ONLINE" ? (
+            <span>
+              <strong className="font-bold text-primary">
+                هزینه ویزیت آنلاین: ۳۰۰,۰۰۰ تومان
+              </strong>{" "}
+              — پرداخت به‌صورت آنلاین پس از تایید نوبت در پنل کاربری انجام
+              می‌شود.
+            </span>
+          ) : (
+            <span>
+              <strong className="font-bold text-primary">
+                هزینه ویزیت حضوری: ۳۰۰,۰۰۰ تومان
+              </strong>{" "}
+              — هنگام مراجعه به‌صورت حضوری در مطب دریافت می‌شود.
+            </span>
+          )}
+        </div>
+
         <Button
           type="button"
           variant="outline"
@@ -418,6 +437,9 @@ export function ConsultationForm() {
                 <span>ساعات پذیرش مطب: {SITE_INFO.hours}</span>
               </div>
               <p className="mt-1 text-muted-foreground">{SITE_INFO.address}</p>
+              <p className="mt-2 border-t border-brand/20 pt-2 font-bold text-primary">
+                هزینه ویزیت حضوری: ۳۰۰,۰۰۰ تومان (پرداخت در مطب هنگام مراجعه)
+              </p>
             </div>
           </>
         ) : (
@@ -536,6 +558,13 @@ export function ConsultationForm() {
                 />
                 <span>مشکل تنفسی یا انحراف تیغه دارم</span>
               </label>
+            </div>
+
+            <div className="rounded-2xl border border-brand/25 bg-brand-soft/50 p-4 text-xs leading-6 text-primary">
+              <p className="font-bold">
+                هزینه ویزیت آنلاین: ۳۰۰,۰۰۰ تومان (پرداخت به‌صورت آنلاین پس از
+                تایید و هماهنگی نوبت)
+              </p>
             </div>
           </>
         )}
