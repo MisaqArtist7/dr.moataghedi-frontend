@@ -149,6 +149,48 @@
   animation-play-state: paused;
 }
 
+@keyframes assistant-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-assistant-float {
+  animation: assistant-float 3s ease-in-out infinite;
+}
+
+.animate-assistant-float:hover {
+  animation-play-state: paused;
+}
+
+@keyframes assistant-bot-wiggle {
+  0%,
+  78%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  82% {
+    transform: rotate(-14deg) scale(1.1);
+  }
+  86% {
+    transform: rotate(14deg) scale(1.1);
+  }
+  90% {
+    transform: rotate(-10deg) scale(1.06);
+  }
+  94% {
+    transform: rotate(8deg) scale(1.04);
+  }
+}
+
+.animate-bot-wiggle {
+  animation: assistant-bot-wiggle 4s ease-in-out infinite;
+}
+
 /* Shiny primary button effect (inspired by .btn-11, 100% theme CSS variables) */
 @keyframes shiny-btn-sweep {
   0% {
