@@ -172,7 +172,7 @@ export function CareGuideTabs() {
                 className="flex items-start gap-2.5 rounded-xl bg-background/80 p-3.5 text-xs leading-6 text-foreground/90 sm:text-sm"
               >
                 <Stethoscope className="mt-0.5 size-4 shrink-0 text-brand" />
-                <span className="text-justify">{tip}</span>
+                <span className="text-right text-pretty">{tip}</span>
               </li>
             ))}
           </ul>
