@@ -264,13 +264,13 @@ function PatientOverviewContent() {
         <Link
           href="/dashboard/consultations"
           className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-brand/35 bg-gradient-to-bl from-brand-soft via-brand-soft/45 to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/60 hover:shadow-xl hover:shadow-brand/15",
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/45 hover:shadow-xl hover:shadow-brand/10",
             unreadNotifications.length > 0 && "ring-2 ring-brand/30"
           )}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-brand/15 blur-2xl"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-brand/8 blur-2xl"
           />
 
           <div className="relative">
@@ -341,13 +341,13 @@ function PatientOverviewContent() {
         <Link
           href="/dashboard/tickets"
           className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/25 bg-gradient-to-bl from-status-ticket-soft/55 via-card to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-status-ticket/55 hover:shadow-xl hover:shadow-status-ticket/10",
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-status-ticket/45 hover:shadow-xl hover:shadow-status-ticket/10",
             answeredTickets.length > 0 && "ring-2 ring-status-ticket/30"
           )}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-status-ticket/10 blur-2xl"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-status-ticket/8 blur-2xl"
           />
 
           <div className="relative">
@@ -410,11 +410,11 @@ function PatientOverviewContent() {
         {/* Card 3: Profile Completeness Circular Progress */}
         <Link
           href="/dashboard/profile"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-bl from-indigo-100/80 via-indigo-50/40 to-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-500/55 hover:shadow-xl hover:shadow-indigo-500/15 dark:from-indigo-950/50 dark:via-indigo-950/20 dark:to-card"
+          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-500/45 hover:shadow-xl hover:shadow-indigo-500/10"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-indigo-500/15 blur-2xl"
+            className="pointer-events-none absolute -left-10 -top-10 size-28 rounded-full bg-indigo-500/8 blur-2xl"
           />
 
           <div className="relative">
