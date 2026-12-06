@@ -6,11 +6,12 @@ import {
   CalendarCheck2,
   ChevronDown,
   CigaretteOff,
-  ClipboardList,
+  ClipboardCheck,
   Clock,
   Droplets,
   Eye,
   FileText,
+  HeartHandshake,
   HeartPulse,
   Moon,
   Pill,
@@ -31,10 +32,26 @@ import type { CarePhase, CareQaItem } from "../types/care-guide.types";
 
 const PHASE_OPTIONS: {
   id: CarePhase;
-  icon: typeof ClipboardList;
+  icon: typeof ClipboardCheck;
+  defaultIconClassName: string;
+  selectedIconClassName: string;
 }[] = [
-  { id: "before", icon: ClipboardList },
-  { id: "after", icon: HeartPulse },
+  {
+    id: "before",
+    icon: ClipboardCheck,
+    defaultIconClassName:
+      "bg-amber-500/15 text-amber-600 group-hover:bg-amber-500 group-hover:text-white",
+    selectedIconClassName:
+      "bg-amber-500 text-white shadow-sm ring-1 ring-white/30",
+  },
+  {
+    id: "after",
+    icon: HeartHandshake,
+    defaultIconClassName:
+      "bg-emerald-500/15 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
+    selectedIconClassName:
+      "bg-emerald-500 text-white shadow-sm ring-1 ring-white/30",
+  },
 ];
 
 const TIP_VISUALS: Record<
@@ -263,58 +280,57 @@ export function CareGuideTabs() {
         aria-label="انتخاب مرحله مراقبت‌های عمل بینی"
         className="grid gap-4 sm:grid-cols-2"
       >
-        {PHASE_OPTIONS.map(({ id, icon: Icon }) => {
-          const phase = CARE_GUIDE_CONTENT[id];
-          const isSelected = activePhase === id;
+        {PHASE_OPTIONS.map(
+          ({ id, icon: Icon, defaultIconClassName, selectedIconClassName }) => {
+            const phase = CARE_GUIDE_CONTENT[id];
+            const isSelected = activePhase === id;
 
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              aria-controls={`panel-${id}`}
-              id={`tab-${id}`}
-              onClick={() => handleSelectPhase(id)}
-              className={cn(
-                "group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-2xl border p-5 text-right transition-all duration-300 sm:p-6",
-                isSelected
-                  ? "border-brand/50 bg-gradient-to-bl from-primary via-primary to-brand/85 text-primary-foreground shadow-xl shadow-primary/20"
-                  : "border-border bg-card text-foreground shadow-sm shadow-primary/5 hover:border-brand/60 hover:shadow-md"
-              )}
-            >
-              {isSelected ? (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -left-12 -top-12 size-40 rounded-full bg-brand-bright/30 blur-2xl"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-14 right-1/4 size-36 rounded-full bg-brand/30 blur-2xl"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-20"
-                    style={{
-                      backgroundImage:
-                        "radial-gradient(rgba(255,255,255,0.75) 1px, transparent 1px)",
-                      backgroundSize: "16px 16px",
-                    }}
-                  />
-                </>
-              ) : null}
-
-              <span
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`panel-${id}`}
+                id={`tab-${id}`}
+                onClick={() => handleSelectPhase(id)}
                 className={cn(
-                  "relative flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors",
+                  "group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-2xl border p-5 text-right transition-all duration-300 sm:p-6",
                   isSelected
-                    ? "bg-brand text-brand-foreground shadow-sm ring-1 ring-white/25"
-                    : "bg-brand-soft text-brand group-hover:bg-brand group-hover:text-brand-foreground"
+                    ? "border-brand/50 bg-gradient-to-bl from-primary via-primary to-brand/85 text-primary-foreground shadow-xl shadow-primary/20"
+                    : "border-border bg-card text-foreground shadow-sm shadow-primary/5 hover:border-brand/60 hover:shadow-md"
                 )}
               >
-                <Icon className="size-6" />
-              </span>
+                {isSelected ? (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -left-12 -top-12 size-40 rounded-full bg-brand-bright/30 blur-2xl"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-14 right-1/4 size-36 rounded-full bg-brand/30 blur-2xl"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-20"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(rgba(255,255,255,0.75) 1px, transparent 1px)",
+                        backgroundSize: "16px 16px",
+                      }}
+                    />
+                  </>
+                ) : null}
+
+                <span
+                  className={cn(
+                    "relative flex size-12 shrink-0 items-center justify-center rounded-xl transition-colors",
+                    isSelected ? selectedIconClassName : defaultIconClassName
+                  )}
+                >
+                  <Icon className="size-6" />
+                </span>
 
               <div className="relative flex-1">
                 <div className="flex items-center justify-between gap-2">
