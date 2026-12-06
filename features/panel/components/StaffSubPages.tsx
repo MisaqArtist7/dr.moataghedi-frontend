@@ -1,6 +1,7 @@
 import { RoleGuard } from "@/features/auth";
 import { StaffAssistantView } from "./StaffAssistantView";
 import { StaffConsultationsView } from "./StaffConsultationsView";
+import { StaffFaqsView } from "./StaffFaqsView";
 import { StaffTicketsView } from "./StaffTicketsView";
 import { StaffUsersView } from "./StaffUsersView";
 
@@ -32,6 +33,14 @@ export function StaffAssistantPage() {
   return (
     <RoleGuard allowedRoles={["SECRETARY", "SUPER_ADMIN"]}>
       <StaffAssistantView />
+    </RoleGuard>
+  );
+}
+
+export function StaffFaqsPage() {
+  return (
+    <RoleGuard allowedRoles={["SECRETARY", "SUPER_ADMIN"]}>
+      <StaffFaqsView />
     </RoleGuard>
   );
 }

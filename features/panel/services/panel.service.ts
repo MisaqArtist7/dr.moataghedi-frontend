@@ -257,3 +257,64 @@ export async function updateAdminAssistantTopic(
 export async function deleteAdminAssistantTopic(id: string): Promise<void> {
   await apiClient.delete(`/assistant/topics/${id}`);
 }
+
+export type FaqPhase = "BEFORE_SURGERY" | "AFTER_SURGERY" | "GENERAL";
+
+export interface AdminFaqItem {
+  id: string;
+  phase: FaqPhase;
+  tag?: string | null;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  isPublished: boolean;
+  category?: { id: string; name: string; slug: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertFaqPayload {
+  phase: FaqPhase;
+  tag?: string | null;
+  question: string;
+  answer: string;
+  sortOrder?: number;
+  isPublished?: boolean;
+}
+
+export async function fetchPublicFaqs(
+  phase?: FaqPhase
+): Promise<AdminFaqItem[]> {
+  const qs = phase ? `?phase=${phase}` : "";
+  const res = await apiClient.get<AdminFaqItem[]>(`/faqs${qs}`, {
+    skipAuthRefresh: true,
+  });
+  return res.data;
+}
+
+export async function fetchAdminFaqs(
+  phase?: FaqPhase
+): Promise<AdminFaqItem[]> {
+  const qs = phase ? `?phase=${phase}` : "";
+  const res = await apiClient.get<AdminFaqItem[]>(`/faqs/admin${qs}`);
+  return res.data;
+}
+
+export async function createAdminFaq(
+  payload: UpsertFaqPayload
+): Promise<AdminFaqItem> {
+  const res = await apiClient.post<AdminFaqItem>("/faqs", payload);
+  return res.data;
+}
+
+export async function updateAdminFaq(
+  id: string,
+  payload: Partial<UpsertFaqPayload>
+): Promise<AdminFaqItem> {
+  const res = await apiClient.patch<AdminFaqItem>(`/faqs/${id}`, payload);
+  return res.data;
+}
+
+export async function deleteAdminFaq(id: string): Promise<void> {
+  await apiClient.delete(`/faqs/${id}`);
+}
