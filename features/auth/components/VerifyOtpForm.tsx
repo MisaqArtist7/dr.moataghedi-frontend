@@ -61,11 +61,14 @@ function readPendingOtpMeta(phone: string): PendingOtpMeta | null {
 }
 
 export function VerifyOtpForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser } = useAuth();
-
   const phone = searchParams.get("phone") || "";
+  return <VerifyOtpFormInner key={phone} phone={phone} />;
+}
+
+function VerifyOtpFormInner({ phone }: { phone: string }) {
+  const router = useRouter();
+  const { setUser } = useAuth();
 
   const [step, setStep] = useState<"otp" | "complete-profile">("otp");
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
@@ -160,7 +163,15 @@ export function VerifyOtpForm() {
     try {
       const otpData = await requestOtp(phone);
       setSecondsLeft(DEFAULT_RESEND_SECONDS);
-      if (otpData.devOtp) setDevOtp(otpData.devOtp);
+      setDigits(Array(OTP_LENGTH).fill(""));
+      otpForm.reset({ code: "" });
+      const meta: PendingOtpMeta = {
+        phone: otpData.phone,
+        expiresInSeconds: otpData.expiresInSeconds,
+        devOtp: otpData.devOtp,
+      };
+      sessionStorage.setItem(PENDING_OTP_KEY, JSON.stringify(meta));
+      setDevOtp(otpData.devOtp);
       setStatusMessage({
         type: "success",
         text: "کد تایید جدید ارسال شد.",
