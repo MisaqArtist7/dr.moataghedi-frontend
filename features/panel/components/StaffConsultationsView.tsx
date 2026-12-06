@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   CalendarCheck2,
   CalendarClock,
@@ -98,8 +98,9 @@ export function StaffConsultationsView() {
   const [scheduleSendSms, setScheduleSendSms] = useState(true);
   const [submittingSchedule, setSubmittingSchedule] = useState(false);
 
-  const loadData = useCallback(async () => {
+  async function reload() {
     setLoading(true);
+    setFeedback(null);
     try {
       const [listRes, statsRes] = await Promise.all([
         fetchAllConsultations({
@@ -111,7 +112,6 @@ export function StaffConsultationsView() {
       ]);
       setConsultations(listRes.data);
       if (statsRes) setStats(statsRes);
-      setFeedback(null);
     } catch (err) {
       setFeedback({
         type: "error",
@@ -123,11 +123,43 @@ export function StaffConsultationsView() {
     } finally {
       setLoading(false);
     }
-  }, [typeFilter, searchQuery]);
+  }
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let cancelled = false;
+    Promise.all([
+      fetchAllConsultations({
+        limit: 100,
+        type: typeFilter,
+        search: searchQuery,
+      }),
+      fetchConsultationsStats().catch(() => null),
+    ])
+      .then(([listRes, statsRes]) => {
+        if (!cancelled) {
+          setConsultations(listRes.data);
+          if (statsRes) setStats(statsRes);
+          setFeedback(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setFeedback({
+            type: "error",
+            text:
+              err instanceof ApiError
+                ? err.message
+                : "دریافت نوبت‌های مشاوره با خطا مواجه شد.",
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [typeFilter, searchQuery]);
 
   useEffect(() => {
     if (!schedulingItem) return;
@@ -312,7 +344,7 @@ export function StaffConsultationsView() {
 
           <button
             type="button"
-            onClick={() => void loadData()}
+            onClick={() => void reload()}
             disabled={loading}
             className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand disabled:opacity-50"
           >
