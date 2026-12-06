@@ -308,9 +308,10 @@ export function AssistantChat() {
   }
 
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-      {/* Right Floating Sidebar (in RTL): Curated Topics Picker */}
-      <aside className="flex w-full shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-lg shadow-primary/6 sm:p-5 lg:h-[calc(100dvh-7rem)] lg:min-h-120 lg:max-h-185 lg:w-88 xl:w-96">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
+        {/* Right Floating Sidebar (in RTL): Curated Topics Picker */}
+        <aside className="flex w-full shrink-0 flex-col rounded-3xl border border-border bg-card p-4 shadow-lg shadow-primary/6 sm:p-5 lg:h-[calc(100dvh-7rem)] lg:min-h-120 lg:max-h-185 lg:w-88 xl:w-96">
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
           <div className="flex items-center gap-2.5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -378,24 +379,6 @@ export function AssistantChat() {
               );
             })
           )}
-        </div>
-
-        {/* Custom Question / Support CTA */}
-        <div className="mt-4 shrink-0 rounded-2xl border border-brand/25 bg-brand-soft/70 p-3.5">
-          <p className="text-xs font-bold text-primary">
-            سوال شما در لیست بالا نبود؟
-          </p>
-          <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-            می‌توانید مستقیم با منشی مطب تماس بگیرید یا سوال اختصاصی خود را
-            ارسال کنید تا پاسخ آن در پنل کاربری شما نمایش داده شود.
-          </p>
-          <Link
-            href="/support"
-            className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
-          >
-            <span>ارسال سوال اختصاصی و تماس با مطب</span>
-            <ArrowLeft className="size-3.5" />
-          </Link>
         </div>
       </aside>
 
@@ -597,6 +580,29 @@ export function AssistantChat() {
             </button>
           </div>
         </form>
+      </section>
+      </div>
+
+      {/* Full-Width Custom Question / Support CTA Section */}
+      <section className="rounded-3xl border border-brand/25 bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <h3 className="text-sm font-extrabold text-primary sm:text-base">
+              سوال شما در لیست بالا نبود؟
+            </h3>
+            <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
+              می‌توانید مستقیم با منشی مطب تماس بگیرید یا سوال اختصاصی خود را
+              ارسال کنید تا پاسخ آن در پنل کاربری شما نمایش داده شود.
+            </p>
+          </div>
+          <Link
+            href="/support"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 sm:text-sm"
+          >
+            <span>ارسال سوال اختصاصی و تماس با مطب</span>
+            <ArrowLeft className="size-4" />
+          </Link>
+        </div>
       </section>
     </div>
   );
