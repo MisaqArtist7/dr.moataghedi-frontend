@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import {
   ChevronDown,
   ClipboardList,
+  Clock,
+  Droplets,
   HeartPulse,
+  Moon,
+  Pill,
+  Snowflake,
   Stethoscope,
 } from "lucide-react";
 import {
@@ -22,6 +27,40 @@ const PHASE_OPTIONS: {
   { id: "before", icon: ClipboardList },
   { id: "after", icon: HeartPulse },
 ];
+
+const TIP_VISUALS: Record<
+  CarePhase,
+  Array<{ icon: typeof Stethoscope; badgeClassName: string }>
+> = {
+  before: [
+    {
+      icon: Pill,
+      badgeClassName: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+    },
+    {
+      icon: Clock,
+      badgeClassName: "bg-brand-soft text-brand",
+    },
+    {
+      icon: Stethoscope,
+      badgeClassName: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+    },
+  ],
+  after: [
+    {
+      icon: Moon,
+      badgeClassName: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+    },
+    {
+      icon: Snowflake,
+      badgeClassName: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
+    },
+    {
+      icon: Droplets,
+      badgeClassName: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+    },
+  ],
+};
 
 function mapDbFaqToCareQaItem(row: AdminFaqItem): CareQaItem {
   return {
@@ -166,15 +205,27 @@ export function CareGuideTabs() {
             <span>{current.summaryTitle}</span>
           </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-            {current.quickTips.map((tip) => (
-              <li
-                key={tip}
-                className="flex items-start gap-2.5 rounded-xl bg-background/80 p-3.5 text-xs leading-6 text-foreground/90 sm:text-sm"
-              >
-                <Stethoscope className="mt-0.5 size-4 shrink-0 text-brand" />
-                <span className="text-right text-pretty">{tip}</span>
-              </li>
-            ))}
+            {current.quickTips.map((tip, index) => {
+              const visual =
+                TIP_VISUALS[activePhase][index] ?? TIP_VISUALS[activePhase][0];
+              const TipIcon = visual.icon;
+              return (
+                <li
+                  key={tip}
+                  className="flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-background/80 p-4 text-center text-xs leading-6 text-foreground/90 sm:p-5 sm:text-sm"
+                >
+                  <span
+                    className={cn(
+                      "flex size-11 items-center justify-center rounded-2xl",
+                      visual.badgeClassName
+                    )}
+                  >
+                    <TipIcon className="size-5" />
+                  </span>
+                  <span className="text-center text-pretty">{tip}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
