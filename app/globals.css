@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Keep site permanently in classic light theme regardless of OS dark-mode preference */
+@custom-variant dark (&:where(.never-dark, .never-dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -110,49 +111,6 @@
   --sidebar-accent-foreground: #002038;
   --sidebar-border: #d8e6eb;
   --sidebar-ring: #008890;
-}
-
-.dark {
-  --background: #06141f;
-  --foreground: #eef5f7;
-  --card: #0a1f30;
-  --card-foreground: #eef5f7;
-  --popover: #0a1f30;
-  --popover-foreground: #eef5f7;
-  --primary: #00b0a8;
-  --primary-foreground: #041521;
-  --secondary: #102a3f;
-  --secondary-foreground: #eef5f7;
-  --muted: #0f273b;
-  --muted-foreground: #96b0be;
-  --accent: #123349;
-  --accent-foreground: #eef5f7;
-  --brand: #00b0a8;
-  --brand-foreground: #041521;
-  --brand-bright: #19cfc6;
-  --brand-soft: #0c2e38;
-  --status-pending: #fbbf24;
-  --status-pending-soft: rgb(245 158 11 / 16%);
-  --status-confirmed: #19cfc6;
-  --status-confirmed-soft: rgb(0 176 168 / 16%);
-  --status-completed: #4ade80;
-  --status-completed-soft: rgb(34 197 94 / 16%);
-  --status-cancelled: #f87171;
-  --status-cancelled-soft: rgb(239 68 68 / 16%);
-  --status-ticket: #fb923c;
-  --status-ticket-soft: rgb(251 146 60 / 16%);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: rgb(255 255 255 / 10%);
-  --input: rgb(255 255 255 / 14%);
-  --ring: #00b0a8;
-  --sidebar: #0a1f30;
-  --sidebar-foreground: #eef5f7;
-  --sidebar-primary: #00b0a8;
-  --sidebar-primary-foreground: #041521;
-  --sidebar-accent: #123349;
-  --sidebar-accent-foreground: #eef5f7;
-  --sidebar-border: rgb(255 255 255 / 10%);
-  --sidebar-ring: #00b0a8;
 }
 
 @layer base {

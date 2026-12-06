@@ -20,7 +20,6 @@ import {
   useAuth,
 } from "@/features/auth";
 import { cn } from "@/lib/utils";
-import { ThemeToggle } from "./ThemeToggle";
 
 export function HeaderAuthActions() {
   const { user, isLoading, logout } = useAuth();
@@ -57,8 +56,6 @@ export function HeaderAuthActions() {
 
   return (
     <div className="hidden items-center gap-2.5 md:flex">
-      <ThemeToggle />
-
       {!isLoading && user ? (
         <div ref={dropdownRef} className="relative">
           <button

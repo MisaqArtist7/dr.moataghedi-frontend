@@ -20,7 +20,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useAuth } from "@/features/auth";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -338,7 +337,6 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                 <span>مشاهده سایت</span>
               </Link>
               <PanelNotificationsBell />
-              <ThemeToggle />
             </div>
           </header>
 

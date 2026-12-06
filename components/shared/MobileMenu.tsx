@@ -15,7 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import type { SiteNavItem } from "@/lib/site-config";
 import { isNavItemActive, NavItemIcon } from "./HeaderNav";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface MobileMenuProps {
   items: SiteNavItem[];
@@ -28,8 +27,6 @@ export function MobileMenu({ items }: MobileMenuProps) {
 
   return (
     <div className="flex items-center gap-2 md:hidden">
-      <ThemeToggle />
-
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

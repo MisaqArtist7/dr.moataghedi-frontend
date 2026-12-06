@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck2, LockKeyhole, ShieldCheck } from "lucide-react";
-import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { SITE_INFO } from "@/lib/site-config";
 
 interface AuthShellProps {
@@ -97,27 +96,16 @@ export function AuthShell({ children }: AuthShellProps) {
             <span>بازگشت به صفحه اصلی</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/" className="lg:hidden" aria-label="صفحه اصلی">
-              <Image
-                src="/logo.png"
-                alt={`لوگو ${SITE_INFO.doctorName}`}
-                width={132}
-                height={50}
-                priority
-                className="h-10 w-auto object-contain dark:hidden"
-              />
-              <Image
-                src="/logo-white.png"
-                alt={`لوگو ${SITE_INFO.doctorName}`}
-                width={132}
-                height={50}
-                priority
-                className="hidden h-10 w-auto object-contain dark:block"
-              />
-            </Link>
-          </div>
+          <Link href="/" className="lg:hidden" aria-label="صفحه اصلی">
+            <Image
+              src="/logo.png"
+              alt={`لوگو ${SITE_INFO.doctorName}`}
+              width={132}
+              height={50}
+              priority
+              className="h-10 w-auto object-contain"
+            />
+          </Link>
         </div>
 
         {/* Centered Auth Card */}
