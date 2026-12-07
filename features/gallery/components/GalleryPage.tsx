@@ -8,33 +8,33 @@ export function GalleryPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
       {/* Page Header */}
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1 text-xs font-semibold text-primary">
-            <Camera className="size-3.5 text-brand" />
-            <span>آرشیو تخصصی جراحی‌های دکتر معتقدی</span>
-          </span>
-          <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-4xl">
-            گالری <span className="text-brand">قبل و بعد</span> جراحی زیبایی
-            بینی
-          </h1>
-          <p className="mt-3 text-sm leading-8 text-muted-foreground sm:text-base">
-            نمونه‌های جراحی طبیعی، نیمه‌فانتزی، ترمیمی و سپتورینوپلاستی را بر
-            اساس سبک مورد نظر خود فیلتر و با کلیک روی هر مورد، با جزئیات بیشتر
-            بررسی کنید.
-          </p>
-        </div>
+      <div className="mx-auto max-w-2xl text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1 text-xs font-semibold text-primary">
+          <Camera className="size-3.5 text-brand" />
+          <span>آرشیو تخصصی جراحی‌های دکتر معتقدی</span>
+        </span>
+        <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-4xl">
+          گالری <span className="text-brand">قبل و بعد</span> جراحی زیبایی
+          بینی
+        </h1>
+        <p className="mt-3 text-sm leading-8 text-muted-foreground sm:text-base">
+          نمونه‌های جراحی طبیعی، نیمه‌فانتزی، ترمیمی و سپتورینوپلاستی را بر
+          اساس سبک مورد نظر خود فیلتر و با کلیک روی هر مورد، با جزئیات بیشتر
+          بررسی کنید.
+        </p>
 
-        <Link
-          href="/"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "lg" }),
-            "h-10 shrink-0 rounded-xl border-border bg-card px-4 text-xs font-semibold text-foreground sm:text-sm"
-          )}
-        >
-          <ArrowRight className="size-4" />
-          <span>صفحه اصلی</span>
-        </Link>
+        <div className="mt-5 flex justify-center">
+          <Link
+            href="/"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-10 shrink-0 rounded-xl border-border bg-card px-4 text-xs font-semibold text-foreground sm:text-sm"
+            )}
+          >
+            <ArrowRight className="size-4" />
+            <span>صفحه اصلی</span>
+          </Link>
+        </div>
       </div>
 
       {/* Interactive Filterable Gallery */}

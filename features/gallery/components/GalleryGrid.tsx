@@ -171,7 +171,7 @@ export function GalleryGrid() {
       <div
         role="tablist"
         aria-label="فیلتر دسته‌بندی نمونه کارها"
-        className="flex flex-wrap items-center gap-2.5"
+        className="flex flex-wrap items-center justify-center gap-2.5"
       >
         {categories.map((category) => {
           const isActive = activeCategory === category.id;
