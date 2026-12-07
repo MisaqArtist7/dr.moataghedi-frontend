@@ -39,20 +39,32 @@ export function HeroTypewriterHeadline() {
     cursor > highlightEnd ? FULL_TEXT.slice(highlightEnd, cursor) : "";
 
   return (
-    <h1 className="mt-6 min-h-[3.9em] text-3xl font-extrabold leading-[1.35] tracking-tight text-foreground sm:min-h-[2.7em] sm:text-4xl lg:min-h-[2.6em] lg:text-5xl lg:leading-[1.28]">
-      {visiblePrefix}
-      {visibleHighlight ? (
-        <span className="text-brand underline decoration-brand-bright/50 decoration-2 underline-offset-8">
-          {visibleHighlight}
+    <h1
+      aria-label={FULL_TEXT}
+      className="relative mt-6 text-3xl font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.28]"
+    >
+      {/* Invisible full-text sizer to lock exact height & line wrapping from frame 0 */}
+      <span aria-hidden="true" className="invisible select-none">
+        {PREFIX}
+        <span className="underline decoration-2 underline-offset-8">
+          {HIGHLIGHT}
         </span>
-      ) : null}
-      {visibleSuffix}
-      {!isDone ? (
-        <span
-          aria-hidden="true"
-          className="mr-1 inline-block h-[0.9em] w-0.5 animate-pulse rounded-xs bg-brand align-middle"
-        />
-      ) : null}
+        {SUFFIX}
+      </span>
+
+      {/* Live typing overlay */}
+      <span aria-hidden="true" className="absolute inset-0">
+        {visiblePrefix}
+        {visibleHighlight ? (
+          <span className="text-brand underline decoration-brand-bright/50 decoration-2 underline-offset-8">
+            {visibleHighlight}
+          </span>
+        ) : null}
+        {visibleSuffix}
+        {!isDone ? (
+          <span className="mr-1 inline-block h-[0.9em] w-0.5 animate-pulse rounded-xs bg-brand align-middle" />
+        ) : null}
+      </span>
     </h1>
   );
 }
