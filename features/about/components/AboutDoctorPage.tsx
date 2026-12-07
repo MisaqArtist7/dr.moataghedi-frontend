@@ -3,10 +3,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  BadgeCheck,
+  BookOpen,
   CalendarCheck2,
-  CheckCircle2,
+  Globe,
   GraduationCap,
   HeartHandshake,
+  HeartPulse,
   ScanFace,
   Stethoscope,
 } from "lucide-react";
@@ -20,32 +23,55 @@ import { cn } from "@/lib/utils";
 
 const HIGHLIGHT_ICONS = [Stethoscope, ScanFace, Award, HeartHandshake];
 
-const HIGHLIGHT_CARD_STYLES = [
+const CREDENTIAL_ITEM_STYLES = [
   {
     cardHover:
-      "hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-500/15",
+      "hover:border-emerald-300 hover:bg-card hover:shadow-md hover:shadow-emerald-500/15",
     iconBox:
       "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600",
   },
   {
     cardHover:
-      "hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/15",
+      "hover:border-indigo-300 hover:bg-card hover:shadow-md hover:shadow-indigo-500/15",
     iconBox:
       "bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600",
   },
   {
     cardHover:
-      "hover:border-amber-300 hover:shadow-lg hover:shadow-amber-500/15",
+      "hover:border-amber-300 hover:bg-card hover:shadow-md hover:shadow-amber-500/15",
     iconBox:
       "bg-amber-50 text-amber-600 ring-1 ring-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500",
   },
   {
     cardHover:
-      "hover:border-rose-300 hover:shadow-lg hover:shadow-rose-500/15",
+      "hover:border-rose-300 hover:bg-card hover:shadow-md hover:shadow-rose-500/15",
     iconBox:
       "bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 group-hover:bg-rose-600 group-hover:text-white group-hover:ring-rose-600",
   },
+  {
+    cardHover:
+      "hover:border-sky-300 hover:bg-card hover:shadow-md hover:shadow-sky-500/15",
+    iconBox:
+      "bg-sky-50 text-sky-600 ring-1 ring-sky-200/80 group-hover:bg-sky-600 group-hover:text-white group-hover:ring-sky-600",
+  },
+  {
+    cardHover:
+      "hover:border-violet-300 hover:bg-card hover:shadow-md hover:shadow-violet-500/15",
+    iconBox:
+      "bg-violet-50 text-violet-600 ring-1 ring-violet-200/80 group-hover:bg-violet-600 group-hover:text-white group-hover:ring-violet-600",
+  },
 ];
+
+const CREDENTIAL_ICONS = [
+  Award,
+  HeartPulse,
+  GraduationCap,
+  BadgeCheck,
+  Globe,
+  BookOpen,
+];
+
+const HIGHLIGHT_CARD_STYLES = CREDENTIAL_ITEM_STYLES.slice(0, 4);
 
 export function AboutDoctorPage() {
   return (
@@ -144,18 +170,31 @@ export function AboutDoctorPage() {
           <h2>گواهینامه‌ها و افتخارات علمی</h2>
         </div>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-          {DOCTOR_CREDENTIALS.map((credential) => (
-            <li
-              key={credential}
-              className="flex items-start gap-2.5 rounded-2xl border border-border/70 bg-secondary/35 px-4 py-3 text-xs leading-6 text-foreground/90 sm:text-sm"
-            >
-              <CheckCircle2
-                className="mt-1 size-4 shrink-0 text-brand"
-                aria-hidden="true"
-              />
-              <span>{credential}</span>
-            </li>
-          ))}
+          {DOCTOR_CREDENTIALS.map((credential, idx) => {
+            const CredentialIcon =
+              CREDENTIAL_ICONS[idx % CREDENTIAL_ICONS.length];
+            const itemStyle =
+              CREDENTIAL_ITEM_STYLES[idx % CREDENTIAL_ITEM_STYLES.length];
+            return (
+              <li
+                key={credential}
+                className={cn(
+                  "group flex items-center gap-3 rounded-2xl border border-border/70 bg-secondary/35 px-4 py-3 text-xs leading-6 text-foreground/90 transition-all duration-200 hover:-translate-y-0.5 sm:text-sm",
+                  itemStyle.cardHover
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-200",
+                    itemStyle.iconBox
+                  )}
+                >
+                  <CredentialIcon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="font-medium">{credential}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
