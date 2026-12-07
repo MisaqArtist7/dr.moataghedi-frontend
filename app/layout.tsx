@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${vazirmatn.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-primary/15 selection:text-primary">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-brand selection:text-brand-foreground">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

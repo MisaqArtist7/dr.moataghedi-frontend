@@ -71,7 +71,7 @@ const NOTICE_STYLES: Record<ProcessNotice["tone"], string> = {
 
 export function SurgeryProcessPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
       {/* Hero Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-xl shadow-primary/15 sm:p-8 lg:p-10">
         <div
@@ -188,158 +188,208 @@ export function SurgeryProcessPage() {
         ))}
       </nav>
 
-      {/* Step-by-Step Timeline */}
-      <section className="mt-10 space-y-6" aria-label="جزئیات مراحل عمل">
-        {SURGERY_PROCESS_STEPS.map((step) => (
-          <article
-            key={step.id}
-            id={step.id}
-            className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-brand/35 sm:p-7"
-          >
-            {/* Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-start gap-3.5">
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20">
-                  <StepIcon name={step.icon} className="size-6" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-lg bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
-                      مرحله {step.stepNumber}
-                    </span>
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {step.subtitle}
-                    </span>
-                  </div>
-                  <h2 className="mt-1.5 text-lg font-extrabold text-foreground sm:text-xl">
-                    {step.title}
-                  </h2>
-                </div>
-              </div>
-            </div>
+      {/* Tree-Style Step-by-Step Timeline */}
+      <section className="relative mt-12" aria-label="جزئیات مراحل عمل">
+        {/* Vertical Tree Trunk */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-6 right-5 top-0 w-0.5 bg-gradient-to-b from-brand via-brand/45 to-border lg:right-1/2 lg:translate-x-1/2"
+        />
 
-            {/* Summary */}
-            <p className="mt-4 text-sm leading-7 text-muted-foreground sm:leading-8">
-              {step.summary}
-            </p>
+        {/* Tree Root Badge */}
+        <div className="relative mb-8 flex items-center pr-14 lg:justify-center lg:pr-0">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-card px-4 py-1.5 text-xs font-bold text-brand shadow-sm">
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            <span>شروع مسیر جراحی بینی</span>
+          </span>
+        </div>
 
-            {/* Highlights */}
-            {step.highlights && step.highlights.length > 0 && (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {step.highlights.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-secondary/40 px-4 py-3"
-                  >
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {item.label}
-                    </span>
-                    <span className="text-xs font-bold text-foreground sm:text-sm">
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+        <div className="space-y-8 lg:space-y-10">
+          {SURGERY_PROCESS_STEPS.map((step, index) => {
+            const isRightBranch = index % 2 === 0;
 
-            {/* Checklist */}
-            <ul className="mt-5 space-y-2.5">
-              {step.checklist.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-2.5 text-xs leading-6 text-foreground/90 sm:text-sm sm:leading-7"
-                >
-                  <CheckCircle2
-                    className="mt-1 size-4 shrink-0 text-brand"
-                    aria-hidden="true"
-                  />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Contextual Notice */}
-            {step.notice && (
+            return (
               <div
-                className={cn(
-                  "mt-5 flex items-start gap-3 rounded-2xl border p-4",
-                  NOTICE_STYLES[step.notice.tone]
-                )}
+                key={step.id}
+                className="relative grid grid-cols-1 lg:grid-cols-2 lg:gap-16"
               >
-                <span className="notice-icon mt-0.5">
-                  <NoticeIcon tone={step.notice.tone} />
-                </span>
-                <div className="space-y-1">
-                  <p className="text-xs font-bold sm:text-sm">
-                    {step.notice.title}
-                  </p>
-                  <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
-                    {step.notice.description}
-                  </p>
+                {/* Trunk Node */}
+                <div
+                  aria-hidden="true"
+                  className="absolute right-5 top-7 z-10 flex size-11 translate-x-1/2 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md ring-4 ring-background lg:right-1/2"
+                >
+                  <StepIcon name={step.icon} className="size-5 text-brand-bright" />
+                </div>
+
+                {/* Mobile Horizontal Branch */}
+                <div
+                  aria-hidden="true"
+                  className="absolute right-5 top-12 h-0.5 w-9 bg-brand/45 lg:hidden"
+                />
+
+                {/* Desktop Horizontal Branch */}
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-12 hidden h-0.5 w-8 bg-brand/45 lg:block",
+                    isRightBranch ? "left-1/2" : "right-1/2"
+                  )}
+                />
+
+                <div
+                  className={cn(
+                    "pr-14 lg:pr-0",
+                    isRightBranch ? "lg:col-start-1" : "lg:col-start-2"
+                  )}
+                >
+                  <article
+                    id={step.id}
+                    className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:border-brand/45 hover:shadow-md sm:p-6"
+                  >
+                    {/* Header */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-lg bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
+                        مرحله {step.stepNumber}
+                      </span>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {step.subtitle}
+                      </span>
+                    </div>
+
+                    <h2 className="mt-2 text-base font-extrabold text-foreground sm:text-lg">
+                      {step.title}
+                    </h2>
+
+                    {/* Summary */}
+                    <p className="mt-3 text-xs leading-7 text-muted-foreground sm:text-sm sm:leading-7">
+                      {step.summary}
+                    </p>
+
+                    {/* Highlights */}
+                    {step.highlights && step.highlights.length > 0 && (
+                      <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                        {step.highlights.map((item) => (
+                          <div
+                            key={item.label}
+                            className="flex flex-col gap-0.5 rounded-2xl border border-border/80 bg-secondary/40 px-3.5 py-2.5"
+                          >
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                              {item.label}
+                            </span>
+                            <span className="text-xs font-bold text-foreground">
+                              {item.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Sub-branch Checklist */}
+                    <ul className="mt-4 space-y-2.5 border-r-2 border-brand/25 pr-3.5">
+                      {step.checklist.map((point) => (
+                        <li
+                          key={point}
+                          className="relative flex items-start gap-2 text-xs leading-6 text-foreground/90 sm:text-sm"
+                        >
+                          <CheckCircle2
+                            className="mt-1 size-4 shrink-0 text-brand"
+                            aria-hidden="true"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Contextual Notice */}
+                    {step.notice && (
+                      <div
+                        className={cn(
+                          "mt-4 flex items-start gap-3 rounded-2xl border p-3.5",
+                          NOTICE_STYLES[step.notice.tone]
+                        )}
+                      >
+                        <span className="notice-icon mt-0.5">
+                          <NoticeIcon tone={step.notice.tone} />
+                        </span>
+                        <div className="space-y-1">
+                          <p className="text-xs font-bold sm:text-sm">
+                            {step.notice.title}
+                          </p>
+                          <p className="text-xs leading-6 text-muted-foreground">
+                            {step.notice.description}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    {step.actions && step.actions.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                        {step.actions.map((action) => (
+                          <Link
+                            key={action.href}
+                            href={action.href}
+                            className={cn(
+                              "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors",
+                              action.variant === "primary"
+                                ? "bg-brand text-brand-foreground shadow-sm hover:bg-brand-bright"
+                                : "border border-border bg-background text-foreground hover:border-brand/50 hover:text-brand"
+                            )}
+                          >
+                            <span>{action.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </article>
                 </div>
               </div>
-            )}
-
-            {/* Action Buttons */}
-            {step.actions && step.actions.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {step.actions.map((action) => (
-                  <Link
-                    key={action.href}
-                    href={action.href}
-                    className={cn(
-                      "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors sm:text-sm",
-                      action.variant === "primary"
-                        ? "bg-brand text-brand-foreground shadow-sm hover:bg-brand-bright"
-                        : "border border-border bg-background text-foreground hover:border-brand/50 hover:text-brand"
-                    )}
-                  >
-                    <span>{action.label}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
+            );
+          })}
+        </div>
       </section>
 
       {/* Bottom Clinic Contact & Booking CTA */}
-      <section className="mt-12 rounded-3xl border border-brand/25 bg-secondary/50 p-6 sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="relative mt-12 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-xl shadow-primary/15 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 -top-20 size-56 rounded-full bg-brand-bright/25 blur-3xl"
+        />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
+            <h2 className="text-lg font-extrabold text-primary-foreground sm:text-xl">
               آماده شروع مرحله اول و ثبت نوبت هستید؟
             </h2>
-            <p className="max-w-2xl text-xs leading-7 text-muted-foreground sm:text-sm">
+            <p className="max-w-2xl text-xs leading-7 text-primary-foreground/80 sm:text-sm">
               می‌توانید همین حالا درخواست ویزیت حضوری یا مشاوره آنلاین خود را
               ثبت کنید یا با پذیرش مطب تماس بگیرید.
             </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-primary-foreground/75">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5 text-brand" aria-hidden="true" />
+                <MapPin className="size-3.5 text-brand-bright" aria-hidden="true" />
                 <span>{SITE_INFO.address}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-3.5 text-brand" aria-hidden="true" />
+                <Clock className="size-3.5 text-brand-bright" aria-hidden="true" />
                 <span>{SITE_INFO.hours}</span>
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center">
             <Link
               href="/consultation"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
+              className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
             >
-              <CalendarCheck2 className="size-4" />
-              <span>رزرو آنلاین یا حضوری نوبت</span>
+              <CalendarCheck2 className="size-4 shrink-0" />
+              <span>گرفتن نوبت</span>
             </Link>
             {CLINIC_PHONES[0] && (
               <a
                 href={CLINIC_PHONES[0].href}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground transition-colors hover:border-brand/50 hover:text-brand sm:text-sm"
+                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 px-4 text-xs font-bold text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/20 sm:text-sm"
               >
-                <Phone className="size-4 text-brand" />
+                <Phone className="size-4 shrink-0 text-brand-bright" />
                 <span dir="ltr">{CLINIC_PHONES[0].display}</span>
               </a>
             )}
