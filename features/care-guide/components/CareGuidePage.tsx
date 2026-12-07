@@ -20,7 +20,7 @@ import { CareGuideTabs } from "./CareGuideTabs";
 
 export function CareGuidePage() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
       {/* Luxury Visual Hero Banner: Before & After Surgery Care */}
       <section className="relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground shadow-xl shadow-primary/15 sm:p-8 lg:p-10">
         {/* Ambient Glows */}
