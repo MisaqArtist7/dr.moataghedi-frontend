@@ -120,14 +120,22 @@
   body {
     @apply bg-background text-foreground;
     font-variant-numeric: tabular-nums;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
   }
   input,
   textarea,
-  select {
+  select,
+  [contenteditable="true"] {
     font-variant-numeric: tabular-nums;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
   }
   html {
     @apply font-sans;
+    touch-action: manipulation;
   }
 }
 

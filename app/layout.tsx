@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Vazirmatn } from "next/font/google";
 import { AuthProvider } from "@/features/auth";
 import "./globals.css";
@@ -9,6 +9,13 @@ const vazirmatn = Vazirmatn({
   weight: ["300", "400", "500", "600", "700", "800"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export const metadata: Metadata = {
   title: "دکتر بابک معتقدی | فوق تخصص جراحی پلاستیک و زیبایی بینی در تهران",
@@ -23,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${vazirmatn.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-brand selection:text-brand-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans select-none">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
