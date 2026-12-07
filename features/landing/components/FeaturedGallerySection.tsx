@@ -34,7 +34,7 @@ export function FeaturedGallerySection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
               <Sparkles className="size-3.5" />
               <span>نتایج واقعی مراجعین</span>
             </span>
@@ -51,7 +51,7 @@ export function FeaturedGallerySection() {
             href="/gallery"
             className={cn(
               buttonVariants({ variant: "default", size: "lg" }),
-              "h-11 shrink-0 rounded-xl bg-brand px-5 text-xs font-semibold text-brand-foreground shadow-xs hover:bg-brand-bright sm:text-sm"
+              "h-11 shrink-0 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-semibold text-brand-foreground shadow-xs hover:bg-brand-bright sm:text-sm"
             )}
           >
             <Images className="size-4" />

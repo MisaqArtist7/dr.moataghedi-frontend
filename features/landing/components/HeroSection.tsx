@@ -50,33 +50,36 @@ export function HeroSection() {
               href="/consultation"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "h-12 rounded-xl px-6 text-sm font-semibold shadow-sm"
+                "h-12 whitespace-nowrap rounded-xl bg-brand px-6 text-sm font-bold text-brand-foreground shadow-sm hover:bg-brand-bright"
               )}
             >
-              <CalendarCheck2 className="size-4" />
-              <span>رزرو نوبت مشاوره حضوری و آنلاین</span>
+              <CalendarCheck2 className="size-4 shrink-0" />
+              <span>گرفتن نوبت مشاوره</span>
             </Link>
 
-            <a
-              href="#services"
+            <Link
+              href="/process"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 rounded-xl border-border bg-card px-6 text-sm font-semibold text-foreground"
+                "h-12 whitespace-nowrap rounded-xl border-border bg-card px-6 text-sm font-semibold text-foreground hover:border-brand/50 hover:text-brand"
               )}
             >
-              <span>مشاهده سبک‌های جراحی</span>
-              <ArrowLeft className="size-4" />
-            </a>
+              <span>مشاهده مراحل عمل</span>
+              <ArrowLeft className="size-4 shrink-0" />
+            </Link>
           </div>
 
           {/* Trust Stats */}
-          <div className="mt-12 grid w-full grid-cols-3 gap-4 border-t border-border pt-7 sm:gap-8">
+          <div className="mt-10 grid w-full grid-cols-3 gap-3 sm:gap-4">
             {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="flex flex-col gap-1">
-                <span className="text-xl font-extrabold text-primary sm:text-2xl">
+              <div
+                key={stat.label}
+                className="flex flex-col gap-1 rounded-2xl border border-border/80 bg-card/85 p-3.5 shadow-xs backdrop-blur-xs sm:p-4"
+              >
+                <span className="text-lg font-extrabold text-primary sm:text-2xl">
                   {stat.value}
                 </span>
-                <span className="text-xs leading-5 text-muted-foreground sm:text-sm">
+                <span className="text-[11px] leading-5 text-muted-foreground sm:text-xs">
                   {stat.label}
                 </span>
               </div>
@@ -119,19 +122,25 @@ export function HeroSection() {
             {/* Compact 3-Pillar Strip */}
             <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border bg-card px-2 py-4 text-center">
               <div className="flex flex-col items-center gap-1.5 px-2">
-                <Sparkles className="size-4 text-brand" />
+                <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
+                  <Sparkles className="size-4" />
+                </span>
                 <span className="text-xs font-semibold text-foreground">
                   فرم طبیعی
                 </span>
               </div>
               <div className="flex flex-col items-center gap-1.5 px-2">
-                <Wind className="size-4 text-brand" />
+                <span className="flex size-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/80">
+                  <Wind className="size-4" />
+                </span>
                 <span className="text-xs font-semibold text-foreground">
                   تنفس سالم
                 </span>
               </div>
               <div className="flex flex-col items-center gap-1.5 px-2">
-                <CheckCircle2 className="size-4 text-brand" />
+                <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+                  <CheckCircle2 className="size-4" />
+                </span>
                 <span className="text-xs font-semibold text-foreground">
                   نقاهت کوتاه
                 </span>

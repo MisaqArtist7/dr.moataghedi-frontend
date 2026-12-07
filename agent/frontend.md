@@ -48,3 +48,10 @@
     5. Surgery day requirements (bringing lab results, photos, national ID, adult companion, and mandatory 8-hour fasting).
     6. Recovery & follow-ups linking to `/care-guide` and `/assistant`.
 - **Landing Link (`features/landing/components/ProcessSection.tsx`):** Added CTA button linking from the homepage process overview to `/process`.
+
+### Update: Homepage UI Unification (`2026-12-07`)
+- **Files Updated (`features/landing/`):** `data/landing-content.ts`, `HeroSection.tsx`, `FeaturedGallerySection.tsx`, `ServicesSection.tsx`, `AboutDoctorSection.tsx`, `ProcessSection.tsx`, `TestimonialsSection.tsx`, `FaqSection.tsx`, and `ContactCtaSection.tsx`.
+- **Visual System Alignment:**
+  - Unified section headers across the homepage with icon pill badges (`border-brand/25 bg-brand/10 text-brand`), bold headings, and subtitles matching `/about`, `/process`, and `/care-guide`.
+  - Upgraded cards to `rounded-3xl` with multi-color accent palettes (`emerald`, `indigo`, `amber`, `rose`, `sky`, `violet`), hover lift (`hover:-translate-y-0.5`), colored hover shadows, and icon color inversion (`group-hover:bg-*-600 group-hover:text-white`).
+  - Removed leading zeros from `JOURNEY_STEPS` (`۱`–`۴`), added step connector line and distinct icons in `ProcessSection.tsx`, added dot-grid overlays on dark `bg-primary` banners, and added clear `whitespace-nowrap` CTAs linking to `/consultation`, `/about`, `/process`, `/care-guide`, and `/assistant`.

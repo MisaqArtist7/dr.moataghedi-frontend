@@ -1,5 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
+  CalendarCheck2,
   CalendarClock,
   Clock,
   MapPin,
@@ -37,6 +39,15 @@ export function ContactCtaSection() {
             aria-hidden="true"
             className="pointer-events-none absolute -left-20 -top-20 size-80 rounded-full bg-brand-bright/25 blur-3xl"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-15"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
 
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-7">
@@ -57,9 +68,19 @@ export function ContactCtaSection() {
                 مشاوره تخصصی قبل از عمل با {CLINIC_INFO.doctorName}
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-primary-foreground/80 sm:text-base">
-                برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق اطلاعات تماس
-                و نقشه مسیریابی زیر اقدام کنید.
+                برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق صفحه نوبت‌دهی
+                آنلاین یا اطلاعات تماس و نقشه مسیریابی زیر اقدام کنید.
               </p>
+
+              <div className="mt-5">
+                <Link
+                  href="/consultation"
+                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
+                >
+                  <CalendarCheck2 className="size-4 shrink-0" aria-hidden="true" />
+                  <span>گرفتن نوبت</span>
+                </Link>
+              </div>
 
               <div className="mt-6 space-y-4 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs">
                 <div className="flex items-start gap-3">
