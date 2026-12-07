@@ -2,21 +2,11 @@
 
 import { useEffect, useState } from "react";
 import {
-  Activity,
-  CalendarCheck2,
   ChevronDown,
   ClipboardCheck,
-  Droplets,
   Eye,
-  FileText,
   HeartHandshake,
-  HeartPulse,
-  Moon,
-  Pill,
-  ShieldCheck,
-  Sparkles,
   Tag,
-  Utensils,
 } from "lucide-react";
 import {
   fetchPublicFaqs,
@@ -48,101 +38,17 @@ const PHASE_OPTIONS: {
   },
 ];
 
-const FALLBACK_TAG_PALETTE: Array<{
-  icon: typeof Tag;
-  className: string;
-}> = [
-  {
-    icon: Pill,
-    className: "border-amber-200/90 bg-amber-50 text-amber-700",
-  },
-  {
-    icon: Sparkles,
-    className: "border-rose-200/90 bg-rose-50 text-rose-700",
-  },
-  {
-    icon: CalendarCheck2,
-    className: "border-brand/25 bg-brand-soft text-brand",
-  },
-  {
-    icon: FileText,
-    className: "border-indigo-200/90 bg-indigo-50 text-indigo-700",
-  },
-  {
-    icon: Activity,
-    className: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
-  },
-  {
-    icon: Droplets,
-    className: "border-sky-200/90 bg-sky-50 text-sky-700",
-  },
+const TAG_COLOR_PALETTE: string[] = [
+  "border-amber-200/90 bg-amber-50 text-amber-700",
+  "border-rose-200/90 bg-rose-50 text-rose-700",
+  "border-brand/25 bg-brand-soft text-brand",
+  "border-indigo-200/90 bg-indigo-50 text-indigo-700",
+  "border-emerald-200/90 bg-emerald-50 text-emerald-700",
+  "border-sky-200/90 bg-sky-50 text-sky-700",
 ];
 
-function getCareTagVisual(label: string, index: number): {
-  icon: typeof Tag;
-  className: string;
-} {
-  if (label.includes("دارو") || label.includes("مکمل")) {
-    return {
-      icon: Pill,
-      className: "border-amber-200/90 bg-amber-50 text-amber-700",
-    };
-  }
-  if (label.includes("سبک زندگی")) {
-    return {
-      icon: Sparkles,
-      className: "border-rose-200/90 bg-rose-50 text-rose-700",
-    };
-  }
-  if (label.includes("روز جراحی")) {
-    return {
-      icon: CalendarCheck2,
-      className: "border-brand/25 bg-brand-soft text-brand",
-    };
-  }
-  if (label.includes("مدارک") || label.includes("آزمایش")) {
-    return {
-      icon: FileText,
-      className: "border-indigo-200/90 bg-indigo-50 text-indigo-700",
-    };
-  }
-  if (label.includes("سلامتی")) {
-    return {
-      icon: Activity,
-      className: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
-    };
-  }
-  if (label.includes("تغذیه")) {
-    return {
-      icon: Utensils,
-      className: "border-orange-200/90 bg-orange-50 text-orange-700",
-    };
-  }
-  if (label.includes("خواب") || label.includes("ورم")) {
-    return {
-      icon: Moon,
-      className: "border-violet-200/90 bg-violet-50 text-violet-700",
-    };
-  }
-  if (label.includes("شستشو")) {
-    return {
-      icon: Droplets,
-      className: "border-sky-200/90 bg-sky-50 text-sky-700",
-    };
-  }
-  if (label.includes("حمام") || label.includes("ورزش") || label.includes("عینک")) {
-    return {
-      icon: HeartPulse,
-      className: "border-cyan-200/90 bg-cyan-50 text-cyan-700",
-    };
-  }
-  if (label.includes("اسپلینت") || label.includes("چسب")) {
-    return {
-      icon: ShieldCheck,
-      className: "border-teal-200/90 bg-teal-50 text-teal-700",
-    };
-  }
-  return FALLBACK_TAG_PALETTE[index % FALLBACK_TAG_PALETTE.length];
+function getCareTagColor(index: number): string {
+  return TAG_COLOR_PALETTE[index % TAG_COLOR_PALETTE.length];
 }
 
 function mapDbFaqToCareQaItem(row: AdminFaqItem): CareQaItem {
@@ -306,8 +212,7 @@ export function CareGuideTabs() {
         <div className="space-y-3">
           {currentItems.map((item, index) => {
             const isOpen = openQuestionId === item.id;
-            const tagVisual = getCareTagVisual(item.category, index);
-            const TagIcon = tagVisual.icon;
+            const tagColor = getCareTagColor(index);
             return (
               <div
                 key={item.id}
@@ -326,10 +231,10 @@ export function CareGuideTabs() {
                     <span
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs",
-                        tagVisual.className
+                        tagColor
                       )}
                     >
-                      <TagIcon className="size-3.5 shrink-0" />
+                      <Tag className="size-3.5 shrink-0" />
                       <span>{item.category}</span>
                     </span>
                     <span className="text-sm font-bold text-foreground sm:text-base">

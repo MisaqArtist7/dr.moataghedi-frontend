@@ -1,35 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  CalendarCheck2,
-  ChevronDown,
-  FileText,
-  HeartPulse,
-  Pill,
-  Sparkles,
-  Tag,
-} from "lucide-react";
+import { ChevronDown, Tag } from "lucide-react";
 import { fetchPublicFaqs } from "@/features/panel/services/panel.service";
 import { cn } from "@/lib/utils";
 import type { FaqItem } from "../types/landing.types";
 
-const FAQ_TAG_STYLES: Array<{ icon: typeof Tag; className: string }> = [
-  { icon: Sparkles, className: "border-brand/25 bg-brand-soft text-brand" },
-  { icon: Pill, className: "border-amber-200/90 bg-amber-50 text-amber-700" },
-  {
-    icon: CalendarCheck2,
-    className: "border-indigo-200/90 bg-indigo-50 text-indigo-700",
-  },
-  {
-    icon: HeartPulse,
-    className: "border-rose-200/90 bg-rose-50 text-rose-700",
-  },
-  {
-    icon: FileText,
-    className: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
-  },
-  { icon: Tag, className: "border-sky-200/90 bg-sky-50 text-sky-700" },
+const FAQ_TAG_COLORS: string[] = [
+  "border-brand/25 bg-brand-soft text-brand",
+  "border-amber-200/90 bg-amber-50 text-amber-700",
+  "border-indigo-200/90 bg-indigo-50 text-indigo-700",
+  "border-rose-200/90 bg-rose-50 text-rose-700",
+  "border-emerald-200/90 bg-emerald-50 text-emerald-700",
+  "border-sky-200/90 bg-sky-50 text-sky-700",
 ];
 
 interface FaqAccordionProps {
@@ -65,8 +48,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
     <div className="space-y-3">
       {displayItems.map((item, index) => {
         const isOpen = openId === item.id;
-        const tagStyle = FAQ_TAG_STYLES[index % FAQ_TAG_STYLES.length];
-        const TagIcon = tagStyle.icon;
+        const tagColor = FAQ_TAG_COLORS[index % FAQ_TAG_COLORS.length];
         return (
           <div
             key={item.id}
@@ -87,10 +69,10 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs",
-                    tagStyle.className
+                    tagColor
                   )}
                 >
-                  <TagIcon className="size-3.5 shrink-0" />
+                  <Tag className="size-3.5 shrink-0" />
                   <span>{item.tag?.trim() || "سوالات متداول"}</span>
                 </span>
                 <span className="text-sm font-bold text-foreground sm:text-base">

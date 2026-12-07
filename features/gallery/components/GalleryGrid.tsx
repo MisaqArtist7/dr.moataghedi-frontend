@@ -202,7 +202,14 @@ export function GalleryGrid() {
             key={item.id}
             className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg hover:shadow-primary/8"
           >
-            <BeforeAfterVisual item={item} />
+            <button
+              type="button"
+              onClick={() => setSelectedCase(item)}
+              aria-label={`بزرگ‌نمایی و مشاهده جزئیات ${item.title}`}
+              className="relative block w-full cursor-zoom-in text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+            >
+              <BeforeAfterVisual item={item} />
+            </button>
 
             <div className="flex flex-1 flex-col justify-between p-5">
               <div>
