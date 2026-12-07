@@ -53,7 +53,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
             id: r.id,
             question: r.question,
             answer: r.answer,
-            tag: r.tag ?? r.category?.name ?? null,
+            tag: r.tag?.trim() || r.category?.name || "سوالات متداول",
           }));
           setDisplayItems(mapped);
           setOpenId(mapped[0]?.id ?? null);
@@ -74,27 +74,32 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-brand/45"
+            className={cn(
+              "overflow-hidden rounded-2xl border bg-card shadow-sm shadow-primary/5 transition-colors",
+              isOpen
+                ? "border-brand/55"
+                : "border-border hover:border-brand/35"
+            )}
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? null : item.id)}
               aria-expanded={isOpen}
-              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-right text-sm font-bold text-foreground sm:px-6 sm:text-base"
+              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4.5 text-right sm:px-6"
             >
               <div className="flex flex-col items-start gap-2.5">
-                {item.tag ? (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs",
-                      tagStyle.className
-                    )}
-                  >
-                    <TagIcon className="size-3.5 shrink-0" />
-                    <span>{item.tag}</span>
-                  </span>
-                ) : null}
-                <span>{item.question}</span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs",
+                    tagStyle.className
+                  )}
+                >
+                  <TagIcon className="size-3.5 shrink-0" />
+                  <span>{item.tag?.trim() || "سوالات متداول"}</span>
+                </span>
+                <span className="text-sm font-bold text-foreground sm:text-base">
+                  {item.question}
+                </span>
               </div>
               <ChevronDown
                 className={cn(
