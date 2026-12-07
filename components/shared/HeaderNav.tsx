@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleHelp, Home, Images, ListChecks, UserRound } from "lucide-react";
+import { CircleHelp, Home, Images, ListChecks, Phone, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SiteNavIcon, SiteNavItem } from "@/lib/site-config";
 
@@ -24,6 +24,8 @@ export function NavItemIcon({
       return <Images className={className} aria-hidden="true" />;
     case "faq":
       return <CircleHelp className={className} aria-hidden="true" />;
+    case "contact":
+      return <Phone className={className} aria-hidden="true" />;
   }
 }
 

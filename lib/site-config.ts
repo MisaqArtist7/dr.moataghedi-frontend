@@ -1,4 +1,10 @@
-export type SiteNavIcon = "home" | "about" | "process" | "gallery" | "faq";
+export type SiteNavIcon =
+  | "home"
+  | "about"
+  | "process"
+  | "gallery"
+  | "faq"
+  | "contact";
 
 export interface SiteNavItem {
   label: string;
@@ -81,6 +87,7 @@ export const SITE_NAV_ITEMS: SiteNavItem[] = [
   { label: "مراحل عمل", href: "/process", icon: "process" },
   { label: "گالری", href: "/gallery", icon: "gallery" },
   { label: "سوالات متداول", href: "/care-guide", icon: "faq" },
+  { label: "تماس با ما", href: "/#contact", icon: "contact" },
 ];
 
 export const FLOATING_CONTACT_CHANNELS: ContactChannel[] = [

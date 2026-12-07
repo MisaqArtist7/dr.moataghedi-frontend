@@ -92,7 +92,7 @@ export function HeaderAuthActions() {
             <div
               role="menu"
               aria-label="منوی حساب کاربری"
-              className="absolute left-0 top-full z-50 mt-2.5 w-72 overflow-hidden rounded-3xl border border-border/80 bg-card/95 p-2 shadow-2xl shadow-primary/15 backdrop-blur-xl"
+              className="absolute left-0 top-full z-50 mt-2.5 w-72 overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-2xl shadow-primary/15"
             >
               {/* User Summary Header */}
               <div className="relative overflow-hidden rounded-2xl bg-primary p-3.5 text-primary-foreground">
@@ -101,8 +101,12 @@ export function HeaderAuthActions() {
                   className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full bg-brand-bright/25 blur-2xl"
                 />
                 <div className="relative flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-sm font-extrabold text-brand-bright ring-1 ring-brand-bright/35">
-                    {(user.fullName || "ک").trim().charAt(0)}
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-brand-bright ring-1 ring-brand-bright/35">
+                    {staff ? (
+                      <ShieldCheck className="size-5" aria-hidden="true" />
+                    ) : (
+                      <UserRound className="size-5" aria-hidden="true" />
+                    )}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">

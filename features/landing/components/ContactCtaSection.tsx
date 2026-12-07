@@ -31,7 +31,7 @@ const MAP_APPS = [
 
 export function ContactCtaSection() {
   return (
-    <section id="contact" className="py-20 sm:py-24">
+    <section id="contact" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl space-y-6 px-5 sm:px-6 lg:px-8">
         {/* Top Banner: Clinic Info + Doctor Schedule */}
         <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-12 lg:px-12">
