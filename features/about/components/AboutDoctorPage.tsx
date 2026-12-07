@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -89,28 +90,52 @@ export function AboutDoctorPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-5 shadow-lg ring-1 ring-inset ring-white/15 backdrop-blur-md">
-              <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <GraduationCap className="size-5 text-brand-bright" aria-hidden="true" />
-                <span>گواهینامه‌ها و افتخارات علمی</span>
+            <div className="relative mx-auto max-w-sm overflow-hidden rounded-2xl border border-white/15 bg-secondary/10 shadow-xl ring-1 ring-inset ring-white/15 lg:max-w-none">
+              <div className="relative aspect-[4/4.1] w-full overflow-hidden">
+                <Image
+                  src="/dr.moataghedi.png"
+                  alt={`${CLINIC_INFO.doctorName} — ${CLINIC_INFO.specialty}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 38vw"
+                  className="object-cover object-top"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/95 via-primary/50 to-transparent px-5 pb-4 pt-14 text-primary-foreground">
+                  <p className="text-sm font-extrabold sm:text-base">
+                    {CLINIC_INFO.doctorName}
+                  </p>
+                  <p className="mt-0.5 text-xs text-brand-bright">
+                    {CLINIC_INFO.specialty}
+                  </p>
+                </div>
               </div>
-              <ul className="mt-4 space-y-2.5">
-                {DOCTOR_CREDENTIALS.map((credential) => (
-                  <li
-                    key={credential}
-                    className="flex items-start gap-2.5 text-xs leading-6 text-primary-foreground/90"
-                  >
-                    <CheckCircle2
-                      className="mt-1 size-4 shrink-0 text-brand-bright"
-                      aria-hidden="true"
-                    />
-                    <span>{credential}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Credentials Card */}
+      <section className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7" aria-label="گواهینامه‌ها و افتخارات علمی">
+        <div className="flex items-center gap-2.5 text-base font-extrabold text-foreground">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <GraduationCap className="size-5" aria-hidden="true" />
+          </span>
+          <h2>گواهینامه‌ها و افتخارات علمی</h2>
+        </div>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {DOCTOR_CREDENTIALS.map((credential) => (
+            <li
+              key={credential}
+              className="flex items-start gap-2.5 rounded-2xl border border-border/70 bg-secondary/35 px-4 py-3 text-xs leading-6 text-foreground/90 sm:text-sm"
+            >
+              <CheckCircle2
+                className="mt-1 size-4 shrink-0 text-brand"
+                aria-hidden="true"
+              />
+              <span>{credential}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Highlights Grid */}
