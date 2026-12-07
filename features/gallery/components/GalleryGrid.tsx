@@ -36,6 +36,7 @@ function BeforeAfterVisual({
           src={item.combinedImage}
           alt={`قبل و بعد — ${item.title}`}
           fill
+          unoptimized={item.combinedImage.startsWith("http")}
           sizes={
             large
               ? "(max-width: 768px) 100vw, 640px"
@@ -66,6 +67,7 @@ function BeforeAfterVisual({
             src={item.beforeImage}
             alt={`${item.beforeLabel ?? "قبل از عمل"} — ${item.title}`}
             fill
+            unoptimized={item.beforeImage.startsWith("http")}
             sizes={
               large
                 ? "(max-width: 768px) 50vw, 320px"
@@ -93,6 +95,7 @@ function BeforeAfterVisual({
             src={item.afterImage}
             alt={`${item.afterLabel ?? "بعد از عمل"} — ${item.title}`}
             fill
+            unoptimized={item.afterImage.startsWith("http")}
             sizes={
               large
                 ? "(max-width: 768px) 50vw, 320px"
