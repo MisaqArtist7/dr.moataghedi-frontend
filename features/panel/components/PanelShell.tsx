@@ -8,6 +8,7 @@ import {
   CalendarClock,
   HelpCircle,
   Home,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -38,6 +39,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
+      { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
       { label: "کاربران و نقش‌ها", href: "/admin/users", icon: Users },
     ];
   }
@@ -48,6 +50,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
+      { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
       { label: "لیست کاربران", href: "/admin/users", icon: Users },
     ];
   }
@@ -84,6 +87,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "سوالات متداول",
       description: "مدیریت سوالات متداول و راهنمای مراقبت‌های قبل و بعد از عمل",
+    };
+  }
+  if (pathname.startsWith("/admin/gallery")) {
+    return {
+      routeLabel: "مدیریت گالری",
+      description: "افزودن، ویرایش، حذف و مدیریت لیبل‌های گالری قبل و بعد عمل",
     };
   }
   if (pathname.startsWith("/admin/users")) {
