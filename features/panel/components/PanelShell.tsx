@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarCheck2,
   CalendarClock,
   HelpCircle,
   Home,
@@ -56,7 +55,6 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
     { label: "نمای کلی پنل", href: "/dashboard", icon: LayoutDashboard },
     { label: "نوبت‌های من", href: "/dashboard/consultations", icon: CalendarClock },
     { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
-    { label: "رزرو مشاوره جدید", href: "/consultation", icon: CalendarCheck2 },
     { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
     { label: "دستیار هوشمند", href: "/assistant", icon: Sparkles },
     { label: "اطلاعات من", href: "/dashboard/profile", icon: UserRound },
