@@ -9,7 +9,7 @@ export function FaqSection() {
       id="faq"
       className="border-t border-border/80 bg-secondary/45 py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
             <CircleHelp className="size-3.5" aria-hidden="true" />

@@ -14,10 +14,6 @@ import { fetchPublicFaqs } from "@/features/panel/services/panel.service";
 import { cn } from "@/lib/utils";
 import type { FaqItem } from "../types/landing.types";
 
-interface FaqAccordionItem extends FaqItem {
-  tag?: string | null;
-}
-
 const FAQ_TAG_STYLES: Array<{ icon: typeof Tag; className: string }> = [
   { icon: Sparkles, className: "border-brand/25 bg-brand-soft text-brand" },
   { icon: Pill, className: "border-amber-200/90 bg-amber-50 text-amber-700" },
@@ -41,7 +37,7 @@ interface FaqAccordionProps {
 }
 
 export function FaqAccordion({ items }: FaqAccordionProps) {
-  const [displayItems, setDisplayItems] = useState<FaqAccordionItem[]>(items);
+  const [displayItems, setDisplayItems] = useState<FaqItem[]>(items);
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   useEffect(() => {
@@ -49,7 +45,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
     fetchPublicFaqs("GENERAL")
       .then((rows) => {
         if (!cancelled && rows.length > 0) {
-          const mapped: FaqAccordionItem[] = rows.map((r) => ({
+          const mapped: FaqItem[] = rows.map((r) => ({
             id: r.id,
             question: r.question,
             answer: r.answer,
