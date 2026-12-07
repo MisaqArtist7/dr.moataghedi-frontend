@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { JOURNEY_STEPS } from "../data/landing-content";
 
 export function ProcessSection() {
@@ -37,6 +39,16 @@ export function ProcessSection() {
               </p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/process"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:text-sm"
+          >
+            <span>مشاهده راهنمای کامل مراحل عمل (سن، آزمایش، عکس و روز جراحی)</span>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

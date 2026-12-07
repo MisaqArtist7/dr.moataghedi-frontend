@@ -33,3 +33,18 @@
    - Patient form: age + 3–4 angle photos + lab test upload (clinic imaging sent directly to doctor)
    - Doctor review & approval **first**, then **5,000,000 Toman deposit payment**, then confirmed surgery date
    - Automated SMS reminder system (e.g. 1 day before surgery).
+
+
+### Update: Dedicated Surgery Process Route `/process` (`2026-12-07`)
+- **Route Added:** `/process` (`app/(public)/process/page.tsx`) rendering `SurgeryProcessPage` from `@/features/process`.
+- **Header & Footer Navigation (`lib/site-config.ts`):** Updated «مراحل عمل» `href` from `/#process` to `/process` so `HeaderNav` highlights the active route and navigates directly to the dedicated page.
+- **Feature Module (`features/process/`):**
+  - `types/process.types.ts` — Typed step, highlight, notice, and action link models.
+  - `data/process-content.ts` — Complete step-by-step rhinoplasty journey covering:
+    1. Minimum & maximum age eligibility (۱۷–۱۸ to ~۶۰–۶۵ years based on growth & general health).
+    2. Booking online or in-person consultation directly via `/consultation`.
+    3. Pre-op lab tests (CBC, PT/PTT/INR, FBS, BUN/Cr, viral panel, Beta-hCG, ECG).
+    4. Medical photography & imaging (explicitly noting that imaging centers recommended by Dr. Moataghedi send photos directly to the doctor—no manual upload needed by the patient).
+    5. Surgery day requirements (bringing lab results, photos, national ID, adult companion, and mandatory 8-hour fasting).
+    6. Recovery & follow-ups linking to `/care-guide` and `/assistant`.
+- **Landing Link (`features/landing/components/ProcessSection.tsx`):** Added CTA button linking from the homepage process overview to `/process`.
