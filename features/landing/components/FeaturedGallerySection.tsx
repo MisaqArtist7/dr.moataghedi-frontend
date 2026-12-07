@@ -42,14 +42,14 @@ export function FeaturedGallerySection() {
 
       {/* Continuous Left-to-Right Marquee Slider */}
       <div dir="ltr" className="relative mt-10 w-full overflow-hidden">
-        {/* Soft Side Edge Fades */}
+        {/* Soft Dark Edge Vignettes */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-primary/45 via-primary/15 to-transparent sm:w-24"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background to-transparent sm:w-20"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-primary/45 via-primary/15 to-transparent sm:w-24"
         />
 
         <div className="animate-marquee-ltr flex w-max py-2 hover:[animation-play-state:paused]">
