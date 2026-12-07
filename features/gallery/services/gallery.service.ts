@@ -88,6 +88,7 @@ export function mapBackendGalleryItem(item: BackendGalleryItem): GalleryCaseItem
     noseType: noseTypeLabel,
     postOpTime: item.postOpDuration || "نتیجه پس از عمل",
     summary: item.summary,
+    description: item.description ?? null,
     beforeImage: afterUrl ? beforeUrl : null,
     afterImage: afterUrl,
     combinedImage: !afterUrl ? beforeUrl : null,

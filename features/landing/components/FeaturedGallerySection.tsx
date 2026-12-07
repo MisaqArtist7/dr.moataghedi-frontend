@@ -19,15 +19,26 @@ export function FeaturedGallerySection() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchGalleryItems({ page: 1, limit: 6 })
-      .then((remoteItems) => {
-        if (!cancelled && remoteItems.length > 0) {
-          setItems(remoteItems.slice(0, 6));
+    async function loadFeatured() {
+      try {
+        const featuredItems = await fetchGalleryItems({
+          page: 1,
+          limit: 6,
+          featured: true,
+        });
+        if (!cancelled && featuredItems.length > 0) {
+          setItems(featuredItems.slice(0, 6));
+          return;
         }
-      })
-      .catch(() => {
+        const latestItems = await fetchGalleryItems({ page: 1, limit: 6 });
+        if (!cancelled && latestItems.length > 0) {
+          setItems(latestItems.slice(0, 6));
+        }
+      } catch {
         // Keep local showcase fallback when backend is offline
-      });
+      }
+    }
+    void loadFeatured();
     return () => {
       cancelled = true;
     };
@@ -89,7 +100,10 @@ export function FeaturedGallerySection() {
                           src={combinedSrc}
                           alt={item.title}
                           fill
-                          unoptimized={combinedSrc.startsWith("http")}
+                          unoptimized={
+                            combinedSrc.startsWith("http") ||
+                            combinedSrc.startsWith("/uploads/")
+                          }
                           sizes="(max-width: 640px) 300px, 350px"
                           className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         />
@@ -104,7 +118,10 @@ export function FeaturedGallerySection() {
                             src={beforeSrc}
                             alt={`قبل از عمل — ${item.title}`}
                             fill
-                            unoptimized={beforeSrc.startsWith("http")}
+                            unoptimized={
+                              beforeSrc.startsWith("http") ||
+                              beforeSrc.startsWith("/uploads/")
+                            }
                             sizes="(max-width: 640px) 150px, 175px"
                             className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                           />
@@ -117,7 +134,10 @@ export function FeaturedGallerySection() {
                             src={afterSrc}
                             alt={`بعد از عمل — ${item.title}`}
                             fill
-                            unoptimized={afterSrc.startsWith("http")}
+                            unoptimized={
+                              afterSrc.startsWith("http") ||
+                              afterSrc.startsWith("/uploads/")
+                            }
                             sizes="(max-width: 640px) 150px, 175px"
                             className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                           />

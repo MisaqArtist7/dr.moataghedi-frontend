@@ -36,7 +36,10 @@ function BeforeAfterVisual({
           src={item.combinedImage}
           alt={`قبل و بعد — ${item.title}`}
           fill
-          unoptimized={item.combinedImage.startsWith("http")}
+          unoptimized={
+            item.combinedImage.startsWith("http") ||
+            item.combinedImage.startsWith("/uploads/")
+          }
           sizes={
             large
               ? "(max-width: 768px) 100vw, 640px"
@@ -67,7 +70,10 @@ function BeforeAfterVisual({
             src={item.beforeImage}
             alt={`${item.beforeLabel ?? "قبل از عمل"} — ${item.title}`}
             fill
-            unoptimized={item.beforeImage.startsWith("http")}
+            unoptimized={
+              item.beforeImage.startsWith("http") ||
+              item.beforeImage.startsWith("/uploads/")
+            }
             sizes={
               large
                 ? "(max-width: 768px) 50vw, 320px"
@@ -95,7 +101,10 @@ function BeforeAfterVisual({
             src={item.afterImage}
             alt={`${item.afterLabel ?? "بعد از عمل"} — ${item.title}`}
             fill
-            unoptimized={item.afterImage.startsWith("http")}
+            unoptimized={
+              item.afterImage.startsWith("http") ||
+              item.afterImage.startsWith("/uploads/")
+            }
             sizes={
               large
                 ? "(max-width: 768px) 50vw, 320px"
@@ -296,9 +305,14 @@ export function GalleryGrid() {
 
             <BeforeAfterVisual item={selectedCase} large />
 
-            <p className="mt-5 text-sm leading-7 text-muted-foreground">
+            <p className="mt-5 text-sm font-medium leading-7 text-foreground/90">
               {selectedCase.summary}
             </p>
+            {selectedCase.description ? (
+              <p className="mt-3 whitespace-pre-line border-t border-border/70 pt-3 text-xs leading-7 text-muted-foreground sm:text-sm">
+                {selectedCase.description}
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}

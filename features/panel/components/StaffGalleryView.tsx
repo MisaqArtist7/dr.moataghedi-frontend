@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -108,36 +108,40 @@ export function StaffGalleryView() {
   );
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [cats, galleryItems] = await Promise.all([
-        fetchAdminGalleryCategories(),
-        fetchAdminGalleryItems({ page: 1, limit: 100 }),
-      ]);
-      setCategories(cats);
-      setItems(galleryItems);
-      setForm((prev) =>
-        !prev.categoryId && cats.length > 0
-          ? { ...prev, categoryId: cats[0].id }
-          : prev
-      );
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "بارگذاری اطلاعات گالری با خطا مواجه شد.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let cancelled = false;
+    async function loadInitialData() {
+      try {
+        const [cats, galleryItems] = await Promise.all([
+          fetchAdminGalleryCategories(),
+          fetchAdminGalleryItems({ page: 1, limit: 100 }),
+        ]);
+        if (cancelled) return;
+        setCategories(cats);
+        setItems(galleryItems);
+        setForm((prev) =>
+          !prev.categoryId && cats.length > 0
+            ? { ...prev, categoryId: cats[0].id }
+            : prev
+        );
+      } catch (err) {
+        if (cancelled) return;
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof ApiError
+              ? err.message
+              : "بارگذاری اطلاعات گالری با خطا مواجه شد.",
+        });
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    void loadInitialData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleCreateCategory(e: React.FormEvent) {
     e.preventDefault();
@@ -175,7 +179,15 @@ export function StaffGalleryView() {
     setFeedback(null);
     try {
       await deleteGalleryCategory(cat.id);
-      setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+      setCategories((prev) => {
+        const next = prev.filter((c) => c.id !== cat.id);
+        setForm((f) =>
+          f.categoryId === cat.id
+            ? { ...f, categoryId: next[0]?.id ?? "" }
+            : f
+        );
+        return next;
+      });
       setFeedback({
         type: "success",
         text: `لیبل «${cat.name}» حذف شد.`,
@@ -358,6 +370,23 @@ export function StaffGalleryView() {
           err instanceof ApiError
             ? err.message
             : "تغییر وضعیت انتشار با خطا مواجه شد.",
+      });
+    }
+  }
+
+  async function handleToggleFeatured(item: BackendGalleryItem) {
+    try {
+      const updated = await updateGalleryItem(item.id, {
+        isFeatured: !item.isFeatured,
+      });
+      setItems((prev) => prev.map((it) => (it.id === item.id ? updated : it)));
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "تغییر وضعیت نمایش در صفحه اصلی با خطا مواجه شد.",
       });
     }
   }
@@ -802,20 +831,37 @@ export function StaffGalleryView() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-foreground">
-              توضیحات نمونه کار *
-            </label>
-            <textarea
-              required
-              rows={3}
-              value={form.summary}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, summary: e.target.value }))
-              }
-              placeholder="توضیح درباره فرم بینی، اصلاح قوز یا انحراف، و نتیجه جراحی..."
-              className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
-            />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-foreground">
+                توضیح کوتاه (نمایش روی کارت) *
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={form.summary}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, summary: e.target.value }))
+                }
+                placeholder="توضیح کوتاه درباره فرم بینی و نتیجه جراحی برای نمایش روی کارت..."
+                className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-foreground">
+                توضیح تکمیلی (نمایش در مودال جزئیات — اختیاری)
+              </label>
+              <textarea
+                rows={3}
+                value={form.description}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, description: e.target.value }))
+                }
+                placeholder="جزئیات بیشتر درباره تکنیک عمل، اصلاح انحراف، ضخامت پوست یا روند بهبودی..."
+                className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
+              />
+            </div>
           </div>
 
           <div className="flex justify-end">
@@ -965,24 +1011,49 @@ export function StaffGalleryView() {
                     </div>
 
                     {/* Actions */}
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/80 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => void handleTogglePublish(item)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      >
-                        {item.isPublished ? (
-                          <>
-                            <EyeOff className="size-3.5" />
-                            <span>مخفی کردن</span>
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="size-3.5 text-emerald-600" />
-                            <span>انتشار</span>
-                          </>
-                        )}
-                      </button>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-3">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleTogglePublish(item)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                        >
+                          {item.isPublished ? (
+                            <>
+                              <EyeOff className="size-3.5" />
+                              <span>مخفی کردن</span>
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="size-3.5 text-emerald-600" />
+                              <span>انتشار</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleFeatured(item)}
+                          title={
+                            item.isFeatured
+                              ? "حذف از اسلایدر صفحه اصلی"
+                              : "افزودن به اسلایدر صفحه اصلی"
+                          }
+                          className={cn(
+                            "inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-colors hover:bg-secondary",
+                            item.isFeatured
+                              ? "text-amber-600"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <Star
+                            className={cn(
+                              "size-3.5",
+                              item.isFeatured && "fill-current"
+                            )}
+                          />
+                          <span>ویژه</span>
+                        </button>
+                      </div>
 
                       <div className="flex items-center gap-1.5">
                         <button

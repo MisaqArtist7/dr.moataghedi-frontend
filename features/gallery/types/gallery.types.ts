@@ -13,6 +13,7 @@ export interface GalleryCaseItem {
   noseType: string;
   postOpTime: string;
   summary: string;
+  description?: string | null;
   beforeImage?: string | null;
   afterImage?: string | null;
   combinedImage?: string | null;
