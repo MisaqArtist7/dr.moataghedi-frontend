@@ -159,17 +159,31 @@ export function ContactCtaSection() {
         </div>
 
         {/* Dedicated Interactive Map & Navigation Apps Card */}
-        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5">
-          <div className="flex flex-col justify-between gap-4 border-b border-border px-6 py-5 sm:flex-row sm:items-center sm:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-xl shadow-primary/15">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-brand-bright/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-15"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+
+          <div className="relative flex flex-col justify-between gap-4 border-b border-primary-foreground/12 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-brand-bright ring-1 ring-brand-bright/30">
                 <Navigation className="size-5" />
               </span>
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 className="text-base font-bold text-primary-foreground">
                   موقعیت مطب روی نقشه و مسیریابی مستقیم
                 </h3>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-0.5 text-xs text-primary-foreground/75">
                   اپلیکیشن مسیریابی دلخواه خود را انتخاب کنید تا مستقیم باز شود
                 </p>
               </div>
@@ -182,16 +196,16 @@ export function ContactCtaSection() {
                   href={app.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-primary transition-all duration-200 hover:border-brand hover:bg-brand hover:text-brand-foreground sm:text-sm"
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-2 text-xs font-bold text-primary-foreground transition-all duration-200 hover:border-brand-bright hover:bg-brand hover:text-brand-foreground sm:text-sm"
                 >
-                  <MapPin className="size-3.5 shrink-0" />
+                  <MapPin className="size-3.5 shrink-0 text-brand-bright" />
                   <span>{app.label}</span>
                 </a>
               ))}
             </div>
           </div>
 
-          <div className="relative h-72 w-full bg-secondary sm:h-88">
+          <div className="relative h-72 w-full bg-primary/80 sm:h-88">
             <iframe
               title={`موقعیت مطب ${CLINIC_INFO.doctorName} روی نقشه`}
               src={CLINIC_INFO.mapEmbedUrl}
