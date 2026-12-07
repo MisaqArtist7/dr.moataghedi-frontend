@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, Camera, ShieldCheck } from "lucide-react";
+import { CalendarCheck2, Camera, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GalleryGrid } from "./GalleryGrid";
@@ -22,19 +22,6 @@ export function GalleryPage() {
           اساس سبک مورد نظر خود فیلتر و با کلیک روی هر مورد، با جزئیات بیشتر
           بررسی کنید.
         </p>
-
-        <div className="mt-5 flex justify-center">
-          <Link
-            href="/"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "h-10 shrink-0 rounded-xl border-border bg-card px-4 text-xs font-semibold text-foreground sm:text-sm"
-            )}
-          >
-            <ArrowRight className="size-4" />
-            <span>صفحه اصلی</span>
-          </Link>
-        </div>
       </div>
 
       {/* Interactive Filterable Gallery */}
