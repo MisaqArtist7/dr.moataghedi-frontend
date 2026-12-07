@@ -55,3 +55,13 @@
   - Unified section headers across the homepage with icon pill badges (`border-brand/25 bg-brand/10 text-brand`), bold headings, and subtitles matching `/about`, `/process`, and `/care-guide`.
   - Upgraded cards to `rounded-3xl` with multi-color accent palettes (`emerald`, `indigo`, `amber`, `rose`, `sky`, `violet`), hover lift (`hover:-translate-y-0.5`), colored hover shadows, and icon color inversion (`group-hover:bg-*-600 group-hover:text-white`).
   - Removed leading zeros from `JOURNEY_STEPS` (`۱`–`۴`), added step connector line and distinct icons in `ProcessSection.tsx`, added dot-grid overlays on dark `bg-primary` banners, and added clear `whitespace-nowrap` CTAs linking to `/consultation`, `/about`, `/process`, `/care-guide`, and `/assistant`.
+
+### Update: Staff Gallery Management `/admin/gallery` & Live Image Upload (`2026-12-07`)
+- **Backend (`dr.moataghedi-backend`):**
+  - Enabled `/uploads/` static asset serving and 12MB JSON body limit in `src/main.ts`.
+  - Added `POST /api/v1/gallery/upload` (`SUPER_ADMIN`, `SECRETARY`) validating JPG/PNG/WebP up to 6MB and saving under `uploads/gallery/`.
+  - Made `slug` auto-generated on category & item creation and allowed `SECRETARY` to delete unused categories.
+- **Frontend (`dr.moataghedi-frontend`):**
+  - Added `/admin/gallery` (`app/(panel)/admin/gallery/page.tsx`) rendering `StaffGalleryPage` / `StaffGalleryView` (accessible to both `SUPER_ADMIN` and `SECRETARY` via `PanelShell`).
+  - Supports category/label creation & deletion, dual-photo (before/after) or single combined photo direct file upload with preview, `title`, `postOpDuration`, `noseType`, `summary`, `isPublished`, `isFeatured`, `sortOrder`, edit, publish toggle, and delete confirmation modal.
+  - Connected homepage `FeaturedGallerySection` to live `fetchGalleryItems({ page: 1, limit: 6 })` with graceful fallback.
