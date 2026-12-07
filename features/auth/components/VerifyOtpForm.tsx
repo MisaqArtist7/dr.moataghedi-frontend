@@ -8,10 +8,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
   CheckCircle2,
+  Clock,
   Edit3,
+  KeyRound,
   Loader2,
   RefreshCw,
   ShieldCheck,
+  UserCheck,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -255,11 +258,16 @@ function VerifyOtpFormInner({ phone }: { phone: string }) {
     return (
       <div>
         <div className="mb-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
-            <CheckCircle2 className="size-3.5 text-brand" />
-            <span>حساب کاربری شما ساخته شد</span>
-          </span>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex size-13 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
+              <UserCheck className="size-6" aria-hidden="true" />
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <CheckCircle2 className="size-3.5 text-emerald-600" />
+              <span>حساب کاربری شما ساخته شد</span>
+            </span>
+          </div>
+          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground">
             نام و نام خانوادگی خود را وارد کنید
           </h1>
           <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
@@ -353,11 +361,16 @@ function VerifyOtpFormInner({ phone }: { phone: string }) {
   return (
     <div>
       <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
-          <ShieldCheck className="size-3.5 text-brand" />
-          <span>تایید شماره موبایل</span>
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex size-13 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80">
+            <KeyRound className="size-6" aria-hidden="true" />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+            <ShieldCheck className="size-3.5 text-indigo-600" />
+            <span>تایید شماره موبایل</span>
+          </span>
+        </div>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground">
           کد تایید را وارد کنید
         </h1>
         <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
@@ -476,8 +489,9 @@ function VerifyOtpFormInner({ phone }: { phone: string }) {
         <span className="text-muted-foreground">کد را دریافت نکردید؟</span>
 
         {secondsLeft > 0 ? (
-          <span className="font-semibold text-muted-foreground">
-            ارسال مجدد تا{" "}
+          <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground">
+            <Clock className="size-3.5 text-brand" aria-hidden="true" />
+            <span>ارسال مجدد تا</span>
             <span dir="ltr" className="inline-block font-bold text-primary">
               {formatTimer(secondsLeft)}
             </span>

@@ -1,7 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, LockKeyhole, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck2,
+  Lock,
+  LockKeyhole,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { SITE_INFO } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 
 interface AuthShellProps {
   children: React.ReactNode;
@@ -10,16 +18,19 @@ interface AuthShellProps {
 const TRUST_POINTS = [
   {
     icon: CalendarCheck2,
+    iconStyle: "bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-300/30",
     title: "نوبت‌دهی آنلاین مشاوره",
     description: "انتخاب زمان مشاوره حضوری یا آنلاین و پیگیری وضعیت نوبت‌ها.",
   },
   {
     icon: ShieldCheck,
+    iconStyle: "bg-indigo-400/20 text-indigo-300 ring-1 ring-indigo-300/30",
     title: "پرونده و مراقبت‌های اختصاصی",
     description: "دسترسی امن به توصیه‌های پزشکی قبل و بعد از عمل در پنل مراجع.",
   },
   {
     icon: LockKeyhole,
+    iconStyle: "bg-amber-400/20 text-amber-300 ring-1 ring-amber-300/30",
     title: "ورود امن با کد یک‌بارمصرف",
     description: "بدون نیاز به رمز عبور؛ احراز هویت سریع و ایمن با شماره موبایل.",
   },
@@ -32,7 +43,20 @@ export function AuthShell({ children }: AuthShellProps) {
       <aside className="relative hidden overflow-hidden bg-primary p-10 text-primary-foreground lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-brand-bright/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-brand-bright/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-15"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px)",
+            backgroundSize: "20px 20px",
+          }}
         />
 
         <div className="relative">
@@ -51,7 +75,14 @@ export function AuthShell({ children }: AuthShellProps) {
             />
           </Link>
 
-          <h2 className="mt-10 text-2xl font-extrabold leading-snug xl:text-3xl">
+          <div className="mt-8">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-brand-bright backdrop-blur-xs">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              <span>سامانه آنلاین مراجعین</span>
+            </span>
+          </div>
+
+          <h2 className="mt-4 text-2xl font-extrabold leading-snug xl:text-3xl">
             پنل اختصاصی مراجعین کلینیک{" "}
             <span className="text-brand-bright">{SITE_INFO.doctorName}</span>
           </h2>
@@ -60,11 +91,19 @@ export function AuthShell({ children }: AuthShellProps) {
             دریافت پیام‌های یادآوری وارد حساب کاربری خود شوید.
           </p>
 
-          <ul className="mt-10 space-y-5">
-            {TRUST_POINTS.map(({ icon: Icon, title, description }) => (
-              <li key={title} className="flex items-start gap-3.5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/10 text-brand-bright">
-                  <Icon className="size-5" />
+          <ul className="mt-8 space-y-3.5">
+            {TRUST_POINTS.map(({ icon: Icon, iconStyle, title, description }) => (
+              <li
+                key={title}
+                className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xs transition-colors hover:border-white/20 hover:bg-white/10"
+              >
+                <span
+                  className={cn(
+                    "flex size-11 shrink-0 items-center justify-center rounded-xl",
+                    iconStyle
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div>
                   <p className="text-sm font-bold text-primary-foreground">
@@ -116,9 +155,12 @@ export function AuthShell({ children }: AuthShellProps) {
         </div>
 
         {/* Subtle Footer Note */}
-        <p className="mx-auto w-full max-w-md text-center text-xs text-muted-foreground">
-          اطلاعات شما نزد کلینیک {SITE_INFO.doctorName} کاملاً محرمانه نگهداری
-          می‌شود.
+        <p className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+          <Lock className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
+          <span>
+            اطلاعات شما نزد کلینیک {SITE_INFO.doctorName} کاملاً محرمانه نگهداری
+            می‌شود.
+          </span>
         </p>
       </main>
     </div>

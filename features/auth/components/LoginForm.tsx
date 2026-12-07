@@ -4,7 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Loader2, Smartphone } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  LogIn,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -56,10 +63,16 @@ export function LoginForm() {
   return (
     <div>
       <div className="mb-6">
-        <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-primary">
-          ورود یا ثبت‌نام
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex size-13 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/25">
+            <LogIn className="size-6" aria-hidden="true" />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            <span>ورود یا ثبت‌نام</span>
+          </span>
+        </div>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground">
           خوش آمدید
         </h1>
         <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
@@ -76,10 +89,10 @@ export function LoginForm() {
           >
             شماره موبایل
           </label>
-          <div className="relative">
+          <div className="group relative">
             <Smartphone
               aria-hidden="true"
-              className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute right-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand"
             />
             <input
               id="login-phone"
@@ -130,6 +143,14 @@ export function LoginForm() {
             </>
           )}
         </Button>
+
+        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-secondary/50 px-3 py-2 text-[11px] font-medium text-muted-foreground">
+          <ShieldCheck
+            className="size-3.5 shrink-0 text-emerald-600"
+            aria-hidden="true"
+          />
+          <span>ورود سریع و ایمن با کد پیامکی یک‌بارمصرف</span>
+        </div>
       </form>
     </div>
   );
