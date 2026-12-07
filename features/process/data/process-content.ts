@@ -11,7 +11,7 @@ export const SURGERY_PROCESS_HERO = {
 export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   {
     id: "age-eligibility",
-    stepNumber: "۰۱",
+    stepNumber: "۱",
     title: "بررسی شرایط سنی (حداقل و حداکثر سن)",
     subtitle: "اطمینان از تکمیل رشد استخوانی و آمادگی جسمانی",
     icon: "age",
@@ -35,7 +35,7 @@ export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   },
   {
     id: "consultation-booking",
-    stepNumber: "۰۲",
+    stepNumber: "۲",
     title: "گرفتن نوبت ویزیت و مشاوره (آنلاین یا حضوری)",
     subtitle: "ثبت درخواست مستقیم از طریق همین وب‌سایت",
     icon: "consultation",
@@ -60,7 +60,7 @@ export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   },
   {
     id: "pre-op-labs",
-    stepNumber: "۰۳",
+    stepNumber: "۳",
     title: "انجام آزمایش‌های پیش از عمل",
     subtitle: "بررسی کامل سلامت خون، انعقاد و آمادگی بیهوشی",
     icon: "labs",
@@ -86,7 +86,7 @@ export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   },
   {
     id: "medical-imaging",
-    stepNumber: "۰۴",
+    stepNumber: "۴",
     title: "عکاسی پزشکی و تصویربرداری",
     subtitle: "فتوگرافی استاندارد و در صورت نیاز سی‌تی‌اسکن",
     icon: "imaging",
@@ -109,7 +109,7 @@ export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   },
   {
     id: "surgery-day",
-    stepNumber: "۰۵",
+    stepNumber: "۵",
     title: "روز عمل و حضور در کلینیک",
     subtitle: "حضور در تاریخ تعیین‌شده با مدارک و ۸ ساعت ناشتایی",
     icon: "surgery",
@@ -134,7 +134,7 @@ export const SURGERY_PROCESS_STEPS: SurgeryProcessStep[] = [
   },
   {
     id: "recovery-followup",
-    stepNumber: "۰۶",
+    stepNumber: "۶",
     title: "ترخیص، نقاهت و ویزیت‌های پس از عمل",
     subtitle: "همراهی گام‌به‌گام تا تثبیت فرم نهایی بینی",
     icon: "recovery",

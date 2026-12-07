@@ -172,7 +172,7 @@ export function SurgeryProcessPage() {
       {/* Quick Navigation Strip */}
       <nav
         aria-label="فهرست مراحل عمل"
-        className="mt-8 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm"
+        className="mt-8 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm"
       >
         {SURGERY_PROCESS_STEPS.map((step) => (
           <a
@@ -180,7 +180,7 @@ export function SurgeryProcessPage() {
             href={`#${step.id}`}
             className="inline-flex items-center gap-1.5 rounded-xl bg-secondary/70 px-3 py-1.5 text-xs font-semibold text-foreground/85 transition-colors hover:bg-brand/15 hover:text-brand"
           >
-            <span className="rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+            <span className="inline-flex size-5 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-primary-foreground">
               {step.stepNumber}
             </span>
             <span>{step.title.split("(")[0].trim()}</span>
