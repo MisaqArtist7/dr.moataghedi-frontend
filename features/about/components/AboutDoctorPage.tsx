@@ -162,14 +162,24 @@ export function AboutDoctorPage() {
       </section>
 
       {/* Credentials Card */}
-      <section className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7" aria-label="گواهینامه‌ها و افتخارات علمی">
-        <div className="flex items-center gap-2.5 text-base font-extrabold text-foreground">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
-            <GraduationCap className="size-5" aria-hidden="true" />
+      <section
+        className="mt-12 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
+        aria-label="گواهینامه‌ها و افتخارات علمی"
+      >
+        <div className="mx-auto mb-7 max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
+            <GraduationCap className="size-3.5" aria-hidden="true" />
+            <span>سوابق تحصیلی و عضویت‌های تخصصی</span>
           </span>
-          <h2>گواهینامه‌ها و افتخارات علمی</h2>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            گواهینامه‌ها و افتخارات علمی
+          </h2>
+          <p className="mt-2.5 text-xs leading-7 text-muted-foreground sm:text-sm">
+            مدارک تخصصی، عضویت در انجمن‌های معتبر جراحی پلاستیک و پیشینه علمی
+            دکتر بابک معتقدی.
+          </p>
         </div>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3.5 sm:grid-cols-2">
           {DOCTOR_CREDENTIALS.map((credential, idx) => {
             const CredentialIcon =
               CREDENTIAL_ICONS[idx % CREDENTIAL_ICONS.length];
@@ -200,13 +210,18 @@ export function AboutDoctorPage() {
 
       {/* Highlights Grid */}
       <section className="mt-12" aria-label="ویژگی‌های تخصصی دکتر معتقدی">
-        <div className="mb-6">
-          <span className="text-xs font-semibold tracking-wide text-brand">
-            رویکرد جراحی و تخصص
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
+            <Stethoscope className="size-3.5" aria-hidden="true" />
+            <span>رویکرد جراحی و تخصص</span>
           </span>
-          <h2 className="mt-1.5 text-xl font-extrabold text-foreground sm:text-2xl">
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             چرا مراجعین دکتر بابک معتقدی را انتخاب می‌کنند؟
           </h2>
+          <p className="mt-2.5 text-xs leading-7 text-muted-foreground sm:text-sm">
+            ترکیب دانش علمی روز، دقت جراحی و همراهی کامل تیم پزشکی برای رسیدن به
+            نتیجه‌ای طبیعی، متناسب و ماندگار.
+          </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
