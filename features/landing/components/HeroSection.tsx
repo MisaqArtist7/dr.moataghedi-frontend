@@ -120,7 +120,7 @@ export function HeroSection() {
             </div>
 
             {/* Compact 3-Pillar Strip */}
-            <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border bg-card px-2 py-4 text-center">
+            <div className="grid grid-cols-3 bg-card px-2 py-4 text-center">
               <div className="flex flex-col items-center gap-1.5 px-2">
                 <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
                   <Sparkles className="size-4" />
@@ -129,7 +129,7 @@ export function HeroSection() {
                   فرم طبیعی
                 </span>
               </div>
-              <div className="flex flex-col items-center gap-1.5 px-2">
+              <div className="flex flex-col items-center gap-1.5 border-x border-border px-2">
                 <span className="flex size-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/80">
                   <Wind className="size-4" />
                 </span>
