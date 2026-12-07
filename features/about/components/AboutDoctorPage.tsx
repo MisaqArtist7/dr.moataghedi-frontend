@@ -16,7 +16,36 @@ import {
   DOCTOR_HIGHLIGHTS,
 } from "@/features/landing/data/landing-content";
 
+import { cn } from "@/lib/utils";
+
 const HIGHLIGHT_ICONS = [Stethoscope, ScanFace, Award, HeartHandshake];
+
+const HIGHLIGHT_CARD_STYLES = [
+  {
+    cardHover:
+      "hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-500/15",
+    iconBox:
+      "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80 group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600",
+  },
+  {
+    cardHover:
+      "hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-500/15",
+    iconBox:
+      "bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600",
+  },
+  {
+    cardHover:
+      "hover:border-amber-300 hover:shadow-lg hover:shadow-amber-500/15",
+    iconBox:
+      "bg-amber-50 text-amber-600 ring-1 ring-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500",
+  },
+  {
+    cardHover:
+      "hover:border-rose-300 hover:shadow-lg hover:shadow-rose-500/15",
+    iconBox:
+      "bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 group-hover:bg-rose-600 group-hover:text-white group-hover:ring-rose-600",
+  },
+];
 
 export function AboutDoctorPage() {
   return (
@@ -144,13 +173,23 @@ export function AboutDoctorPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           {DOCTOR_HIGHLIGHTS.map((item, idx) => {
             const Icon = HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
+            const cardStyle =
+              HIGHLIGHT_CARD_STYLES[idx % HIGHLIGHT_CARD_STYLES.length];
             return (
               <div
                 key={item.title}
-                className="rounded-3xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-brand/45"
+                className={cn(
+                  "group rounded-3xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5",
+                  cardStyle.cardHover
+                )}
               >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                  <Icon className="size-5" aria-hidden="true" />
+                <span
+                  className={cn(
+                    "flex size-14 items-center justify-center rounded-2xl transition-colors duration-200",
+                    cardStyle.iconBox
+                  )}
+                >
+                  <Icon className="size-7" aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 text-base font-bold text-foreground">
                   {item.title}
