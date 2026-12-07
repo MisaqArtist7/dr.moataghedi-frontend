@@ -5,11 +5,8 @@ import {
   Award,
   CalendarCheck2,
   CheckCircle2,
-  Clock,
   GraduationCap,
   HeartHandshake,
-  MapPin,
-  Phone,
   ScanFace,
   Stethoscope,
 } from "lucide-react";
@@ -18,11 +15,6 @@ import {
   DOCTOR_CREDENTIALS,
   DOCTOR_HIGHLIGHTS,
 } from "@/features/landing/data/landing-content";
-import {
-  CLINIC_PHONES,
-  CLINIC_SCHEDULE,
-  SITE_INFO,
-} from "@/lib/site-config";
 
 const HIGHLIGHT_ICONS = [Stethoscope, ScanFace, Award, HeartHandshake];
 
@@ -169,87 +161,6 @@ export function AboutDoctorPage() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* Clinic Schedule & Location */}
-      <section className="mt-12 grid gap-6 lg:grid-cols-12" aria-label="اطلاعات مطب">
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm lg:col-span-7">
-          <h2 className="text-lg font-extrabold text-foreground">
-            نشانی و راه‌های ارتباطی مطب
-          </h2>
-          <p className="mt-2 flex items-start gap-2 text-sm leading-7 text-muted-foreground">
-            <MapPin className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
-            <span>{SITE_INFO.address}</span>
-          </p>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            {CLINIC_PHONES.map((phone) => (
-              <a
-                key={phone.href}
-                href={phone.href}
-                className="flex flex-col gap-1 rounded-2xl border border-border/80 bg-secondary/40 px-4 py-3 transition-colors hover:border-brand/50"
-              >
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  {phone.label}
-                </span>
-                <span
-                  dir="ltr"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground"
-                >
-                  <Phone className="size-3.5 text-brand" aria-hidden="true" />
-                  <span>{phone.display}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <a
-              href={SITE_INFO.googleMapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-brand/50 hover:text-brand"
-            >
-              مسیریابی گوگل‌مپ
-            </a>
-            <a
-              href={SITE_INFO.neshanUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-brand/50 hover:text-brand"
-            >
-              مسیریابی نشان
-            </a>
-            <a
-              href={SITE_INFO.baladUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-9 items-center rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-brand/50 hover:text-brand"
-            >
-              مسیریابی بلد
-            </a>
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm lg:col-span-5">
-          <div className="flex items-center gap-2">
-            <Clock className="size-5 text-brand" aria-hidden="true" />
-            <h2 className="text-lg font-extrabold text-foreground">
-              ساعات کاری مطب
-            </h2>
-          </div>
-          <ul className="mt-4 divide-y divide-border/70">
-            {CLINIC_SCHEDULE.map((item) => (
-              <li
-                key={item.day}
-                className="flex items-center justify-between py-2.5 text-xs sm:text-sm"
-              >
-                <span className="font-semibold text-foreground">{item.day}</span>
-                <span className="text-muted-foreground">{item.hours}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
