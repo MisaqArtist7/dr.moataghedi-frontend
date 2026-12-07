@@ -1,9 +1,22 @@
 import { apiClient } from "@/lib/api-client";
+import { env } from "@/lib/env";
 import { NOSE_TYPE_LABELS, type NoseType } from "@/types/api.types";
 import type {
   GalleryCaseItem,
   GalleryCategoryOption,
 } from "../types/gallery.types";
+
+const BACKEND_ORIGIN = env.apiUrl.replace(/\/api\/v1\/?$/, "");
+
+export function resolveGalleryImageUrl(url?: string | null): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/uploads/")) {
+    return `${BACKEND_ORIGIN}${trimmed}`;
+  }
+  return trimmed;
+}
 
 export interface BackendGalleryCategory {
   id: string;
@@ -19,6 +32,7 @@ export interface BackendGalleryItem {
   title: string;
   summary: string;
   description?: string | null;
+  categoryId: string;
   noseType?: NoseType | null;
   postOpDuration?: string | null;
   beforeImageUrl: string;
@@ -27,6 +41,10 @@ export interface BackendGalleryItem {
   afterImageUrl?: string | null;
   afterImageAlt?: string | null;
   afterLabel?: string | null;
+  isFeatured?: boolean;
+  isPublished?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
   category?: {
     id: string;
     name: string;
@@ -34,12 +52,33 @@ export interface BackendGalleryItem {
   } | null;
 }
 
+export interface CreateGalleryItemPayload {
+  title: string;
+  summary: string;
+  description?: string | null;
+  categoryId: string;
+  noseType?: NoseType | null;
+  postOpDuration?: string | null;
+  beforeImageUrl: string;
+  beforeLabel?: string;
+  afterImageUrl?: string | null;
+  afterLabel?: string;
+  isFeatured?: boolean;
+  isPublished?: boolean;
+  sortOrder?: number;
+}
+
+export type UpdateGalleryItemPayload = Partial<CreateGalleryItemPayload>;
+
 export function mapBackendGalleryItem(item: BackendGalleryItem): GalleryCaseItem {
   const categorySlug = item.category?.slug || "natural";
   const categoryLabel = item.category?.name || "نمونه کار";
   const noseTypeLabel = item.noseType
     ? NOSE_TYPE_LABELS[item.noseType]
     : "رینوپلاستی";
+
+  const beforeUrl = resolveGalleryImageUrl(item.beforeImageUrl);
+  const afterUrl = resolveGalleryImageUrl(item.afterImageUrl);
 
   return {
     id: item.id,
@@ -49,9 +88,9 @@ export function mapBackendGalleryItem(item: BackendGalleryItem): GalleryCaseItem
     noseType: noseTypeLabel,
     postOpTime: item.postOpDuration || "نتیجه پس از عمل",
     summary: item.summary,
-    beforeImage: item.afterImageUrl ? item.beforeImageUrl : null,
-    afterImage: item.afterImageUrl ?? null,
-    combinedImage: !item.afterImageUrl ? item.beforeImageUrl : null,
+    beforeImage: afterUrl ? beforeUrl : null,
+    afterImage: afterUrl,
+    combinedImage: !afterUrl ? beforeUrl : null,
     beforeLabel: item.beforeLabel ?? undefined,
     afterLabel: item.afterLabel ?? undefined,
   };
@@ -98,4 +137,76 @@ export async function fetchGalleryItems(params?: {
   );
 
   return res.data.map(mapBackendGalleryItem);
+}
+
+// ---- Staff / Admin Gallery APIs ----
+
+export async function fetchAdminGalleryCategories(): Promise<
+  BackendGalleryCategory[]
+> {
+  const res = await apiClient.get<BackendGalleryCategory[]>(
+    "/gallery/categories/admin"
+  );
+  return res.data;
+}
+
+export async function createGalleryCategory(payload: {
+  name: string;
+  sortOrder?: number;
+  isActive?: boolean;
+}): Promise<BackendGalleryCategory> {
+  const res = await apiClient.post<BackendGalleryCategory>(
+    "/gallery/categories",
+    payload
+  );
+  return res.data;
+}
+
+export async function deleteGalleryCategory(id: string): Promise<void> {
+  await apiClient.delete(`/gallery/categories/${id}`);
+}
+
+export async function fetchAdminGalleryItems(params?: {
+  page?: number;
+  limit?: number;
+}): Promise<BackendGalleryItem[]> {
+  const search = new URLSearchParams();
+  search.set("page", String(params?.page ?? 1));
+  search.set("limit", String(params?.limit ?? 50));
+  const res = await apiClient.get<BackendGalleryItem[]>(
+    `/gallery/admin/list?${search.toString()}`
+  );
+  return res.data;
+}
+
+export async function uploadGalleryImage(
+  dataUrl: string
+): Promise<{ url: string; size: number }> {
+  const res = await apiClient.post<{ url: string; size: number }>(
+    "/gallery/upload",
+    { dataUrl }
+  );
+  return res.data;
+}
+
+export async function createGalleryItem(
+  payload: CreateGalleryItemPayload
+): Promise<BackendGalleryItem> {
+  const res = await apiClient.post<BackendGalleryItem>("/gallery", payload);
+  return res.data;
+}
+
+export async function updateGalleryItem(
+  id: string,
+  payload: UpdateGalleryItemPayload
+): Promise<BackendGalleryItem> {
+  const res = await apiClient.patch<BackendGalleryItem>(
+    `/gallery/${id}`,
+    payload
+  );
+  return res.data;
+}
+
+export async function deleteGalleryItem(id: string): Promise<void> {
+  await apiClient.delete(`/gallery/${id}`);
 }
