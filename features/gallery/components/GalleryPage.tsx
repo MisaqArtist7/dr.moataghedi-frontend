@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Camera, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GalleryGrid } from "./GalleryGrid";
@@ -10,8 +10,9 @@ export function GalleryPage() {
       {/* Page Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
-          <span className="inline-flex items-center rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1 text-xs font-semibold text-primary">
-            نمونه نتایج واقعی کلینیک دکتر معتقدی
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-3.5 py-1 text-xs font-semibold text-primary">
+            <Camera className="size-3.5 text-brand" />
+            <span>آرشیو تخصصی جراحی‌های کلینیک دکتر معتقدی</span>
           </span>
           <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-4xl">
             گالری <span className="text-brand">قبل و بعد</span> جراحی زیبایی
