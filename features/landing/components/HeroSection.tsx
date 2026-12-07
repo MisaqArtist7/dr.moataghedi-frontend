@@ -15,7 +15,7 @@ import { HeroTypewriterHeadline } from "./HeroTypewriterHeadline";
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden pb-18 pt-10 sm:pb-24 sm:pt-16 lg:pt-20">
+    <section className="relative overflow-hidden pb-18 pt-8 sm:pb-24 sm:pt-14 lg:pt-18">
       {/* Subtle brand-tinted ambient glow using CSS variables */}
       <div
         aria-hidden="true"
