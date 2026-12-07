@@ -171,6 +171,19 @@
   animation: assistant-float 3s ease-in-out infinite;
 }
 
+@keyframes marquee-ltr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-ltr {
+  animation: marquee-ltr 55s linear infinite;
+}
+
 .animate-assistant-float:hover {
   animation-play-state: paused;
 }
