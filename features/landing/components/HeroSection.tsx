@@ -11,6 +11,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CLINIC_INFO, HERO_STATS } from "../data/landing-content";
+import { HeroTypewriterHeadline } from "./HeroTypewriterHeadline";
 
 export function HeroSection() {
   return (
@@ -31,13 +32,7 @@ export function HeroSection() {
             </span>
           </div>
 
-          <h1 className="mt-6 text-3xl font-extrabold leading-[1.35] tracking-tight text-foreground sm:text-4xl lg:text-5xl lg:leading-[1.28]">
-            جراحی زیبایی بینی با تکیه بر{" "}
-            <span className="text-brand underline decoration-brand-bright/50 decoration-2 underline-offset-8">
-              تناسب طبیعی چهره
-            </span>{" "}
-            و تنفس سالم
-          </h1>
+          <HeroTypewriterHeadline />
 
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
             {CLINIC_INFO.doctorName}، {CLINIC_INFO.specialty} و عضو انجمن
