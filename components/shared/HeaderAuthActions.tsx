@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Bot,
   CalendarCheck2,
   ChevronDown,
+  ChevronLeft,
   LayoutDashboard,
   LogIn,
   LogOut,
+  MessageSquareText,
   ShieldCheck,
+  UserCog,
   UserRound,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -88,50 +92,169 @@ export function HeaderAuthActions() {
             <div
               role="menu"
               aria-label="منوی حساب کاربری"
-              className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-xl shadow-primary/10"
+              className="absolute left-0 top-full z-50 mt-2.5 w-72 overflow-hidden rounded-3xl border border-border/80 bg-card/95 p-2 shadow-2xl shadow-primary/15 backdrop-blur-xl"
             >
               {/* User Summary Header */}
-              <div className="border-b border-border px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-sm font-bold text-foreground">
-                    {user.fullName || "کاربر کلینیک"}
-                  </p>
-                  <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
-                    {ROLE_LABELS[user.role]}
+              <div className="relative overflow-hidden rounded-2xl bg-primary p-3.5 text-primary-foreground">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full bg-brand-bright/25 blur-2xl"
+                />
+                <div className="relative flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-sm font-extrabold text-brand-bright ring-1 ring-brand-bright/35">
+                    {(user.fullName || "ک").trim().charAt(0)}
                   </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-bold text-primary-foreground">
+                        {user.fullName || "کاربر کلینیک"}
+                      </p>
+                      <span className="shrink-0 rounded-full border border-brand-bright/30 bg-brand/25 px-2 py-0.5 text-[10px] font-semibold text-brand-bright">
+                        {ROLE_LABELS[user.role]}
+                      </span>
+                    </div>
+                    <p
+                      dir="ltr"
+                      className="mt-0.5 text-right text-xs text-primary-foreground/75"
+                    >
+                      {user.phone}
+                    </p>
+                  </div>
                 </div>
-                <p
-                  dir="ltr"
-                  className="mt-0.5 text-right text-xs text-muted-foreground"
-                >
-                  {user.phone}
-                </p>
               </div>
 
               {/* Menu Links */}
-              <div className="mt-1 space-y-1">
+              <div className="mt-2 space-y-1">
                 <Link
                   href={panelHref}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
+                  className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
                 >
-                  <LayoutDashboard className="size-4 text-brand" />
-                  <span>{panelLabel}</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+                      <LayoutDashboard className="size-4" />
+                    </span>
+                    <span>{panelLabel}</span>
+                  </span>
+                  <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-brand" />
                 </Link>
 
-                {user.role === "SUPER_ADMIN" ? (
-                  <Link
-                    href="/secretary"
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted hover:text-brand"
-                  >
-                    <ShieldCheck className="size-4 text-brand" />
-                    <span>پنل منشی مطب</span>
-                  </Link>
-                ) : null}
+                {!staff ? (
+                  <>
+                    <Link
+                      href="/dashboard/consultations"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                          <CalendarCheck2 className="size-4" />
+                        </span>
+                        <span>نوبت‌های من</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-emerald-600" />
+                    </Link>
 
+                    <Link
+                      href="/dashboard/tickets"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                          <MessageSquareText className="size-4" />
+                        </span>
+                        <span>تیکت‌ها و پشتیبانی</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-indigo-600" />
+                    </Link>
+
+                    <Link
+                      href="/dashboard/profile"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
+                          <UserCog className="size-4" />
+                        </span>
+                        <span>اطلاعات من</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
+                    </Link>
+
+                    <Link
+                      href="/assistant"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 transition-colors group-hover:bg-sky-600 group-hover:text-white">
+                          <Bot className="size-4" />
+                        </span>
+                        <span>دستیار هوشمند</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-sky-600" />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/admin/consultations"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                          <CalendarCheck2 className="size-4" />
+                        </span>
+                        <span>مدیریت نوبت‌ها</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-emerald-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/tickets"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                          <MessageSquareText className="size-4" />
+                        </span>
+                        <span>مدیریت تیکت‌ها</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-indigo-600" />
+                    </Link>
+
+                    {user.role === "SUPER_ADMIN" ? (
+                      <Link
+                        href="/secretary"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
+                            <ShieldCheck className="size-4" />
+                          </span>
+                          <span>پنل منشی مطب</span>
+                        </span>
+                        <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
+                      </Link>
+                    ) : null}
+                  </>
+                )}
+              </div>
+
+              <div className="mt-2 border-t border-border/80 pt-1.5">
                 <button
                   type="button"
                   role="menuitem"
@@ -139,9 +262,11 @@ export function HeaderAuthActions() {
                     setMenuOpen(false);
                     void logout();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
+                  className="group flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-2.5 py-2 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
                 >
-                  <LogOut className="size-4" />
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-destructive/10 text-destructive transition-colors group-hover:bg-destructive group-hover:text-white">
+                    <LogOut className="size-4" />
+                  </span>
                   <span>خروج از سیستم</span>
                 </button>
               </div>
