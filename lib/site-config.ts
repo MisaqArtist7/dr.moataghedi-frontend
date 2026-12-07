@@ -77,7 +77,7 @@ export const CLINIC_SCHEDULE: ScheduleDay[] = [
 
 export const SITE_NAV_ITEMS: SiteNavItem[] = [
   { label: "صفحه اصلی", href: "/", icon: "home" },
-  { label: "درباره دکتر معتقدی", href: "/#about", icon: "about" },
+  { label: "درباره دکتر معتقدی", href: "/about", icon: "about" },
   { label: "مراحل عمل", href: "/process", icon: "process" },
   { label: "گالری", href: "/gallery", icon: "gallery" },
   { label: "سوالات متداول", href: "/care-guide", icon: "faq" },
