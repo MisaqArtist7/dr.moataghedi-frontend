@@ -1,13 +1,38 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Images, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { GALLERY_CASES } from "@/features/gallery";
+import {
+  fetchGalleryItems,
+  GALLERY_CASES,
+  type GalleryCaseItem,
+} from "@/features/gallery";
 import { cn } from "@/lib/utils";
 
-const LATEST_GALLERY_ITEMS = GALLERY_CASES.slice(-6).reverse();
+const FALLBACK_GALLERY_ITEMS = GALLERY_CASES.slice(-6).reverse();
 
 export function FeaturedGallerySection() {
+  const [items, setItems] = useState<GalleryCaseItem[]>(FALLBACK_GALLERY_ITEMS);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchGalleryItems({ page: 1, limit: 6 })
+      .then((remoteItems) => {
+        if (!cancelled && remoteItems.length > 0) {
+          setItems(remoteItems.slice(0, 6));
+        }
+      })
+      .catch(() => {
+        // Keep local showcase fallback when backend is offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section className="overflow-hidden border-t border-border/80 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
@@ -45,66 +70,75 @@ export function FeaturedGallerySection() {
               aria-hidden={groupIndex === 1 ? true : undefined}
               className="flex shrink-0 gap-6 pr-6"
             >
-              {LATEST_GALLERY_ITEMS.map((item) => (
-                <Link
-                  key={`${groupIndex}-${item.id}`}
-                  href="/gallery"
-                  dir="rtl"
-                  tabIndex={groupIndex === 1 ? -1 : undefined}
-                  className="group w-[300px] shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-primary/10 sm:w-[350px]"
-                >
-                  {item.combinedImage ? (
-                    <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
-                      <Image
-                        src={item.combinedImage}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 640px) 300px, 350px"
-                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
-                        قبل و بعد
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="grid aspect-[4/3] grid-cols-2 divide-x divide-x-reverse divide-border overflow-hidden bg-secondary">
-                      <div className="relative overflow-hidden">
+              {items.map((item) => {
+                const combinedSrc = item.combinedImage;
+                const beforeSrc = item.beforeImage ?? "/gallery/3.jpeg";
+                const afterSrc = item.afterImage ?? "/gallery/4.jpeg";
+
+                return (
+                  <Link
+                    key={`${groupIndex}-${item.id}`}
+                    href="/gallery"
+                    dir="rtl"
+                    tabIndex={groupIndex === 1 ? -1 : undefined}
+                    className="group w-[300px] shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-primary/10 sm:w-[350px]"
+                  >
+                    {combinedSrc ? (
+                      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
                         <Image
-                          src={item.beforeImage ?? "/gallery/3.jpeg"}
-                          alt={`قبل از عمل — ${item.title}`}
+                          src={combinedSrc}
+                          alt={item.title}
                           fill
-                          sizes="(max-width: 640px) 150px, 175px"
+                          unoptimized={combinedSrc.startsWith("http")}
+                          sizes="(max-width: 640px) 300px, 350px"
                           className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         />
                         <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
-                          {item.beforeLabel ?? "قبل"}
+                          قبل و بعد
                         </span>
                       </div>
-                      <div className="relative overflow-hidden">
-                        <Image
-                          src={item.afterImage ?? "/gallery/4.jpeg"}
-                          alt={`بعد از عمل — ${item.title}`}
-                          fill
-                          sizes="(max-width: 640px) 150px, 175px"
-                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute left-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
-                          {item.afterLabel ?? "بعد"}
-                        </span>
+                    ) : (
+                      <div className="grid aspect-[4/3] grid-cols-2 divide-x divide-x-reverse divide-border overflow-hidden bg-secondary">
+                        <div className="relative overflow-hidden">
+                          <Image
+                            src={beforeSrc}
+                            alt={`قبل از عمل — ${item.title}`}
+                            fill
+                            unoptimized={beforeSrc.startsWith("http")}
+                            sizes="(max-width: 640px) 150px, 175px"
+                            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
+                            {item.beforeLabel ?? "قبل"}
+                          </span>
+                        </div>
+                        <div className="relative overflow-hidden">
+                          <Image
+                            src={afterSrc}
+                            alt={`بعد از عمل — ${item.title}`}
+                            fill
+                            unoptimized={afterSrc.startsWith("http")}
+                            sizes="(max-width: 640px) 150px, 175px"
+                            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute left-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
+                            {item.afterLabel ?? "بعد"}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <div className="flex items-center justify-between gap-3 px-5 py-4">
-                    <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-brand">
-                      {item.title}
-                    </h3>
-                    <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                      {item.noseType}
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                    <div className="flex items-center justify-between gap-3 px-5 py-4">
+                      <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-brand">
+                        {item.title}
+                      </h3>
+                      <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                        {item.noseType}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           ))}
         </div>
