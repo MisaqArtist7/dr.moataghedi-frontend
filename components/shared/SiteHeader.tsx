@@ -31,7 +31,7 @@ export function SiteHeader() {
           : "border-b border-border/80 bg-card/95 shadow-xs shadow-primary/5 backdrop-blur-md"
       )}
     >
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
         {/* Brand Logo (auto switches between logo.png and logo-white.png in dark mode) */}
         <Link
           href="/"
