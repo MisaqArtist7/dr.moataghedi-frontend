@@ -21,7 +21,11 @@ import {
   type ConsultationRecord,
 } from "@/features/consultations";
 import { ApiError } from "@/lib/api-client";
-import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
+import { markAllNotificationsAsRead } from "@/features/panel/services/panel.service";
+import {
+  emitNotificationsChanged,
+  usePanelLiveSync,
+} from "@/features/panel/utils/live-sync";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -77,6 +81,7 @@ function PatientConsultationsContent() {
         prev.map((item) => (item.id === id ? updated : item))
       );
       setConfirmCancelId(null);
+      emitNotificationsChanged();
     } catch (err) {
       setCancelError(
         err instanceof ApiError
@@ -103,6 +108,15 @@ function PatientConsultationsContent() {
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
+    // Seeing the consultations page automatically clears unread visit notifications
+    markAllNotificationsAsRead()
+      .then((res) => {
+        if (res.updatedCount > 0) {
+          emitNotificationsChanged();
+        }
+      })
+      .catch(() => undefined);
+
     getMyConsultations()
       .then((items) => {
         if (!cancelled) setConsultations(items);

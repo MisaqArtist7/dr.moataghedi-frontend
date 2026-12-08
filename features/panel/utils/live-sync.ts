@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 const PANEL_LIVE_UPDATE_EVENT = "dr-moataghedi:panel-live-update";
+const NOTIFICATIONS_CHANGED_EVENT = "dr-moataghedi:notifications-changed";
 
 /**
  * Broadcasts a real-time sync signal to all mounted panel views (sidebar badges,
@@ -10,6 +11,30 @@ const PANEL_LIVE_UPDATE_EVENT = "dr-moataghedi:panel-live-update";
 export function emitPanelLiveUpdate(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(PANEL_LIVE_UPDATE_EVENT));
+}
+
+/**
+ * Broadcasts that notifications were read/cleared so the bell and sidebar badges
+ * immediately sync without waiting for the next polling cycle.
+ */
+export function emitNotificationsChanged(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_CHANGED_EVENT));
+}
+
+export function useNotificationsChanged(onChanged: () => void): void {
+  const callbackRef = useRef(onChanged);
+  useEffect(() => {
+    callbackRef.current = onChanged;
+  }, [onChanged]);
+
+  useEffect(() => {
+    const handler = () => callbackRef.current();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, handler);
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, handler);
+    };
+  }, []);
 }
 
 /**

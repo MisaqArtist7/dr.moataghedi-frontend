@@ -33,7 +33,10 @@ import {
   fetchMyNotifications,
 } from "../services/panel.service";
 import { countNewUsers, markUsersSeen } from "../utils/seen-users";
-import { usePanelLiveSync } from "../utils/live-sync";
+import {
+  useNotificationsChanged,
+  usePanelLiveSync,
+} from "../utils/live-sync";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
 
 interface PanelNavLink {
@@ -268,6 +271,9 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   }, [user, pathname]);
 
   usePanelLiveSync(refreshSidebarBadges, { enabled: Boolean(user) });
+  useNotificationsChanged(() => {
+    if (user) void refreshSidebarBadges();
+  });
 
   const navLinks = getPanelNavLinks(user?.role);
   const pageMeta = getPageMeta(pathname);

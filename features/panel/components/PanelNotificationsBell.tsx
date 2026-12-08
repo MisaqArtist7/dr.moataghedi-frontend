@@ -13,7 +13,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import { isStaffRole, useAuth } from "@/features/auth";
-import { getMyConsultations } from "@/features/consultations";
 import { fetchAllTickets, fetchMyTickets } from "@/features/support";
 import { cn } from "@/lib/utils";
 import {
@@ -28,7 +27,11 @@ import {
   setNotificationSoundMuted,
   unlockNotificationAudio,
 } from "../utils/notification-sound";
-import { emitPanelLiveUpdate } from "../utils/live-sync";
+import {
+  emitNotificationsChanged,
+  emitPanelLiveUpdate,
+  useNotificationsChanged,
+} from "../utils/live-sync";
 
 interface PanelNotificationItem {
   id: string;
@@ -112,9 +115,8 @@ export function PanelNotificationsBell() {
           badgeCount += pendingConsultsCount;
         }
       } else {
-        const [ticketsRes, myConsults, myNotifsRes] = await Promise.all([
+        const [ticketsRes, myNotifsRes] = await Promise.all([
           fetchMyTickets({ limit: 30 }).catch(() => ({ data: [] })),
-          getMyConsultations().catch(() => []),
           fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
             data: [],
             meta: undefined,
@@ -122,9 +124,7 @@ export function PanelNotificationsBell() {
         ]);
 
         const unreadNotifs = myNotifsRes.data;
-        const notifConsultationIds = new Set<string>();
         for (const n of unreadNotifs.slice(0, 5)) {
-          if (n.consultationId) notifConsultationIds.add(n.consultationId);
           nextItems.push({
             id: `notif-${n.id}`,
             notificationId: n.id,
@@ -149,20 +149,6 @@ export function PanelNotificationsBell() {
           });
         }
         badgeCount += answeredTickets.length;
-
-        const confirmedConsults = myConsults.filter(
-          (c) => c.status === "CONFIRMED" && !notifConsultationIds.has(c.id)
-        );
-        for (const c of confirmedConsults.slice(0, 3)) {
-          nextItems.push({
-            id: `cn-${c.id}`,
-            kind: "consultation",
-            title: "نوبت مشاوره شما تایید شد",
-            subtitle: c.clinicMessage || `کد پیگیری ${c.trackingCode}`,
-            href: "/dashboard/consultations",
-          });
-        }
-        badgeCount += confirmedConsults.length;
       }
 
       if (!cancelled) {
@@ -209,13 +195,27 @@ export function PanelNotificationsBell() {
     window.addEventListener("focus", handleVisibilityOrFocus);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
+    const handleNotifSync = () => {
+      void loadNotifications();
+    };
+    window.addEventListener(
+      "dr-moataghedi:notifications-changed",
+      handleNotifSync
+    );
+
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
       window.removeEventListener("focus", handleVisibilityOrFocus);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener(
+        "dr-moataghedi:notifications-changed",
+        handleNotifSync
+      );
     };
   }, [user]);
+
+  useNotificationsChanged(() => undefined);
 
   useEffect(() => {
     if (!open) return;
@@ -236,6 +236,7 @@ export function PanelNotificationsBell() {
       await markNotificationAsRead(item.notificationId);
       setItems((prev) => prev.filter((i) => i.id !== item.id));
       setTotalBadgeCount((prev) => Math.max(0, prev - 1));
+      emitNotificationsChanged();
     } catch {
       // ignore
     }
@@ -246,6 +247,7 @@ export function PanelNotificationsBell() {
       const res = await markAllNotificationsAsRead();
       setItems((prev) => prev.filter((i) => !i.notificationId));
       setTotalBadgeCount((prev) => Math.max(0, prev - res.updatedCount));
+      emitNotificationsChanged();
     } catch {
       // ignore
     }
