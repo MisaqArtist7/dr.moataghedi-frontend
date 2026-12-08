@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   CalendarCheck2,
   CalendarClock,
+  Check,
   CheckCircle2,
   Clock,
   Hash,
@@ -698,6 +699,32 @@ export function StaffConsultationsView() {
                             <span>حذف</span>
                           </button>
                         ) : null}
+                      </>
+                    ) : item.status === "PENDING" ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            requestStatusChange(item.id, "CONFIRMED")
+                          }
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          <Check className="size-4" />
+                          <span>تایید درخواست</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            requestStatusChange(item.id, "CANCELLED")
+                          }
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 text-xs font-bold text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-100 disabled:opacity-50"
+                        >
+                          <X className="size-4" />
+                          <span>رد و لغو</span>
+                        </button>
                       </>
                     ) : item.status === "CANCELLED" ? (
                       <>
