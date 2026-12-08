@@ -65,3 +65,15 @@
   - Added `/admin/gallery` (`app/(panel)/admin/gallery/page.tsx`) rendering `StaffGalleryPage` / `StaffGalleryView` (accessible to both `SUPER_ADMIN` and `SECRETARY` via `PanelShell`).
   - Supports category/label creation & deletion, dual-photo (before/after) or single combined photo direct file upload with preview, `title`, `postOpDuration`, `noseType`, `summary`, `isPublished`, `isFeatured`, `sortOrder`, edit, publish toggle, and delete confirmation modal.
   - Connected homepage `FeaturedGallerySection` to live `fetchGalleryItems({ page: 1, limit: 6 })` with graceful fallback.
+
+### Update: Patient Reviews & Satisfaction Survey System (`/admin/reviews` & Homepage) (`2026-12-08`)
+- **Backend (`dr.moataghedi-backend`):**
+  - Added `PatientReview` model and `ReviewStatus` enum (`PENDING`, `APPROVED`, `REJECTED`) in `prisma/schema.prisma` and applied migration `add_patient_reviews`.
+  - Implemented `src/reviews/` (`reviews.module.ts`, `reviews.controller.ts`, `reviews.service.ts`, `reviews.schemas.ts`, `reviews.service.spec.ts`) registered in `AppModule`.
+  - Public endpoints: `GET /api/v1/reviews` (approved reviews + summary stats without exposing `phone`), `GET /api/v1/reviews/summary`, and `POST /api/v1/reviews` (saves as `PENDING` with optional `userId` link).
+  - Staff endpoints (`SUPER_ADMIN`, `SECRETARY`): `GET /api/v1/reviews/admin`, `POST /api/v1/reviews/admin`, `PATCH /api/v1/reviews/admin/:id`, `DELETE /api/v1/reviews/admin/:id`.
+  - Seeded 3 initial approved reviews in `prisma/seed.mjs`.
+- **Frontend (`dr.moataghedi-frontend`):**
+  - Added Feature-Based module `features/reviews/` (`types/reviews.types.ts`, `services/reviews.service.ts`, `components/ReviewSubmissionModal.tsx`, `index.ts`).
+  - Updated homepage `TestimonialsSection.tsx` to load live approved reviews and satisfaction stats (`averageRating`, `totalApproved`, `recommendPercentage`) with graceful fallback, display clinic replies, and provide a «ثبت نظر و تجربه شما» modal form.
+  - Added `/admin/reviews` (`app/(panel)/admin/reviews/page.tsx`) rendering `StaffReviewsPage` / `StaffReviewsView` with status filters, search, approve/reject, featured toggle, inline clinic reply editor, manual review creation, and delete.
