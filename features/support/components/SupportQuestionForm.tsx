@@ -507,13 +507,18 @@ export function SupportQuestionForm() {
         <Button
           type="submit"
           size="lg"
-          disabled={isSubmitting}
+          disabled={isSubmitting || streamingField !== null}
           className="h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-sm"
         >
           {isSubmitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
               <span>در حال ثبت تیکت...</span>
+            </>
+          ) : streamingField !== null ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              <span>در حال تکمیل خودکار فرم...</span>
             </>
           ) : (
             <>
