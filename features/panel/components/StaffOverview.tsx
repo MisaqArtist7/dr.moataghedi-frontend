@@ -30,6 +30,7 @@ import {
   fetchAllUsers,
   type StaffConsultationItem,
 } from "../services/panel.service";
+import { countNewUsers } from "../utils/seen-users";
 
 interface StaffOverviewProps {
   mode: "admin" | "secretary";
@@ -101,6 +102,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
   const pendingConsultations = consultations.filter(
     (c) => c.status === "PENDING"
   );
+  const newUsersCount = countNewUsers(users);
 
   return (
     <div className="space-y-6">
@@ -221,10 +223,10 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
         <Link
           href="/admin/consultations"
           className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
             pendingConsultations.length > 0
-              ? "border-r-brand"
-              : "border-r-status-completed"
+              ? "animate-ticket-alert border-brand/40 border-r-brand ring-2 ring-brand/30 shadow-lg shadow-brand/10 motion-reduce:animate-none"
+              : "border-border border-r-status-completed"
           )}
         >
           <div>
@@ -233,19 +235,29 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
                 <CalendarClock className="size-6" />
               </span>
 
-              <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-extrabold text-primary">
-                {pendingConsultations.length} در انتظار بررسی
-              </span>
+              {pendingConsultations.length > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/35 bg-brand-soft px-3 py-1 text-xs font-extrabold text-brand">
+                  <span className="size-2 animate-pulse rounded-full bg-brand" />
+                  <span>
+                    {pendingConsultations.length.toLocaleString("fa-IR")} در
+                    انتظار بررسی
+                  </span>
+                </span>
+              ) : (
+                <span className="rounded-full bg-status-completed-soft px-3 py-1 text-xs font-bold text-status-completed">
+                  همه بررسی شدند
+                </span>
+              )}
             </div>
 
             <h2 className="mt-5 text-base font-extrabold text-foreground">
               {pendingConsultations.length > 0
-                ? `${pendingConsultations.length} نوبت مشاوره منتظر تایید است`
+                ? `${pendingConsultations.length.toLocaleString("fa-IR")} نوبت مشاوره منتظر تایید است`
                 : "همه نوبت‌های مشاوره بررسی شده‌اند"}
             </h2>
             <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
-              مجموع {consultations.length} درخواست مشاوره حضوری و آنلاین ثبت‌شده
-              در سیستم.
+              مجموع {consultations.length.toLocaleString("fa-IR")} درخواست
+              مشاوره حضوری و آنلاین ثبت‌شده در سیستم.
             </p>
           </div>
 
@@ -258,29 +270,60 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
         {/* Shortcut 3: Users & Roles */}
         <Link
           href="/admin/users"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border border-r-4 border-r-primary bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10"
+          className={cn(
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
+            newUsersCount > 0
+              ? "animate-ticket-alert border-indigo-400/50 border-r-indigo-600 ring-2 ring-indigo-500/30 shadow-lg shadow-indigo-500/10 motion-reduce:animate-none"
+              : "border-border border-r-primary"
+          )}
         >
           <div>
             <div className="flex items-start justify-between gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
+              <span
+                className={cn(
+                  "flex size-12 items-center justify-center rounded-2xl",
+                  newUsersCount > 0
+                    ? "bg-indigo-50 text-indigo-600"
+                    : "bg-secondary text-primary"
+                )}
+              >
                 <Users className="size-6" />
               </span>
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold text-primary">
-                {users.length} کاربر
-              </span>
+
+              {newUsersCount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-extrabold text-indigo-700">
+                  <span className="size-2 animate-pulse rounded-full bg-indigo-600" />
+                  <span>
+                    {newUsersCount.toLocaleString("fa-IR")} کاربر جدید
+                  </span>
+                </span>
+              ) : (
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold text-primary">
+                  {users.length.toLocaleString("fa-IR")} کاربر
+                </span>
+              )}
             </div>
 
             <h2 className="mt-5 text-base font-extrabold text-foreground">
-              {isAdmin ? "مدیریت کاربران و نقش‌ها" : "لیست کاربران کلینیک"}
+              {newUsersCount > 0
+                ? `${newUsersCount.toLocaleString("fa-IR")} کاربر جدید ثبت‌نام کرده است`
+                : isAdmin
+                  ? "مدیریت کاربران و نقش‌ها"
+                  : "لیست کاربران کلینیک"}
             </h2>
             <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
               {isAdmin
-                ? "مشاهده مراجعین، تغییر نقش دسترسی (ادمین / منشی / مراجع) و مدیریت وضعیت حساب‌ها."
-                : "مشاهده اطلاعات مراجعین ثبت‌نام‌شده در سامانه کلینیک."}
+                ? `مجموع ${users.length.toLocaleString("fa-IR")} کاربر • مشاهده مراجعین، تغییر نقش دسترسی و مدیریت وضعیت حساب‌ها.`
+                : `مجموع ${users.length.toLocaleString("fa-IR")} کاربر • مشاهده اطلاعات مراجعین ثبت‌نام‌شده در سامانه کلینیک.`}
             </p>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-brand">
+          <div
+            className={cn(
+              "mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold",
+              newUsersCount > 0 ? "text-indigo-700" : "text-brand"
+            )}
+          >
             <span>مشاهده لیست کاربران</span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>

@@ -23,8 +23,15 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth";
 import { getMyConsultations } from "@/features/consultations";
+import { fetchAdminReviews } from "@/features/reviews";
+import { fetchAllTickets, fetchMyTickets } from "@/features/support";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import {
+  fetchAllConsultations,
+  fetchAllUsers,
+} from "../services/panel.service";
+import { countNewUsers, markUsersSeen } from "../utils/seen-users";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
 
 interface PanelNavLink {
@@ -158,18 +165,93 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [patientVisitsCount, setPatientVisitsCount] = useState<number>(0);
+  const [sidebarBadges, setSidebarBadges] = useState<
+    Record<string, { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }>
+  >({});
 
   useEffect(() => {
-    if (!user || user.role !== "USER") return;
+    if (!user) return;
     let cancelled = false;
-    getMyConsultations()
-      .then((items) => {
-        if (!cancelled) setPatientVisitsCount(items.length);
-      })
-      .catch(() => {
-        // ignore sidebar badge fetch errors
+
+    if (user.role === "SUPER_ADMIN" || user.role === "SECRETARY") {
+      if (pathname.startsWith("/admin/users")) {
+        markUsersSeen();
+      }
+
+      Promise.all([
+        fetchAllTickets({ status: "OPEN", limit: 50 }).catch(() => ({ data: [] })),
+        fetchAllConsultations({ status: "PENDING", limit: 50 }).catch(() => ({ data: [] })),
+        fetchAllUsers({ limit: 50 }).catch(() => ({ data: [] })),
+        fetchAdminReviews({ status: "PENDING", limit: 1 }).catch(() => null),
+      ]).then(([ticketsRes, consultationsRes, usersRes, reviewsRes]) => {
+        if (cancelled) return;
+        const next: Record<
+          string,
+          { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
+        > = {};
+
+        const openTickets = ticketsRes.data.length;
+        if (openTickets > 0) {
+          next["/admin/tickets"] = { count: openTickets, tone: "ticket" };
+        }
+
+        const pendingConsults = consultationsRes.data.length;
+        if (pendingConsults > 0) {
+          next["/admin/consultations"] = { count: pendingConsults, tone: "brand" };
+        }
+
+        const pendingReviews = reviewsRes?.data.stats.pending ?? 0;
+        if (pendingReviews > 0) {
+          next["/admin/reviews"] = { count: pendingReviews, tone: "rose" };
+        }
+
+        const newUsers = countNewUsers(usersRes.data);
+        if (newUsers > 0) {
+          next["/admin/users"] = { count: newUsers, tone: "indigo" };
+        }
+
+        setSidebarBadges(next);
       });
+    } else {
+      Promise.all([
+        getMyConsultations().catch(() => []),
+        fetchMyTickets({ limit: 50 }).catch(() => ({ data: [] })),
+      ]).then(([visits, ticketsRes]) => {
+        if (cancelled) return;
+        const next: Record<
+          string,
+          { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
+        > = {};
+
+        if (visits.length > 0) {
+          next["/dashboard/consultations"] = {
+            count: visits.length,
+            tone: "brand",
+          };
+        }
+
+        const answeredCount = ticketsRes.data.filter(
+          (t) => t.status === "ANSWERED"
+        ).length;
+        const openCount = ticketsRes.data.filter(
+          (t) => t.status === "OPEN"
+        ).length;
+        if (answeredCount > 0) {
+          next["/dashboard/tickets"] = {
+            count: answeredCount,
+            tone: "emerald",
+          };
+        } else if (openCount > 0) {
+          next["/dashboard/tickets"] = {
+            count: openCount,
+            tone: "ticket",
+          };
+        }
+
+        setSidebarBadges(next);
+      });
+    }
+
     return () => {
       cancelled = true;
     };
@@ -276,17 +358,26 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                   )}
                 />
                 <span className="flex-1">{label}</span>
-                {href === "/dashboard/consultations" &&
-                patientVisitsCount > 0 ? (
+                {sidebarBadges[href] ? (
                   <span
                     className={cn(
-                      "inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-extrabold",
-                      active
-                        ? "bg-brand text-brand-foreground"
-                        : "bg-brand/15 text-brand"
+                      "inline-flex min-w-6 items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold shadow-xs",
+                      sidebarBadges[href].tone === "ticket" &&
+                        "bg-status-ticket text-white",
+                      sidebarBadges[href].tone === "brand" &&
+                        "bg-brand text-brand-foreground",
+                      sidebarBadges[href].tone === "indigo" &&
+                        "bg-indigo-600 text-white",
+                      sidebarBadges[href].tone === "rose" &&
+                        "bg-rose-600 text-white",
+                      sidebarBadges[href].tone === "emerald" &&
+                        "bg-emerald-600 text-white"
                     )}
                   >
-                    {patientVisitsCount.toLocaleString("fa-IR")}
+                    <span className="size-1.5 animate-pulse rounded-full bg-white" />
+                    <span>
+                      {sidebarBadges[href].count.toLocaleString("fa-IR")}
+                    </span>
                   </span>
                 ) : null}
               </Link>
