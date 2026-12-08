@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   Bot,
@@ -93,6 +94,17 @@ export function HeaderAuthActions() {
               )}
             />
           </button>
+
+          {menuOpen && typeof document !== "undefined"
+            ? createPortal(
+                <div
+                  aria-hidden="true"
+                  onClick={() => setMenuOpen(false)}
+                  className="fixed inset-0 z-30 bg-primary/10 backdrop-blur-[2px] transition-opacity duration-200"
+                />,
+                document.body
+              )
+            : null}
 
           {menuOpen ? (
             <div
