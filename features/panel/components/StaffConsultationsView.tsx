@@ -565,28 +565,49 @@ export function StaffConsultationsView() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={busyId === item.id}
-                      onClick={() => openScheduleModal(item)}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
-                    >
-                      <CalendarCheck2 className="size-3.5" />
-                      <span>
-                        {item.scheduledAt ? "ویرایش زمان" : "تعیین زمان و نوبت"}
+                    {item.status === "CANCELLED" ? (
+                      <span
+                        className={cn(
+                          "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold",
+                          statusStyle.badge
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-2 rounded-full", statusStyle.dot)}
+                        />
+                        <span>لغو شده</span>
                       </span>
-                    </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() => openScheduleModal(item)}
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright disabled:opacity-50"
+                        >
+                          <CalendarCheck2 className="size-3.5" />
+                          <span>
+                            {item.scheduledAt
+                              ? "ویرایش زمان"
+                              : "تعیین زمان و نوبت"}
+                          </span>
+                        </button>
 
-                    <CustomSelect
-                      value={item.status}
-                      disabled={busyId === item.id}
-                      onChange={(val) => void handleStatusChange(item.id, val)}
-                      options={STATUS_SELECT_OPTIONS}
-                      ariaLabel={`تغییر وضعیت نوبت ${item.trackingCode}`}
-                      size="sm"
-                      className="min-w-44"
-                      triggerClassName={statusStyle.trigger}
-                    />
+                        <CustomSelect
+                          value={item.status}
+                          disabled={busyId === item.id}
+                          onChange={(val) =>
+                            void handleStatusChange(item.id, val)
+                          }
+                          options={STATUS_SELECT_OPTIONS}
+                          ariaLabel={`تغییر وضعیت نوبت ${item.trackingCode}`}
+                          size="sm"
+                          className="min-w-44"
+                          triggerClassName={statusStyle.trigger}
+                        />
+                      </>
+                    )}
 
                     {isSuperAdmin ? (
                       <button

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,6 +9,8 @@ import {
   CalendarClock,
   CheckCircle2,
   Ticket,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { isStaffRole, useAuth } from "@/features/auth";
 import { getMyConsultations } from "@/features/consultations";
@@ -20,6 +22,12 @@ import {
   markAllNotificationsAsRead,
   markNotificationAsRead,
 } from "../services/panel.service";
+import {
+  isNotificationSoundMuted,
+  playNotificationSound,
+  setNotificationSoundMuted,
+  unlockNotificationAudio,
+} from "../utils/notification-sound";
 
 interface PanelNotificationItem {
   id: string;
@@ -36,6 +44,22 @@ export function PanelNotificationsBell() {
   const [items, setItems] = useState<PanelNotificationItem[]>([]);
   const [totalBadgeCount, setTotalBadgeCount] = useState(0);
   const [open, setOpen] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
+
+  const initializedRef = useRef(false);
+  const prevBadgeCountRef = useRef(0);
+  const prevItemIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    setSoundMuted(isNotificationSoundMuted());
+    const handleUnlock = () => unlockNotificationAudio();
+    window.addEventListener("pointerdown", handleUnlock, { passive: true });
+    window.addEventListener("keydown", handleUnlock, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", handleUnlock);
+      window.removeEventListener("keydown", handleUnlock);
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -141,14 +165,49 @@ export function PanelNotificationsBell() {
       }
 
       if (!cancelled) {
+        const nextIds = new Set(nextItems.map((i) => i.id));
+        const hasNewItem = nextItems.some(
+          (i) => !prevItemIdsRef.current.has(i.id)
+        );
+
+        if (
+          initializedRef.current &&
+          (badgeCount > prevBadgeCountRef.current || hasNewItem)
+        ) {
+          playNotificationSound();
+        }
+
+        initializedRef.current = true;
+        prevBadgeCountRef.current = badgeCount;
+        prevItemIdsRef.current = nextIds;
+
         setItems(nextItems);
         setTotalBadgeCount(badgeCount);
       }
     }
 
     void loadNotifications();
+
+    const POLL_INTERVAL_MS = 15_000;
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications();
+      }
+    }, POLL_INTERVAL_MS);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications();
+      }
+    };
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
   }, [user]);
 
@@ -240,9 +299,44 @@ export function PanelNotificationsBell() {
         >
           <div className="overflow-hidden rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl shadow-primary/15">
             <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
-              <span className="text-xs font-extrabold text-foreground">
-                اعلان‌های سیستم
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-extrabold text-foreground">
+                  اعلان‌های سیستم
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextMuted = !soundMuted;
+                    setSoundMuted(nextMuted);
+                    setNotificationSoundMuted(nextMuted);
+                    if (!nextMuted) {
+                      playNotificationSound(true);
+                    }
+                  }}
+                  title={
+                    soundMuted
+                      ? "فعال کردن صدای اعلان"
+                      : "بی‌صدا کردن اعلان‌ها"
+                  }
+                  aria-label={
+                    soundMuted
+                      ? "فعال کردن صدای اعلان"
+                      : "بی‌صدا کردن اعلان‌ها"
+                  }
+                  className={cn(
+                    "inline-flex size-6 cursor-pointer items-center justify-center rounded-lg border transition-colors",
+                    soundMuted
+                      ? "border-border bg-background text-muted-foreground hover:text-foreground"
+                      : "border-brand/30 bg-brand/10 text-brand hover:bg-brand/20"
+                  )}
+                >
+                  {soundMuted ? (
+                    <VolumeX className="size-3.5" />
+                  ) : (
+                    <Volume2 className="size-3.5" />
+                  )}
+                </button>
+              </div>
               <div className="flex items-center gap-2">
                 {hasUnreadServerNotifs ? (
                   <button
