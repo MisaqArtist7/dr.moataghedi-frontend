@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { PersianDateTimePicker } from "@/components/ui/persian-date-time-picker";
 import { useAuth } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -676,7 +677,7 @@ export function StaffConsultationsView() {
           }}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-border bg-card p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
@@ -712,24 +713,16 @@ export function StaffConsultationsView() {
 
             <form onSubmit={(e) => void handleScheduleSubmit(e)} className="mt-5 space-y-4">
               <div>
-                <label
-                  htmlFor="schedule-datetime"
-                  className="mb-1.5 block text-xs font-bold text-foreground"
-                >
+                <label className="mb-1.5 block text-xs font-bold text-foreground">
                   تاریخ و ساعت{" "}
                   {schedulingItem.type === "IN_PERSON"
                     ? "حضور در مطب"
                     : "ویزیت آنلاین"}{" "}
                   <span className="text-destructive">*</span>
                 </label>
-                <input
-                  id="schedule-datetime"
-                  type="datetime-local"
-                  required
-                  dir="ltr"
+                <PersianDateTimePicker
                   value={scheduleDateTime}
-                  onChange={(e) => setScheduleDateTime(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none focus:border-brand"
+                  onChange={setScheduleDateTime}
                 />
               </div>
 
