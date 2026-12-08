@@ -26,7 +26,11 @@ import {
   markNotificationAsRead,
   type UserNotificationItem,
 } from "@/features/panel/services/panel.service";
-import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
+import {
+  emitNotificationsChanged,
+  useNotificationsChanged,
+  usePanelLiveSync,
+} from "@/features/panel/utils/live-sync";
 import {
   fetchMyTickets,
   TICKET_STATUS_LABELS,
@@ -133,6 +137,9 @@ function PatientOverviewContent() {
   }
 
   usePanelLiveSync(() => refreshAll(true), { enabled: Boolean(user) });
+  useNotificationsChanged(() => {
+    if (user) void refreshAll(true);
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -222,12 +229,13 @@ function PatientOverviewContent() {
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
       );
+      emitNotificationsChanged();
     } catch {
       // ignore
     }
   }
 
-  // Unified compact activity & notification feed (visits, tickets, profile requests, staff replies)
+  // Unified compact live activity & notification feed (only active/unread items, synced in real-time)
   interface ActivityFeedItem {
     id: string;
     text: string;
@@ -240,9 +248,19 @@ function PatientOverviewContent() {
   }
 
   const activityItems: ActivityFeedItem[] = [];
+  const activeConsultationIds = new Set(
+    consultations
+      .filter((c) => c.status !== "CANCELLED" && c.status !== "CLOSED")
+      .map((c) => c.id)
+  );
   const notifiedConsultationIds = new Set<string>();
 
+  // 1. Unread notifications (auto-disappear once read or when their visit is deleted/cancelled/closed)
   for (const n of notifications) {
+    if (n.isRead) continue;
+    if (n.consultationId && !activeConsultationIds.has(n.consultationId)) {
+      continue;
+    }
     if (n.consultationId) notifiedConsultationIds.add(n.consultationId);
     activityItems.push({
       id: `notif-${n.id}`,
@@ -250,48 +268,46 @@ function PatientOverviewContent() {
       href: "/dashboard/consultations",
       sectionLabel: "نوبت‌های من",
       timestamp: Date.parse(n.createdAt) || 0,
-      tone: n.isRead ? "brand" : "emerald",
-      isNew: !n.isRead,
+      tone: "emerald",
+      isNew: true,
       notif: n,
     });
   }
 
+  // 2. Active visits (PENDING / CONFIRMED / COMPLETED)
   for (const c of consultations) {
-    if (notifiedConsultationIds.has(c.id) && c.status === "CONFIRMED") {
-      continue;
-    }
-    const typeLabel = CONSULTATION_TYPE_LABELS[c.type];
+    if (c.status === "CLOSED" || c.status === "CANCELLED") continue;
+    if (notifiedConsultationIds.has(c.id)) continue;
+
     let text = "";
     let tone: ActivityFeedItem["tone"] = "brand";
 
     if (c.status === "PENDING") {
-      text = `درخواست ${typeLabel} ثبت کردید (${c.trackingCode}) — در انتظار بررسی منشی`;
+      text = `درخواست ویزیت حضوری ثبت کردید (${c.trackingCode}) — در انتظار بررسی منشی`;
       tone = "amber";
     } else if (c.status === "CONFIRMED") {
-      text = `منشی نوبت ${typeLabel} شما را بررسی و تایید کرد (${c.trackingCode})`;
+      text = `منشی نوبت ویزیت حضوری شما را تایید کرد (${c.trackingCode})`;
       tone = "emerald";
     } else if (c.status === "COMPLETED") {
-      text = `نوبت ${typeLabel} شما انجام و تکمیل شد (${c.trackingCode})`;
+      text = `تاریخ ویزیت حضوری شما تعیین شد (${c.trackingCode})`;
       tone = "emerald";
-    } else if (c.status === "CLOSED") {
-      text = `نوبت ${typeLabel} شما بسته و بایگانی شد (${c.trackingCode})`;
-      tone = "indigo";
-    } else {
-      text = `نوبت ${typeLabel} شما لغو شد (${c.trackingCode})`;
-      tone = "rose";
     }
 
-    activityItems.push({
-      id: `consult-${c.id}`,
-      text,
-      href: "/dashboard/consultations",
-      sectionLabel: "نوبت‌های من",
-      timestamp: Date.parse(c.createdAt) || 0,
-      tone,
-    });
+    if (text) {
+      activityItems.push({
+        id: `consult-${c.id}`,
+        text,
+        href: "/dashboard/consultations",
+        sectionLabel: "نوبت‌های من",
+        timestamp: Date.parse(c.createdAt) || 0,
+        tone,
+      });
+    }
   }
 
+  // 3. Active tickets (OPEN / ANSWERED)
   for (const t of tickets) {
+    if (t.status === "CLOSED") continue;
     const isProfileRequest =
       t.subject.includes("تغییر اطلاعات") || t.subject.includes("ویرایش اطلاعات");
     let text = "";
@@ -302,14 +318,11 @@ function PatientOverviewContent() {
         ? `منشی به درخواست تغییر اطلاعات شما («${t.subject}») پاسخ داد`
         : `منشی/پشتیبانی به تیکت «${t.subject}» پاسخ داد`;
       tone = "emerald";
-    } else if (t.status === "OPEN") {
+    } else {
       text = isProfileRequest
         ? `درخواست تغییر اطلاعات ثبت کردید («${t.subject}») — در انتظار بررسی`
         : `تیکت «${t.subject}» را ثبت کردید — در انتظار پاسخ مطب`;
       tone = "amber";
-    } else {
-      text = `تیکت «${t.subject}» بررسی و بسته شد`;
-      tone = "indigo";
     }
 
     activityItems.push({
@@ -320,17 +333,6 @@ function PatientOverviewContent() {
       timestamp: Date.parse(t.lastMessageAt || t.createdAt) || 0,
       tone,
       isNew: t.status === "ANSWERED",
-    });
-  }
-
-  if (user.createdAt) {
-    activityItems.push({
-      id: `account-${user.id}`,
-      text: "حساب کاربری شما در سامانه کلینیک ثبت شد",
-      href: "/dashboard/profile",
-      sectionLabel: "اطلاعات من",
-      timestamp: Date.parse(user.createdAt) || 0,
-      tone: "indigo",
     });
   }
 
