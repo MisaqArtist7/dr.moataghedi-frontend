@@ -646,18 +646,16 @@ export function StaffConsultationsView() {
                       </>
                     ) : item.status === "CANCELLED" ? (
                       <>
-                        <span
-                          className={cn(
-                            "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold",
-                            statusStyle.badge
-                          )}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={cn("size-2 rounded-full", statusStyle.dot)}
-                          />
-                          <span>لغو شده</span>
-                        </span>
+                        <CustomSelect
+                          value={item.status}
+                          disabled={busyId === item.id}
+                          onChange={(val) => requestStatusChange(item.id, val)}
+                          options={STATUS_SELECT_OPTIONS}
+                          ariaLabel={`تغییر وضعیت نوبت ${item.trackingCode}`}
+                          size="sm"
+                          className="min-w-44"
+                          triggerClassName={statusStyle.trigger}
+                        />
 
                         <button
                           type="button"
@@ -801,8 +799,9 @@ export function StaffConsultationsView() {
               </p>
             ) : pendingStatusChange.nextStatus === "CANCELLED" ? (
               <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700">
-                توجه: پس از تغییر وضعیت به «لغو شده»، دیگر امکان تغییر وضعیت یا
-                تعیین تاریخ برای این نوبت وجود نخواهد داشت.
+                توجه: با تغییر وضعیت به «لغو شده»، تاریخ حضور قبلی پاک می‌شود و
+                تا قبل از بستن ویزیت، در صورت نیاز می‌توانید دوباره وضعیت را
+                تغییر دهید.
               </p>
             ) : pendingStatusChange.item.status === "COMPLETED" ? (
               <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
