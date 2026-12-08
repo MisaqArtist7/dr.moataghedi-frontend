@@ -36,10 +36,49 @@ function formatPersianDateTime(iso?: string | null): string {
   }
 }
 
+type ProfileCardTone =
+  | "indigo"
+  | "emerald"
+  | "amber"
+  | "sky"
+  | "violet"
+  | "rose";
+
+const PROFILE_CARD_TONES: Record<
+  ProfileCardTone,
+  { card: string; icon: string }
+> = {
+  indigo: {
+    card: "border-indigo-200/80 bg-indigo-50/35 hover:border-indigo-300",
+    icon: "bg-indigo-100 text-indigo-600",
+  },
+  emerald: {
+    card: "border-emerald-200/80 bg-emerald-50/35 hover:border-emerald-300",
+    icon: "bg-emerald-100 text-emerald-600",
+  },
+  amber: {
+    card: "border-amber-200/80 bg-amber-50/35 hover:border-amber-300",
+    icon: "bg-amber-100 text-amber-600",
+  },
+  sky: {
+    card: "border-sky-200/80 bg-sky-50/35 hover:border-sky-300",
+    icon: "bg-sky-100 text-sky-600",
+  },
+  violet: {
+    card: "border-violet-200/80 bg-violet-50/35 hover:border-violet-300",
+    icon: "bg-violet-100 text-violet-600",
+  },
+  rose: {
+    card: "border-rose-200/80 bg-rose-50/35 hover:border-rose-300",
+    icon: "bg-rose-100 text-rose-600",
+  },
+};
+
 interface ProfileFieldCardProps {
   label: string;
   value: string;
   icon: typeof UserRound;
+  tone: ProfileCardTone;
   dir?: "rtl" | "ltr";
   verifiedBadge?: string;
 }
@@ -48,13 +87,26 @@ function ProfileFieldCard({
   label,
   value,
   icon: Icon,
+  tone,
   dir = "rtl",
   verifiedBadge,
 }: ProfileFieldCardProps) {
+  const styles = PROFILE_CARD_TONES[tone];
+
   return (
-    <div className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-background/70 p-4 transition-colors">
+    <div
+      className={cn(
+        "flex items-start justify-between gap-3 rounded-2xl border p-4 transition-colors",
+        styles.card
+      )}
+    >
       <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+        <span
+          className={cn(
+            "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl",
+            styles.icon
+          )}
+        >
           <Icon className="size-4.5" />
         </span>
         <div className="min-w-0">
@@ -223,7 +275,7 @@ function PatientProfileContent() {
       <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
               <UserRound className="size-7" />
             </span>
             <div>
@@ -231,7 +283,7 @@ function PatientProfileContent() {
                 <h1 className="text-lg font-extrabold text-foreground sm:text-xl">
                   {user.fullName || "کاربر کلینیک"}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   <Lock className="size-3" />
                   <span>پروفایل محافظت‌شده</span>
                 </span>
@@ -350,11 +402,13 @@ function PatientProfileContent() {
             label="نام و نام خانوادگی"
             value={user.fullName || "ثبت نشده"}
             icon={UserRound}
+            tone="indigo"
           />
           <ProfileFieldCard
             label="شماره موبایل"
             value={user.phone}
             icon={Phone}
+            tone="emerald"
             dir="ltr"
             verifiedBadge={user.isPhoneVerified ? "تایید شده" : undefined}
           />
@@ -363,6 +417,7 @@ function PatientProfileContent() {
               label="کد ملی"
               value={user.nationalCode}
               icon={CreditCard}
+              tone="amber"
               dir="ltr"
             />
           ) : (
@@ -379,6 +434,7 @@ function PatientProfileContent() {
               label="ایمیل"
               value={user.email}
               icon={Mail}
+              tone="sky"
               dir="ltr"
             />
           ) : (
@@ -394,11 +450,13 @@ function PatientProfileContent() {
             label="تاریخ عضویت"
             value={formatPersianDateTime(user.createdAt)}
             icon={CalendarDays}
+            tone="violet"
           />
           <ProfileFieldCard
             label="آخرین ورود به سیستم"
             value={formatPersianDateTime(user.lastLoginAt)}
             icon={CalendarDays}
+            tone="rose"
           />
         </div>
       </section>
