@@ -188,7 +188,6 @@ export function StaffTicketsView() {
     try {
       await softDeleteTicketById(ticketId);
       setTickets((prev) => prev.filter((t) => t.id !== ticketId));
-      if (expandedId === ticketId) setExpandedId(null);
       setFeedback({
         type: "success",
         text: "تیکت به سطل زباله منتقل شد و از بخش «سطل زباله» قابل بازگردانی است.",
