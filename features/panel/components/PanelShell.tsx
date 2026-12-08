@@ -17,6 +17,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UserRound,
   Users,
   X,
@@ -51,6 +52,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
       { label: "نظرات و نظرسنجی", href: "/admin/reviews", icon: MessageSquareHeart },
       { label: "کاربران و نقش‌ها", href: "/admin/users", icon: Users },
+      { label: "سطل زباله", href: "/admin/trash", icon: Trash2 },
     ];
   }
   if (role === "SECRETARY") {
@@ -63,6 +65,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
       { label: "نظرات و نظرسنجی", href: "/admin/reviews", icon: MessageSquareHeart },
       { label: "لیست کاربران", href: "/admin/users", icon: Users },
+      { label: "سطل زباله", href: "/admin/trash", icon: Trash2 },
     ];
   }
   return [
@@ -116,6 +119,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "کاربران و نقش‌ها",
       description: "لیست کاربران ثبت‌نام‌شده و مدیریت سطوح دسترسی",
+    };
+  }
+  if (pathname.startsWith("/admin/trash")) {
+    return {
+      routeLabel: "سطل زباله",
+      description: "مشاهده و بازگردانی تیکت‌ها، نوبت‌های حذف‌شده و کاربران مسدود",
     };
   }
   if (pathname.startsWith("/admin")) {

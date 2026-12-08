@@ -19,6 +19,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UserCog,
   UserRound,
   Users,
@@ -354,6 +355,21 @@ export function HeaderAuthActions() {
                         </span>
                       </span>
                       <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-teal-700" />
+                    </Link>
+
+                    <Link
+                      href="/admin/trash"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition-colors group-hover:bg-rose-600 group-hover:text-white">
+                          <Trash2 className="size-4" />
+                        </span>
+                        <span>سطل زباله</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-rose-600" />
                     </Link>
                   </>
                 )}

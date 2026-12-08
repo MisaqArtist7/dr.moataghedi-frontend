@@ -5,6 +5,7 @@ import { StaffFaqsView } from "./StaffFaqsView";
 import { StaffGalleryView } from "./StaffGalleryView";
 import { StaffReviewsView } from "./StaffReviewsView";
 import { StaffTicketsView } from "./StaffTicketsView";
+import { StaffTrashView } from "./StaffTrashView";
 import { StaffUsersView } from "./StaffUsersView";
 
 export function StaffTicketsPage() {
@@ -59,6 +60,14 @@ export function StaffReviewsPage() {
   return (
     <RoleGuard allowedRoles={["SECRETARY", "SUPER_ADMIN"]}>
       <StaffReviewsView />
+    </RoleGuard>
+  );
+}
+
+export function StaffTrashPage() {
+  return (
+    <RoleGuard allowedRoles={["SECRETARY", "SUPER_ADMIN"]}>
+      <StaffTrashView />
     </RoleGuard>
   );
 }

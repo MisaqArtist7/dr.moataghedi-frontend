@@ -9,4 +9,5 @@ export {
   StaffFaqsPage,
   StaffGalleryPage,
   StaffReviewsPage,
+  StaffTrashPage,
 } from "./components/StaffSubPages";
