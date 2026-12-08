@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Search,
   SendHorizontal,
+  Trash2,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import {
@@ -23,6 +24,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { TicketStatus } from "@/types/api.types";
+import { softDeleteTicketById } from "../services/panel.service";
 
 type TicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
 
@@ -174,6 +176,30 @@ export function StaffTicketsView() {
       setFeedback({
         type: "error",
         text: err instanceof ApiError ? err.message : "خطا در تغییر وضعیت.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleMoveToTrash(ticketId: string) {
+    setBusyId(ticketId);
+    setFeedback(null);
+    try {
+      await softDeleteTicketById(ticketId);
+      setTickets((prev) => prev.filter((t) => t.id !== ticketId));
+      if (expandedId === ticketId) setExpandedId(null);
+      setFeedback({
+        type: "success",
+        text: "تیکت به سطل زباله منتقل شد و از بخش «سطل زباله» قابل بازگردانی است.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "انتقال تیکت به سطل زباله ناموفق بود.",
       });
     } finally {
       setBusyId(null);
@@ -383,18 +409,31 @@ export function StaffTicketsView() {
                       />
                     </button>
 
-                    <CustomSelect
-                      value={ticket.status}
-                      disabled={busyId === ticket.id}
-                      onChange={(val) =>
-                        void handleStatusChange(ticket.id, val)
-                      }
-                      options={TICKET_STATUS_SELECT_OPTIONS}
-                      ariaLabel={`تغییر وضعیت تیکت ${ticket.ticketCode}`}
-                      size="sm"
-                      className="min-w-44"
-                      triggerClassName={statusStyle.trigger}
-                    />
+                    <div className="flex items-center gap-2">
+                      <CustomSelect
+                        value={ticket.status}
+                        disabled={busyId === ticket.id}
+                        onChange={(val) =>
+                          void handleStatusChange(ticket.id, val)
+                        }
+                        options={TICKET_STATUS_SELECT_OPTIONS}
+                        ariaLabel={`تغییر وضعیت تیکت ${ticket.ticketCode}`}
+                        size="sm"
+                        className="min-w-44"
+                        triggerClassName={statusStyle.trigger}
+                      />
+
+                      <button
+                        type="button"
+                        disabled={busyId === ticket.id}
+                        onClick={() => void handleMoveToTrash(ticket.id)}
+                        title="انتقال به سطل زباله"
+                        aria-label={`انتقال تیکت ${ticket.ticketCode} به سطل زباله`}
+                        className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
                   </div>
 
                   {isExpanded ? (
