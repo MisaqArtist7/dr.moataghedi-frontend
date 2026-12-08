@@ -100,6 +100,13 @@ export function StaffConsultationsView() {
   const [scheduleSendSms, setScheduleSendSms] = useState(true);
   const [submittingSchedule, setSubmittingSchedule] = useState(false);
 
+  // Status Change Confirmation Popup State
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    item: StaffConsultationItem;
+    nextStatus: ConsultationStatus;
+  } | null>(null);
+  const [confirmingStatus, setConfirmingStatus] = useState(false);
+
   async function reload() {
     setLoading(true);
     setFeedback(null);
@@ -244,9 +251,11 @@ export function StaffConsultationsView() {
     }
   }
 
-  async function handleStatusChange(id: string, status: ConsultationStatus) {
+  function requestStatusChange(id: string, status: ConsultationStatus) {
     const target = consultations.find((item) => item.id === id);
-    if (status === "COMPLETED" && !target?.scheduledAt) {
+    if (!target || target.status === status) return;
+
+    if (status === "COMPLETED" && !target.scheduledAt) {
       setFeedback({
         type: "error",
         text: "برای تغییر وضعیت به «انجام شده»، ابتدا باید از طریق دکمه «تعیین تاریخ ویزیت» تاریخ را مشخص کنید.",
@@ -254,19 +263,29 @@ export function StaffConsultationsView() {
       return;
     }
 
-    setBusyId(id);
+    setFeedback(null);
+    setPendingStatusChange({ item: target, nextStatus: status });
+  }
+
+  async function confirmStatusChange() {
+    if (!pendingStatusChange) return;
+    const { item: target, nextStatus: status } = pendingStatusChange;
+
+    setConfirmingStatus(true);
+    setBusyId(target.id);
     setFeedback(null);
     try {
-      const updated = await updateConsultationById(id, { status });
+      const updated = await updateConsultationById(target.id, { status });
       const cleared =
         status !== "COMPLETED"
           ? { scheduledAt: null, queueNumber: null, clinicMessage: null }
           : {};
       setConsultations((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, ...updated, ...cleared } : item
+          item.id === target.id ? { ...item, ...updated, ...cleared } : item
         )
       );
+      setPendingStatusChange(null);
       setFeedback({ type: "success", text: "وضعیت نوبت بروزرسانی شد." });
       fetchConsultationsStats()
         .then(setStats)
@@ -277,6 +296,7 @@ export function StaffConsultationsView() {
         text: err instanceof ApiError ? err.message : "خطا در تغییر وضعیت.",
       });
     } finally {
+      setConfirmingStatus(false);
       setBusyId(null);
     }
   }
@@ -656,9 +676,7 @@ export function StaffConsultationsView() {
                         <CustomSelect
                           value={item.status}
                           disabled={busyId === item.id}
-                          onChange={(val) =>
-                            void handleStatusChange(item.id, val)
-                          }
+                          onChange={(val) => requestStatusChange(item.id, val)}
                           options={STATUS_SELECT_OPTIONS}
                           ariaLabel={`تغییر وضعیت نوبت ${item.trackingCode}`}
                           size="sm"
@@ -687,6 +705,110 @@ export function StaffConsultationsView() {
           </div>
         )}
       </div>
+
+      {/* Status Change Confirmation Popup (No close button / No backdrop dismiss) */}
+      {pendingStatusChange ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="status-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+            <h2
+              id="status-confirm-title"
+              className="text-base font-extrabold text-foreground"
+            >
+              تایید تغییر وضعیت نوبت
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              آیا مطمئن هستید که می‌خواهید وضعیت نوبت{" "}
+              <strong className="font-bold text-foreground">
+                {pendingStatusChange.item.fullName}
+              </strong>{" "}
+              (کد پیگیری{" "}
+              <span dir="ltr" className="font-mono font-bold text-primary">
+                {pendingStatusChange.item.trackingCode}
+              </span>
+              ) را تغییر دهید؟
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-border bg-background/70 px-4 py-3 text-xs font-bold">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1",
+                  CONSULTATION_STATUS_STYLES[pendingStatusChange.item.status]
+                    .badge
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    CONSULTATION_STATUS_STYLES[pendingStatusChange.item.status]
+                      .dot
+                  )}
+                />
+                <span>
+                  {CONSULTATION_STATUS_LABELS[pendingStatusChange.item.status]}
+                </span>
+              </span>
+              <span className="text-muted-foreground">←</span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1",
+                  CONSULTATION_STATUS_STYLES[pendingStatusChange.nextStatus]
+                    .badge
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    CONSULTATION_STATUS_STYLES[pendingStatusChange.nextStatus]
+                      .dot
+                  )}
+                />
+                <span>
+                  {CONSULTATION_STATUS_LABELS[pendingStatusChange.nextStatus]}
+                </span>
+              </span>
+            </div>
+
+            {pendingStatusChange.nextStatus === "CANCELLED" ? (
+              <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700">
+                توجه: پس از تغییر وضعیت به «لغو شده»، دیگر امکان تغییر وضعیت یا
+                تعیین تاریخ برای این نوبت وجود نخواهد داشت.
+              </p>
+            ) : pendingStatusChange.item.status === "COMPLETED" ? (
+              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
+                توجه: با تغییر وضعیت از «انجام شده»، تاریخ حضور و پیام ثبت‌شده
+                برای این نوبت ریست می‌شود.
+              </p>
+            ) : null}
+
+            <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-border pt-4">
+              <button
+                type="button"
+                disabled={confirmingStatus}
+                onClick={() => setPendingStatusChange(null)}
+                className="h-10 cursor-pointer rounded-xl border border-border bg-background px-4 text-xs font-bold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+              >
+                منصرف شدم
+              </button>
+              <button
+                type="button"
+                disabled={confirmingStatus}
+                onClick={() => void confirmStatusChange()}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright disabled:opacity-50"
+              >
+                {confirmingStatus ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : null}
+                <span>تایید تغییر وضعیت</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Schedule Visit Modal */}
       {schedulingItem ? (
