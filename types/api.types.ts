@@ -5,7 +5,8 @@ export type ConsultationStatus =
   | "PENDING"
   | "CONFIRMED"
   | "COMPLETED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "CLOSED";
 export type TicketStatus = "OPEN" | "ANSWERED" | "CLOSED";
 export type PhotoAngle =
   | "FRONT"
@@ -75,6 +76,7 @@ export const CONSULTATION_STATUS_LABELS: Record<ConsultationStatus, string> = {
   CONFIRMED: "تایید شده",
   COMPLETED: "انجام شده",
   CANCELLED: "لغو شده",
+  CLOSED: "بسته شده",
 };
 
 export const CONSULTATION_STATUS_STYLES: Record<
@@ -116,5 +118,12 @@ export const CONSULTATION_STATUS_STYLES: Record<
       "bg-status-cancelled-soft text-status-cancelled border-status-cancelled/35 hover:border-status-cancelled/60",
     row: "border-r-4 border-r-status-cancelled bg-status-cancelled-soft/35",
     dot: "bg-status-cancelled",
+  },
+  CLOSED: {
+    badge: "bg-slate-100 text-slate-700 border-slate-300",
+    trigger:
+      "bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400",
+    row: "border-r-4 border-r-slate-500 bg-slate-100/60",
+    dot: "bg-slate-500",
   },
 };

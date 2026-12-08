@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import {
+  Archive,
   CalendarCheck2,
   CalendarClock,
   Hash,
@@ -45,6 +46,25 @@ const STATUS_OPTIONS: ConsultationStatus[] = [
   "COMPLETED",
   "CANCELLED",
 ];
+
+const STATUS_FILTER_OPTIONS: ConsultationStatus[] = [
+  "PENDING",
+  "CONFIRMED",
+  "COMPLETED",
+  "CANCELLED",
+  "CLOSED",
+];
+
+function isVisitEligibleToClose(item: StaffConsultationItem): boolean {
+  if (item.status === "CANCELLED") return true;
+  if (item.status === "COMPLETED" && item.scheduledAt) {
+    const scheduledMs = new Date(item.scheduledAt).getTime();
+    if (!Number.isNaN(scheduledMs)) {
+      return Date.now() >= scheduledMs + 24 * 60 * 60 * 1000;
+    }
+  }
+  return false;
+}
 
 const STATUS_SELECT_OPTIONS = STATUS_OPTIONS.map((st) => ({
   value: st,
@@ -106,6 +126,11 @@ export function StaffConsultationsView() {
     nextStatus: ConsultationStatus;
   } | null>(null);
   const [confirmingStatus, setConfirmingStatus] = useState(false);
+
+  // Delete Confirmation Popup State (only for CLOSED visits)
+  const [pendingDeleteItem, setPendingDeleteItem] =
+    useState<StaffConsultationItem | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   async function reload() {
     setLoading(true);
@@ -277,7 +302,7 @@ export function StaffConsultationsView() {
     try {
       const updated = await updateConsultationById(target.id, { status });
       const cleared =
-        status !== "COMPLETED"
+        status !== "COMPLETED" && status !== "CLOSED"
           ? { scheduledAt: null, queueNumber: null, clinicMessage: null }
           : {};
       setConsultations((prev) =>
@@ -286,7 +311,13 @@ export function StaffConsultationsView() {
         )
       );
       setPendingStatusChange(null);
-      setFeedback({ type: "success", text: "وضعیت نوبت بروزرسانی شد." });
+      setFeedback({
+        type: "success",
+        text:
+          status === "CLOSED"
+            ? "ویزیت با موفقیت بسته شد و اکنون در بخش «بسته شده» قابل حذف است."
+            : "وضعیت نوبت بروزرسانی شد.",
+      });
       fetchConsultationsStats()
         .then(setStats)
         .catch(() => undefined);
@@ -301,14 +332,20 @@ export function StaffConsultationsView() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!isSuperAdmin) return;
+  async function confirmDeleteVisit() {
+    if (!isSuperAdmin || !pendingDeleteItem) return;
+    const id = pendingDeleteItem.id;
+    setConfirmingDelete(true);
     setBusyId(id);
     setFeedback(null);
     try {
       await deleteConsultationById(id);
       setConsultations((prev) => prev.filter((c) => c.id !== id));
-      setFeedback({ type: "success", text: "درخواست مشاوره حذف شد." });
+      setPendingDeleteItem(null);
+      setFeedback({
+        type: "success",
+        text: "ویزیت بسته‌شده به سطل زباله منتقل شد.",
+      });
       fetchConsultationsStats()
         .then(setStats)
         .catch(() => undefined);
@@ -318,6 +355,7 @@ export function StaffConsultationsView() {
         text: err instanceof ApiError ? err.message : "خطا در حذف درخواست.",
       });
     } finally {
+      setConfirmingDelete(false);
       setBusyId(null);
     }
   }
@@ -343,7 +381,7 @@ export function StaffConsultationsView() {
     dotClass?: string;
   }> = [
     { id: "", label: "همه وضعیت‌ها", count: consultations.length },
-    ...STATUS_OPTIONS.map((st) => ({
+    ...STATUS_FILTER_OPTIONS.map((st) => ({
       id: st,
       label: CONSULTATION_STATUS_LABELS[st],
       count: consultations.filter((c) => c.status === st).length,
@@ -615,7 +653,8 @@ export function StaffConsultationsView() {
                       </span>
                     </div>
 
-                    {item.status === "COMPLETED" &&
+                    {(item.status === "COMPLETED" ||
+                      item.status === "CLOSED") &&
                     (scheduledLabel || item.queueNumber || item.clinicMessage) ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand/25 bg-card/90 px-3 py-2 text-[11px]">
                         {scheduledLabel ? (
@@ -644,19 +683,65 @@ export function StaffConsultationsView() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {item.status === "CANCELLED" ? (
-                      <span
-                        className={cn(
-                          "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold",
-                          statusStyle.badge
-                        )}
-                      >
+                    {item.status === "CLOSED" ? (
+                      <>
                         <span
-                          aria-hidden="true"
-                          className={cn("size-2 rounded-full", statusStyle.dot)}
-                        />
-                        <span>لغو شده</span>
-                      </span>
+                          className={cn(
+                            "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold",
+                            statusStyle.badge
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn("size-2 rounded-full", statusStyle.dot)}
+                          />
+                          <span>بسته شده</span>
+                        </span>
+
+                        {isSuperAdmin ? (
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() => setPendingDeleteItem(item)}
+                            title="حذف و انتقال به سطل زباله"
+                            aria-label={`حذف نوبت ${item.trackingCode}`}
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3 text-xs font-bold text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                          >
+                            <Trash2 className="size-4" />
+                            <span>حذف</span>
+                          </button>
+                        ) : null}
+                      </>
+                    ) : item.status === "CANCELLED" ? (
+                      <>
+                        <span
+                          className={cn(
+                            "inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold",
+                            statusStyle.badge
+                          )}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn("size-2 rounded-full", statusStyle.dot)}
+                          />
+                          <span>لغو شده</span>
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            setPendingStatusChange({
+                              item,
+                              nextStatus: "CLOSED",
+                            })
+                          }
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200 disabled:opacity-50"
+                        >
+                          <Archive className="size-3.5" />
+                          <span>بستن ویزیت</span>
+                        </button>
+                      </>
                     ) : (
                       <>
                         <button
@@ -683,21 +768,25 @@ export function StaffConsultationsView() {
                           className="min-w-44"
                           triggerClassName={statusStyle.trigger}
                         />
+
+                        {isVisitEligibleToClose(item) ? (
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() =>
+                              setPendingStatusChange({
+                                item,
+                                nextStatus: "CLOSED",
+                              })
+                            }
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200 disabled:opacity-50"
+                          >
+                            <Archive className="size-3.5" />
+                            <span>بستن ویزیت</span>
+                          </button>
+                        ) : null}
                       </>
                     )}
-
-                    {isSuperAdmin ? (
-                      <button
-                        type="button"
-                        disabled={busyId === item.id}
-                        onClick={() => void handleDelete(item.id)}
-                        title="حذف نوبت"
-                        aria-label={`حذف نوبت ${item.trackingCode}`}
-                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    ) : null}
                   </div>
                 </div>
               );
@@ -773,7 +862,12 @@ export function StaffConsultationsView() {
               </span>
             </div>
 
-            {pendingStatusChange.nextStatus === "CANCELLED" ? (
+            {pendingStatusChange.nextStatus === "CLOSED" ? (
+              <p className="mt-3 rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-[11px] font-semibold text-slate-700">
+                توجه: پس از بستن ویزیت، این نوبت به تب «بسته شده» منتقل می‌شود و
+                امکان حذف آن فعال خواهد شد.
+              </p>
+            ) : pendingStatusChange.nextStatus === "CANCELLED" ? (
               <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700">
                 توجه: پس از تغییر وضعیت به «لغو شده»، دیگر امکان تغییر وضعیت یا
                 تعیین تاریخ برای این نوبت وجود نخواهد داشت.
@@ -803,7 +897,65 @@ export function StaffConsultationsView() {
                 {confirmingStatus ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : null}
-                <span>تایید تغییر وضعیت</span>
+                <span>
+                  {pendingStatusChange.nextStatus === "CLOSED"
+                    ? "تایید بستن ویزیت"
+                    : "تایید تغییر وضعیت"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Delete Confirmation Popup (No close button / No backdrop dismiss / Only for CLOSED visits) */}
+      {pendingDeleteItem ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+            <h2
+              id="delete-confirm-title"
+              className="text-base font-extrabold text-foreground"
+            >
+              تایید حذف نوبت ویزیت
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              آیا مطمئن هستید که می‌خواهید نوبت بسته‌شده{" "}
+              <strong className="font-bold text-foreground">
+                {pendingDeleteItem.fullName}
+              </strong>{" "}
+              (کد پیگیری{" "}
+              <span dir="ltr" className="font-mono font-bold text-primary">
+                {pendingDeleteItem.trackingCode}
+              </span>
+              ) را حذف کرده و به سطل زباله منتقل کنید؟
+            </p>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-border pt-4">
+              <button
+                type="button"
+                disabled={confirmingDelete}
+                onClick={() => setPendingDeleteItem(null)}
+                className="h-10 cursor-pointer rounded-xl border border-border bg-background px-4 text-xs font-bold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+              >
+                منصرف شدم
+              </button>
+              <button
+                type="button"
+                disabled={confirmingDelete}
+                onClick={() => void confirmDeleteVisit()}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-rose-600 px-5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-rose-700 disabled:opacity-50"
+              >
+                {confirmingDelete ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Trash2 className="size-4" />
+                )}
+                <span>تایید و انتقال به سطل زباله</span>
               </button>
             </div>
           </div>

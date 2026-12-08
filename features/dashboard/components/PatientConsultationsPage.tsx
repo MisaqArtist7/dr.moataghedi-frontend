@@ -36,6 +36,7 @@ const STATUS_OPTIONS: ConsultationStatus[] = [
   "CONFIRMED",
   "COMPLETED",
   "CANCELLED",
+  "CLOSED",
 ];
 
 function formatPersianDate(
@@ -430,6 +431,10 @@ function PatientConsultationsContent() {
                     <div className="rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-[11px] font-semibold text-destructive">
                       این نوبت لغو شده است. در صورت نیاز می‌توانید نوبت جدید ثبت
                       کنید.
+                    </div>
+                  ) : item.status === "CLOSED" ? (
+                    <div className="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-[11px] font-semibold text-slate-700">
+                      این نوبت بسته و بایگانی شده است.
                     </div>
                   ) : (
                     <div className="space-y-2 rounded-xl border border-border/60 bg-card/80 p-3">

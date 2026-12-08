@@ -35,6 +35,7 @@ export interface ConsultationStatsBucket {
   confirmed: number;
   completed: number;
   cancelled: number;
+  closed: number;
 }
 
 export interface ConsultationStats {
