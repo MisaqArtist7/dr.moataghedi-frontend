@@ -37,6 +37,38 @@ import {
   markTicketReplySeen,
 } from "../utils/seen-tickets";
 
+const DISMISSED_STAFF_BELL_KEY = "dr_moataghedi_dismissed_staff_bell";
+
+function readDismissedBellMap(): Record<string, string[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_STAFF_BELL_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, string[]>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function dismissBellGroup(groupId: string, itemIds: string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const map = readDismissedBellMap();
+    map[groupId] = Array.from(new Set([...(map[groupId] ?? []), ...itemIds]));
+    window.localStorage.setItem(DISMISSED_STAFF_BELL_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getUndismissedIds(groupId: string, currentIds: string[]): string[] {
+  const dismissed = new Set(readDismissedBellMap()[groupId] ?? []);
+  return currentIds.filter((id) => !dismissed.has(id));
+}
+
 interface PanelNotificationItem {
   id: string;
   kind: "ticket" | "consultation";
@@ -45,6 +77,7 @@ interface PanelNotificationItem {
   count?: number;
   href: string;
   notificationId?: string;
+  dismissGroupIds?: string[];
   ticketMeta?: {
     id: string;
     status: string;
@@ -100,33 +133,41 @@ export function PanelNotificationsBell() {
           })),
         ]);
 
-        const openTicketsCount =
-          ticketsRes.meta?.total ?? ticketsRes.data.length;
-        const pendingConsultsCount =
-          consultRes.meta?.total ?? consultRes.data.length;
+        const openTicketIds = ticketsRes.data.map((t) => t.id);
+        const unseenOpenTicketIds = getUndismissedIds(
+          "staff-open-tickets",
+          openTicketIds
+        );
+        const pendingConsultIds = consultRes.data.map((c) => c.id);
+        const unseenPendingConsultIds = getUndismissedIds(
+          "staff-pending-consults",
+          pendingConsultIds
+        );
 
-        if (openTicketsCount > 0) {
+        if (unseenOpenTicketIds.length > 0) {
           nextItems.push({
             id: "staff-open-tickets",
             kind: "ticket",
             title: "تیکت‌های بی‌پاسخ مراجعین",
-            subtitle: `شما ${openTicketsCount.toLocaleString("fa-IR")} تیکت در انتظار پاسخ دارید`,
-            count: openTicketsCount,
+            subtitle: `شما ${unseenOpenTicketIds.length.toLocaleString("fa-IR")} تیکت جدید در انتظار پاسخ دارید`,
+            count: unseenOpenTicketIds.length,
             href: "/admin/tickets",
+            dismissGroupIds: unseenOpenTicketIds,
           });
-          badgeCount += openTicketsCount;
+          badgeCount += unseenOpenTicketIds.length;
         }
 
-        if (pendingConsultsCount > 0) {
+        if (unseenPendingConsultIds.length > 0) {
           nextItems.push({
             id: "staff-pending-consults",
             kind: "consultation",
             title: "نوبت‌های مشاوره در انتظار تایید",
-            subtitle: `${pendingConsultsCount.toLocaleString("fa-IR")} درخواست مشاوره منتظر بررسی است`,
-            count: pendingConsultsCount,
+            subtitle: `${unseenPendingConsultIds.length.toLocaleString("fa-IR")} درخواست جدید منتظر بررسی است`,
+            count: unseenPendingConsultIds.length,
             href: "/admin/consultations",
+            dismissGroupIds: unseenPendingConsultIds,
           });
-          badgeCount += pendingConsultsCount;
+          badgeCount += unseenPendingConsultIds.length;
         }
 
         for (const n of staffNotifsRes.data.slice(0, 5)) {
@@ -267,6 +308,14 @@ export function PanelNotificationsBell() {
 
   async function handleItemClick(item: PanelNotificationItem) {
     setOpen(false);
+    if (item.dismissGroupIds && item.dismissGroupIds.length > 0) {
+      dismissBellGroup(item.id, item.dismissGroupIds);
+      const decrement = item.count ?? item.dismissGroupIds.length;
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      setTotalBadgeCount((prev) => Math.max(0, prev - decrement));
+      emitNotificationsChanged();
+      return;
+    }
     if (item.ticketMeta) {
       markTicketReplySeen(item.ticketMeta);
       setItems((prev) => prev.filter((i) => i.id !== item.id));

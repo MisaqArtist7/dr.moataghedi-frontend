@@ -337,12 +337,25 @@ function PatientConsultationsContent() {
               );
               const TypeIcon = item.type === "ONLINE" ? Video : Stethoscope;
 
+              const activeRowClass =
+                statusFilter === ""
+                  ? "border-r-4 border-r-indigo-600 border-indigo-200/80 bg-indigo-50/45"
+                  : statusFilter === "PENDING"
+                    ? "border-r-4 border-r-amber-500 border-amber-200/80 bg-amber-50/50"
+                    : statusFilter === "CONFIRMED"
+                      ? "border-r-4 border-r-brand border-brand/30 bg-brand-soft/40"
+                      : statusFilter === "COMPLETED"
+                        ? "border-r-4 border-r-emerald-600 border-emerald-200/80 bg-emerald-50/45"
+                        : statusFilter === "CANCELLED"
+                          ? "border-r-4 border-r-rose-600 border-rose-200/80 bg-rose-50/45"
+                          : "border-r-4 border-r-slate-500 border-slate-300/80 bg-slate-100/60";
+
               return (
                 <li
                   key={item.id}
                   className={cn(
-                    "flex flex-col justify-between gap-4 rounded-2xl border border-border p-4 transition-all hover:shadow-md hover:shadow-primary/5",
-                    statusStyle.row
+                    "flex flex-col justify-between gap-4 rounded-2xl border p-4 transition-all hover:shadow-md hover:shadow-primary/5",
+                    activeRowClass
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">

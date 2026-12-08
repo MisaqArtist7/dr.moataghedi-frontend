@@ -570,12 +570,25 @@ export function StaffConsultationsView() {
               const scheduledLabel = formatPersianDateTime(item.scheduledAt);
               const TypeIcon = item.type === "ONLINE" ? Video : Stethoscope;
 
+              const activeRowClass =
+                statusFilter === ""
+                  ? "border-r-4 border-r-indigo-600 border-indigo-200/80 bg-indigo-50/45"
+                  : statusFilter === "PENDING"
+                    ? "border-r-4 border-r-amber-500 border-amber-200/80 bg-amber-50/50"
+                    : statusFilter === "CONFIRMED"
+                      ? "border-r-4 border-r-brand border-brand/30 bg-brand-soft/40"
+                      : statusFilter === "COMPLETED"
+                        ? "border-r-4 border-r-emerald-600 border-emerald-200/80 bg-emerald-50/45"
+                        : statusFilter === "CANCELLED"
+                          ? "border-r-4 border-r-rose-600 border-rose-200/80 bg-rose-50/45"
+                          : "border-r-4 border-r-slate-500 border-slate-300/80 bg-slate-100/60";
+
               return (
                 <div
                   key={item.id}
                   className={cn(
-                    "flex flex-col justify-between gap-4 rounded-2xl border border-border p-4 lg:flex-row lg:items-center",
-                    statusStyle.row
+                    "flex flex-col justify-between gap-4 rounded-2xl border p-4 lg:flex-row lg:items-center",
+                    activeRowClass
                   )}
                 >
                   <div className="space-y-2.5">

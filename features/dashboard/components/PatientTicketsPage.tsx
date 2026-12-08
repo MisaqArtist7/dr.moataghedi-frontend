@@ -457,12 +457,21 @@ function PatientTicketsContent() {
                 MAX_CONSECUTIVE_PATIENT_MESSAGES - consecutivePatientCount
               );
 
+              const activeRowClass =
+                activeTab === "ALL"
+                  ? "border-r-4 border-r-indigo-600 border-indigo-200/80 bg-indigo-50/45"
+                  : activeTab === "OPEN"
+                    ? "border-r-4 border-r-amber-500 border-amber-200/80 bg-amber-50/50"
+                    : activeTab === "ANSWERED"
+                      ? "border-r-4 border-r-emerald-600 border-emerald-200/80 bg-emerald-50/45"
+                      : "border-r-4 border-r-slate-500 border-slate-300/80 bg-slate-100/60";
+
               return (
                 <li
                   key={ticket.id}
                   className={cn(
-                    "rounded-2xl border border-border transition-all",
-                    statusStyle.row
+                    "rounded-2xl border transition-all",
+                    activeRowClass
                   )}
                 >
                   <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
