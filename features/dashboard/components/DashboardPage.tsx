@@ -31,6 +31,7 @@ import {
   useNotificationsChanged,
   usePanelLiveSync,
 } from "@/features/panel/utils/live-sync";
+import { isTicketReplyUnseen } from "@/features/panel/utils/seen-tickets";
 import {
   fetchMyTickets,
   TICKET_STATUS_LABELS,
@@ -332,7 +333,7 @@ function PatientOverviewContent() {
       sectionLabel: "تیکت‌های من",
       timestamp: Date.parse(t.lastMessageAt || t.createdAt) || 0,
       tone,
-      isNew: t.status === "ANSWERED",
+      isNew: isTicketReplyUnseen(t),
     });
   }
 

@@ -33,6 +33,7 @@ import {
   fetchMyNotifications,
 } from "../services/panel.service";
 import { countNewUsers, markUsersSeen } from "../utils/seen-users";
+import { isTicketReplyUnseen } from "../utils/seen-tickets";
 import {
   useNotificationsChanged,
   usePanelLiveSync,
@@ -250,8 +251,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         };
       }
 
-      const answeredCount = ticketsRes.data.filter(
-        (t) => t.status === "ANSWERED"
+      const answeredCount = ticketsRes.data.filter((t) =>
+        isTicketReplyUnseen(t)
       ).length;
       if (answeredCount > 0) {
         next["/dashboard/tickets"] = {

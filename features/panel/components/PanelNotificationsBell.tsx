@@ -32,6 +32,10 @@ import {
   emitPanelLiveUpdate,
   useNotificationsChanged,
 } from "../utils/live-sync";
+import {
+  isTicketReplyUnseen,
+  markTicketReplySeen,
+} from "../utils/seen-tickets";
 
 interface PanelNotificationItem {
   id: string;
@@ -41,6 +45,12 @@ interface PanelNotificationItem {
   count?: number;
   href: string;
   notificationId?: string;
+  ticketMeta?: {
+    id: string;
+    status: string;
+    lastMessageAt?: string | null;
+    updatedAt?: string | null;
+  };
 }
 
 export function PanelNotificationsBell() {
@@ -136,8 +146,8 @@ export function PanelNotificationsBell() {
         }
         badgeCount += myNotifsRes.meta?.unreadCount ?? unreadNotifs.length;
 
-        const answeredTickets = ticketsRes.data.filter(
-          (t) => t.status === "ANSWERED"
+        const answeredTickets = ticketsRes.data.filter((t) =>
+          isTicketReplyUnseen(t)
         );
         for (const t of answeredTickets.slice(0, 3)) {
           nextItems.push({
@@ -146,6 +156,11 @@ export function PanelNotificationsBell() {
             title: `پاسخ جدید: ${t.subject}`,
             subtitle: `کد ${t.ticketCode} • پاسخ کلینیک ثبت شد`,
             href: "/dashboard/tickets",
+            ticketMeta: {
+              id: t.id,
+              status: t.status,
+              lastMessageAt: t.lastMessageAt,
+            },
           });
         }
         badgeCount += answeredTickets.length;
@@ -231,6 +246,13 @@ export function PanelNotificationsBell() {
 
   async function handleItemClick(item: PanelNotificationItem) {
     setOpen(false);
+    if (item.ticketMeta) {
+      markTicketReplySeen(item.ticketMeta);
+      setItems((prev) => prev.filter((i) => i.id !== item.id));
+      setTotalBadgeCount((prev) => Math.max(0, prev - 1));
+      emitNotificationsChanged();
+      return;
+    }
     if (!item.notificationId) return;
     try {
       await markNotificationAsRead(item.notificationId);

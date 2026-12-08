@@ -25,7 +25,11 @@ import {
   type SupportTicketItem,
 } from "@/features/support";
 import { ApiError } from "@/lib/api-client";
-import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
+import {
+  emitNotificationsChanged,
+  usePanelLiveSync,
+} from "@/features/panel/utils/live-sync";
+import { markTicketReplySeen } from "@/features/panel/utils/seen-tickets";
 import { cn } from "@/lib/utils";
 
 type PatientTicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
@@ -134,6 +138,11 @@ function PatientTicketsContent() {
       return;
     }
     setExpandedTicketId(ticketId);
+    const matched = tickets.find((t) => t.id === ticketId);
+    if (matched && matched.status === "ANSWERED") {
+      markTicketReplySeen(matched);
+      emitNotificationsChanged();
+    }
     setLoadingTicketId(ticketId);
     try {
       const full = await fetchMyTicketById(ticketId);
