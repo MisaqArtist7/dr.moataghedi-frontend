@@ -95,14 +95,14 @@ export function SurgeryProcessPage() {
 
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-semibold text-brand-bright backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/35 bg-white/15 px-3.5 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm">
               <Sparkles className="size-3.5" />
               <span>{SURGERY_PROCESS_HERO.badge}</span>
             </span>
 
             <h1 className="text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl lg:text-4xl">
               {SURGERY_PROCESS_HERO.titlePrefix}{" "}
-              <span className="text-brand-bright">
+              <span className="text-teal-200">
                 {SURGERY_PROCESS_HERO.titleHighlight}
               </span>
             </h1>
@@ -152,7 +152,7 @@ export function SurgeryProcessPage() {
                 <span className="text-[11px] font-medium text-primary-foreground/75">
                   ارسال عکس
                 </span>
-                <p className="mt-1 text-xs font-extrabold text-brand-bright sm:text-sm">
+                <p className="mt-1 text-xs font-extrabold text-teal-200 sm:text-sm">
                   خودکار از مرکز
                 </p>
               </div>

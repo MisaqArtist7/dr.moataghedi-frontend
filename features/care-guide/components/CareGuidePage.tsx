@@ -45,14 +45,14 @@ export function CareGuidePage() {
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           {/* Right Side (RTL): Title, Description & Back Link */}
           <div className="space-y-4 lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-semibold text-brand-bright backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/35 bg-white/15 px-3.5 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm">
               <Stethoscope className="size-3.5" />
               <span>راهنمای جامع مراجعین کلینیک دکتر معتقدی</span>
             </span>
 
             <h1 className="text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl lg:text-4xl">
               مراقبت‌ها و نکات{" "}
-              <span className="text-brand-bright">قبل و بعد از عمل بینی</span>
+              <span className="text-teal-200">قبل و بعد از عمل بینی</span>
             </h1>
 
             <p className="text-xs leading-7 text-primary-foreground/80 sm:text-sm sm:leading-8">
@@ -110,7 +110,7 @@ export function CareGuidePage() {
               {/* Visual Card 2: After Surgery */}
               <div className="relative overflow-hidden rounded-2xl border border-brand-bright/30 bg-brand/20 p-4 shadow-lg ring-1 ring-inset ring-white/15 backdrop-blur-md">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-brand-bright/25 text-brand-bright ring-1 ring-brand-bright/40">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 text-teal-200 ring-1 ring-white/25">
                     <HeartPulse className="size-5" />
                   </span>
                   <span className="rounded-full bg-brand-bright/25 px-2.5 py-0.5 text-[10px] font-bold text-white">

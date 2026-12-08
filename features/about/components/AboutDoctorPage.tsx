@@ -98,7 +98,7 @@ export function AboutDoctorPage() {
 
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3.5 py-1 text-xs font-semibold text-brand-bright backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200/35 bg-white/15 px-3.5 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm">
               <Stethoscope className="size-3.5" aria-hidden="true" />
               <span>درباره پزشک و سوابق علمی</span>
             </span>
@@ -107,7 +107,7 @@ export function AboutDoctorPage() {
               {CLINIC_INFO.doctorName}
             </h1>
 
-            <p className="text-sm font-semibold text-brand-bright sm:text-base">
+            <p className="text-sm font-semibold text-teal-200 sm:text-base">
               {CLINIC_INFO.specialty}
             </p>
 
@@ -151,7 +151,7 @@ export function AboutDoctorPage() {
                   <p className="text-sm font-extrabold sm:text-base">
                     {CLINIC_INFO.doctorName}
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-bright">
+                  <p className="mt-0.5 text-xs font-medium text-teal-200">
                     {CLINIC_INFO.specialty}
                   </p>
                 </div>

@@ -144,7 +144,7 @@ export function ContactCtaSection() {
                     <span className="font-medium text-primary-foreground/90">
                       {item.day}
                     </span>
-                    <span className="rounded-lg bg-primary-foreground/10 px-2.5 py-1 text-xs font-semibold text-brand-bright">
+                    <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-teal-200">
                       {item.hours}
                     </span>
                   </li>
@@ -176,7 +176,7 @@ export function ContactCtaSection() {
 
           <div className="relative flex flex-col justify-between gap-4 border-b border-primary-foreground/12 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
             <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-brand-bright ring-1 ring-brand-bright/30">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-teal-200 ring-1 ring-white/25">
                 <Navigation className="size-5" />
               </span>
               <div>

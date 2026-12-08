@@ -76,7 +76,7 @@ export function AuthShell({ children }: AuthShellProps) {
           </Link>
 
           <div className="mt-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-semibold text-brand-bright backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/35 bg-white/15 px-3 py-1 text-xs font-semibold text-teal-100 backdrop-blur-xs">
               <Sparkles className="size-3.5" aria-hidden="true" />
               <span>سامانه آنلاین مراجعین</span>
             </span>
@@ -84,7 +84,7 @@ export function AuthShell({ children }: AuthShellProps) {
 
           <h2 className="mt-4 text-2xl font-extrabold leading-snug xl:text-3xl">
             پنل اختصاصی مراجعین کلینیک{" "}
-            <span className="text-brand-bright">{SITE_INFO.doctorName}</span>
+            <span className="text-teal-200">{SITE_INFO.doctorName}</span>
           </h2>
           <p className="mt-3 text-sm leading-7 text-primary-foreground/80">
             برای رزرو نوبت مشاوره جراحی زیبایی بینی، مشاهده وضعیت پرونده و

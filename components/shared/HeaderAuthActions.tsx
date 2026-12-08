@@ -5,15 +5,22 @@ import Link from "next/link";
 import {
   Bot,
   CalendarCheck2,
+  CalendarClock,
   ChevronDown,
   ChevronLeft,
+  HelpCircle,
+  Images,
   LayoutDashboard,
   LogIn,
   LogOut,
+  MessageSquareHeart,
+  MessageSquarePlus,
   MessageSquareText,
   ShieldCheck,
+  Sparkles,
   UserCog,
   UserRound,
+  Users,
 } from "lucide-react";
 import {
   getPanelLabelForRole,
@@ -100,7 +107,7 @@ export function HeaderAuthActions() {
                   className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full bg-brand-bright/25 blur-2xl"
                 />
                 <div className="relative flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/25 text-brand-bright ring-1 ring-brand-bright/35">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-teal-200 ring-1 ring-white/25">
                     {staff ? (
                       <ShieldCheck className="size-5" aria-hidden="true" />
                     ) : (
@@ -112,13 +119,13 @@ export function HeaderAuthActions() {
                       <p className="truncate text-sm font-bold text-primary-foreground">
                         {user.fullName || "کاربر کلینیک"}
                       </p>
-                      <span className="shrink-0 rounded-full border border-brand-bright/30 bg-brand/25 px-2 py-0.5 text-[10px] font-semibold text-brand-bright">
+                      <span className="shrink-0 rounded-full border border-teal-200/40 bg-brand px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                         {ROLE_LABELS[user.role]}
                       </span>
                     </div>
                     <p
                       dir="ltr"
-                      className="mt-0.5 text-right text-xs text-primary-foreground/75"
+                      className="mt-0.5 text-right text-xs text-primary-foreground/85"
                     >
                       {user.phone}
                     </p>
@@ -126,8 +133,8 @@ export function HeaderAuthActions() {
                 </div>
               </div>
 
-              {/* Menu Links */}
-              <div className="mt-2 space-y-1">
+              {/* Menu Links (Synced with PanelShell Sidebar) */}
+              <div className="mt-2 max-h-[60vh] space-y-1 overflow-y-auto pl-0.5">
                 <Link
                   href={panelHref}
                   role="menuitem"
@@ -138,7 +145,13 @@ export function HeaderAuthActions() {
                     <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
                       <LayoutDashboard className="size-4" />
                     </span>
-                    <span>{panelLabel}</span>
+                    <span>
+                      {user.role === "SUPER_ADMIN"
+                        ? "نمای کلی مدیریت"
+                        : user.role === "SECRETARY"
+                          ? "نمای کلی منشی"
+                          : "نمای کلی پنل"}
+                    </span>
                   </span>
                   <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-brand" />
                 </Link>
@@ -153,7 +166,7 @@ export function HeaderAuthActions() {
                     >
                       <span className="flex items-center gap-2.5">
                         <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-                          <CalendarCheck2 className="size-4" />
+                          <CalendarClock className="size-4" />
                         </span>
                         <span>نوبت‌های من</span>
                       </span>
@@ -170,24 +183,24 @@ export function HeaderAuthActions() {
                         <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
                           <MessageSquareText className="size-4" />
                         </span>
-                        <span>تیکت‌ها و پشتیبانی</span>
+                        <span>تیکت‌های من</span>
                       </span>
                       <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-indigo-600" />
                     </Link>
 
                     <Link
-                      href="/dashboard/profile"
+                      href="/support"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
                       className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
-                          <UserCog className="size-4" />
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-violet-50 text-violet-600 transition-colors group-hover:bg-violet-600 group-hover:text-white">
+                          <MessageSquarePlus className="size-4" />
                         </span>
-                        <span>اطلاعات من</span>
+                        <span>ارسال تیکت جدید</span>
                       </span>
-                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-violet-600" />
                     </Link>
 
                     <Link
@@ -204,24 +217,24 @@ export function HeaderAuthActions() {
                       </span>
                       <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-sky-600" />
                     </Link>
-                  </>
-                ) : (
-                  <>
+
                     <Link
-                      href="/admin/consultations"
+                      href="/dashboard/profile"
                       role="menuitem"
                       onClick={() => setMenuOpen(false)}
                       className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-                          <CalendarCheck2 className="size-4" />
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
+                          <UserCog className="size-4" />
                         </span>
-                        <span>مدیریت نوبت‌ها</span>
+                        <span>اطلاعات من</span>
                       </span>
-                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-emerald-600" />
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
                     </Link>
-
+                  </>
+                ) : (
+                  <>
                     <Link
                       href="/admin/tickets"
                       role="menuitem"
@@ -232,27 +245,104 @@ export function HeaderAuthActions() {
                         <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
                           <MessageSquareText className="size-4" />
                         </span>
-                        <span>مدیریت تیکت‌ها</span>
+                        <span>تیکت‌های مراجعین</span>
                       </span>
                       <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-indigo-600" />
                     </Link>
 
-                    {user.role === "SUPER_ADMIN" ? (
-                      <Link
-                        href="/secretary"
-                        role="menuitem"
-                        onClick={() => setMenuOpen(false)}
-                        className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
-                            <ShieldCheck className="size-4" />
-                          </span>
-                          <span>پنل منشی مطب</span>
+                    <Link
+                      href="/admin/consultations"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                          <CalendarClock className="size-4" />
                         </span>
-                        <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
-                      </Link>
-                    ) : null}
+                        <span>نوبت‌های مشاوره</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-emerald-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/assistant"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 transition-colors group-hover:bg-sky-600 group-hover:text-white">
+                          <Sparkles className="size-4" />
+                        </span>
+                        <span>سوالات دستیار هوشمند</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-sky-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/faqs"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-white">
+                          <HelpCircle className="size-4" />
+                        </span>
+                        <span>سوالات متداول</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-amber-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/gallery"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-violet-50 text-violet-600 transition-colors group-hover:bg-violet-600 group-hover:text-white">
+                          <Images className="size-4" />
+                        </span>
+                        <span>مدیریت گالری</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-violet-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/reviews"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition-colors group-hover:bg-rose-600 group-hover:text-white">
+                          <MessageSquareHeart className="size-4" />
+                        </span>
+                        <span>نظرات و نظرسنجی</span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-rose-600" />
+                    </Link>
+
+                    <Link
+                      href="/admin/users"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="group flex w-full items-center justify-between rounded-2xl px-2.5 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-600 group-hover:text-white">
+                          <Users className="size-4" />
+                        </span>
+                        <span>
+                          {user.role === "SUPER_ADMIN"
+                            ? "کاربران و نقش‌ها"
+                            : "لیست کاربران"}
+                        </span>
+                      </span>
+                      <ChevronLeft className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-teal-700" />
+                    </Link>
                   </>
                 )}
               </div>
