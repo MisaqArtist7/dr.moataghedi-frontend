@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareHeart,
   MessageSquarePlus,
   MessageSquareText,
   ShieldCheck,
@@ -40,6 +41,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
+      { label: "نظرات و نظرسنجی", href: "/admin/reviews", icon: MessageSquareHeart },
       { label: "کاربران و نقش‌ها", href: "/admin/users", icon: Users },
     ];
   }
@@ -51,6 +53,7 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
+      { label: "نظرات و نظرسنجی", href: "/admin/reviews", icon: MessageSquareHeart },
       { label: "لیست کاربران", href: "/admin/users", icon: Users },
     ];
   }
@@ -93,6 +96,12 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
     return {
       routeLabel: "مدیریت گالری",
       description: "افزودن، ویرایش، حذف و مدیریت لیبل‌های گالری قبل و بعد عمل",
+    };
+  }
+  if (pathname.startsWith("/admin/reviews")) {
+    return {
+      routeLabel: "نظرات و نظرسنجی مراجعین",
+      description: "بررسی، تایید، رد، پاسخ و مدیریت نظرات ثبت‌شده در صفحه اصلی",
     };
   }
   if (pathname.startsWith("/admin/users")) {

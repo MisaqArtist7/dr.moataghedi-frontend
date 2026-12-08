@@ -8,4 +8,5 @@ export {
   StaffAssistantPage,
   StaffFaqsPage,
   StaffGalleryPage,
+  StaffReviewsPage,
 } from "./components/StaffSubPages";
