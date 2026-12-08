@@ -23,6 +23,13 @@ import { CLINIC_PHONES, SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/types/api.types";
 
+const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+
+function toPersianDigits(input?: string | null): string {
+  if (!input) return "";
+  return input.replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);
+}
+
 function formatPersianDateTime(iso?: string | null): string {
   if (!iso) return "ثبت نشده";
   try {
@@ -80,6 +87,7 @@ interface ProfileFieldCardProps {
   icon: typeof UserRound;
   tone: ProfileCardTone;
   dir?: "rtl" | "ltr";
+  mono?: boolean;
   verifiedBadge?: string;
 }
 
@@ -89,6 +97,7 @@ function ProfileFieldCard({
   icon: Icon,
   tone,
   dir = "rtl",
+  mono = false,
   verifiedBadge,
 }: ProfileFieldCardProps) {
   const styles = PROFILE_CARD_TONES[tone];
@@ -115,7 +124,8 @@ function ProfileFieldCard({
             dir={dir}
             className={cn(
               "mt-1 truncate text-sm font-bold text-foreground sm:text-base",
-              dir === "ltr" && "text-right font-mono"
+              dir === "ltr" && "text-right tabular-nums",
+              mono && "font-mono"
             )}
           >
             {value}
@@ -333,7 +343,7 @@ function PatientProfileContent() {
                 </div>
 
                 <Link
-                  href="/support"
+                  href="/support?preset=profile-change"
                   className={cn(
                     buttonVariants({ variant: "default" }),
                     "h-10 shrink-0 gap-2 rounded-xl px-4 text-xs font-bold shadow-sm"
@@ -357,9 +367,9 @@ function PatientProfileContent() {
                       </p>
                       <p
                         dir="ltr"
-                        className="mt-0.5 text-right font-mono text-sm font-bold text-foreground transition-colors group-hover:text-brand"
+                        className="mt-0.5 text-right text-sm font-bold tabular-nums text-foreground transition-colors group-hover:text-brand"
                       >
-                        {phoneItem.display}
+                        {toPersianDigits(phoneItem.display)}
                       </p>
                     </div>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition-transform group-hover:scale-105">
@@ -406,7 +416,7 @@ function PatientProfileContent() {
           />
           <ProfileFieldCard
             label="شماره موبایل"
-            value={user.phone}
+            value={toPersianDigits(user.phone)}
             icon={Phone}
             tone="emerald"
             dir="ltr"
@@ -415,7 +425,7 @@ function PatientProfileContent() {
           {user.nationalCode ? (
             <ProfileFieldCard
               label="کد ملی"
-              value={user.nationalCode}
+              value={toPersianDigits(user.nationalCode)}
               icon={CreditCard}
               tone="amber"
               dir="ltr"
@@ -424,7 +434,7 @@ function PatientProfileContent() {
             <EditableOneTimeFieldCard
               field="nationalCode"
               label="کد ملی"
-              placeholder="0012345678"
+              placeholder="۰۰۱۲۳۴۵۶۷۸"
               icon={CreditCard}
               onSaved={handleFieldSaved}
             />
@@ -436,6 +446,7 @@ function PatientProfileContent() {
               icon={Mail}
               tone="sky"
               dir="ltr"
+              mono
             />
           ) : (
             <EditableOneTimeFieldCard

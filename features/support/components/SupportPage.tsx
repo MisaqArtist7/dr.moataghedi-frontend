@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, Phone, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Loader2, MapPin, Phone, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { CLINIC_PHONES, SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,15 @@ export function SupportPage() {
       <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* Form Area */}
         <div className="lg:col-span-7">
-          <SupportQuestionForm />
+          <Suspense
+            fallback={
+              <div className="flex min-h-72 items-center justify-center rounded-3xl border border-border bg-card p-8">
+                <Loader2 className="size-6 animate-spin text-brand" />
+              </div>
+            }
+          >
+            <SupportQuestionForm />
+          </Suspense>
         </div>
 
         {/* Direct Clinic & Secretary Contact Card */}

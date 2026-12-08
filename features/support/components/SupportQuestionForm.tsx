@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -39,8 +40,19 @@ import type {
 
 const MAX_OPEN_TICKETS = 3;
 
+const TICKET_PRESETS: Record<string, { subject: string; message: string }> = {
+  "profile-change": {
+    subject: "درخواست تغییر اطلاعات شخصی",
+    message:
+      "سلام و وقت بخیر،\nبرخی از اطلاعات شخصی ثبت‌شده در پرونده من به اشتباه وارد شده یا نیاز به اصلاح دارد. لطفاً برای ویرایش موارد زیر راهنمایی و اقدام بفرمایید:\n\n- اطلاعات فعلی:\n- اطلاعات صحیح:",
+  },
+};
+
 export function SupportQuestionForm() {
   const { user, isLoading } = useAuth();
+  const searchParams = useSearchParams();
+  const presetKey = searchParams.get("preset") ?? "";
+  const preset = presetKey ? TICKET_PRESETS[presetKey] : undefined;
   const [createdTicket, setCreatedTicket] = useState<SupportTicketItem | null>(
     null
   );
@@ -86,10 +98,25 @@ export function SupportQuestionForm() {
   } = useForm<CreateTicketFormInput, unknown, CreateTicketPayload>({
     resolver: zodResolver(createTicketSchema),
     defaultValues: {
-      subject: "",
-      message: "",
+      subject: preset?.subject ?? "",
+      message: preset?.message ?? "",
     },
   });
+
+  useEffect(() => {
+    if (preset) {
+      setCreatedTicket(null);
+      reset({
+        subject: preset.subject,
+        message: preset.message,
+      });
+    } else {
+      reset({
+        subject: "",
+        message: "",
+      });
+    }
+  }, [preset, reset]);
 
   async function onSubmit(data: CreateTicketPayload) {
     if (!user) return;
@@ -104,7 +131,7 @@ export function SupportQuestionForm() {
       const ticket = await createSupportTicket(data);
       setCreatedTicket(ticket);
       setOpenTicketCount((prev) => prev + 1);
-      reset();
+      reset({ subject: "", message: "" });
     } catch (err) {
       setServerError(
         err instanceof ApiError
