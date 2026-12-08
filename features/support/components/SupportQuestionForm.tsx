@@ -64,6 +64,7 @@ export function SupportQuestionForm() {
     "subject" | "message" | null
   >(null);
   const streamCancelRef = useRef(false);
+  const streamedPresetRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!createdTicket) return;
@@ -117,6 +118,7 @@ export function SupportQuestionForm() {
 
   useEffect(() => {
     if (!preset) {
+      streamedPresetRef.current = null;
       streamCancelRef.current = true;
       setStreamingField(null);
       reset({ subject: "", message: "" });
@@ -124,6 +126,7 @@ export function SupportQuestionForm() {
     }
 
     if (
+      streamedPresetRef.current === presetKey ||
       isLoading ||
       checkingLimit ||
       !user ||
@@ -133,6 +136,7 @@ export function SupportQuestionForm() {
       return;
     }
 
+    streamedPresetRef.current = presetKey;
     streamCancelRef.current = false;
     setCreatedTicket(null);
     reset({ subject: "", message: "" });
@@ -188,7 +192,7 @@ export function SupportQuestionForm() {
       timers.forEach((id) => window.clearTimeout(id));
       setStreamingField(null);
     };
-  }, [preset, reset, setValue, isLoading, checkingLimit, user, openTicketCount]);
+  }, [preset, presetKey, reset, setValue, isLoading, checkingLimit, user, openTicketCount]);
 
   async function onSubmit(data: CreateTicketPayload) {
     if (!user) return;
