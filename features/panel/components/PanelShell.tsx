@@ -22,7 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth";
-import { getMyConsultations } from "@/features/consultations";
 import { fetchAdminReviews } from "@/features/reviews";
 import { fetchAllTickets, fetchMyTickets } from "@/features/support";
 import { SITE_INFO } from "@/lib/site-config";
@@ -30,6 +29,7 @@ import { cn } from "@/lib/utils";
 import {
   fetchAllConsultations,
   fetchAllUsers,
+  fetchMyNotifications,
 } from "../services/panel.service";
 import { countNewUsers, markUsersSeen } from "../utils/seen-users";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
@@ -214,18 +214,23 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
       });
     } else {
       Promise.all([
-        getMyConsultations().catch(() => []),
+        fetchMyNotifications({ unreadOnly: true, limit: 50 }).catch(() => ({
+          data: [],
+          meta: undefined,
+        })),
         fetchMyTickets({ limit: 50 }).catch(() => ({ data: [] })),
-      ]).then(([visits, ticketsRes]) => {
+      ]).then(([notifRes, ticketsRes]) => {
         if (cancelled) return;
         const next: Record<
           string,
           { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
         > = {};
 
-        if (visits.length > 0) {
+        const unreadVisitNotifs =
+          notifRes.meta?.unreadCount ?? notifRes.data.length;
+        if (unreadVisitNotifs > 0) {
           next["/dashboard/consultations"] = {
-            count: visits.length,
+            count: unreadVisitNotifs,
             tone: "brand",
           };
         }
@@ -233,18 +238,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         const answeredCount = ticketsRes.data.filter(
           (t) => t.status === "ANSWERED"
         ).length;
-        const openCount = ticketsRes.data.filter(
-          (t) => t.status === "OPEN"
-        ).length;
         if (answeredCount > 0) {
           next["/dashboard/tickets"] = {
             count: answeredCount,
             tone: "emerald",
-          };
-        } else if (openCount > 0) {
-          next["/dashboard/tickets"] = {
-            count: openCount,
-            tone: "ticket",
           };
         }
 

@@ -346,9 +346,7 @@ function PatientOverviewContent() {
           href="/dashboard/consultations"
           className={cn(
             "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/45 hover:shadow-xl hover:shadow-brand/10",
-            (unreadNotifications.length > 0 ||
-              pendingConsultationsCount > 0 ||
-              confirmedConsultationsCount > 0) &&
+            unreadNotifications.length > 0 &&
               "animate-ticket-alert border-brand/40 ring-2 ring-brand/30 shadow-lg shadow-brand/10 motion-reduce:animate-none"
           )}
         >
