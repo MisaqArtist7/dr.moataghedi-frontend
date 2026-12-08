@@ -238,6 +238,15 @@ export function StaffConsultationsView() {
   }
 
   async function handleStatusChange(id: string, status: ConsultationStatus) {
+    const target = consultations.find((item) => item.id === id);
+    if (status === "COMPLETED" && !target?.scheduledAt) {
+      setFeedback({
+        type: "error",
+        text: "برای تغییر وضعیت به «انجام شده»، ابتدا باید از طریق دکمه «تعیین تاریخ ویزیت» تاریخ را مشخص کنید.",
+      });
+      return;
+    }
+
     setBusyId(id);
     setFeedback(null);
     try {
