@@ -31,6 +31,7 @@ import {
   type StaffConsultationItem,
 } from "../services/panel.service";
 import { countNewUsers } from "../utils/seen-users";
+import { usePanelLiveSync } from "../utils/live-sync";
 
 interface StaffOverviewProps {
   mode: "admin" | "secretary";
@@ -47,8 +48,8 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [loading, setLoading] = useState(true);
 
-  async function refreshAll() {
-    setLoading(true);
+  async function refreshAll(silent = false) {
+    if (!silent) setLoading(true);
     try {
       const [cRes, tRes, uRes] = await Promise.all([
         fetchAllConsultations({ limit: 50 }).catch(() => ({
@@ -65,9 +66,11 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
       setTickets(tRes.data);
       setUsers(uRes.data);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => refreshAll(true));
 
   useEffect(() => {
     let cancelled = false;

@@ -26,6 +26,7 @@ import {
   markNotificationAsRead,
   type UserNotificationItem,
 } from "@/features/panel/services/panel.service";
+import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
 import {
   fetchMyTickets,
   TICKET_STATUS_LABELS,
@@ -111,8 +112,8 @@ function PatientOverviewContent() {
   const [loading, setLoading] = useState(true);
   const [showAllActivity, setShowAllActivity] = useState(false);
 
-  async function refreshAll() {
-    setLoading(true);
+  async function refreshAll(silent = false) {
+    if (!silent) setLoading(true);
     try {
       const [consultItems, ticketRes, notifRes] = await Promise.all([
         getMyConsultations().catch(() => [] as ConsultationRecord[]),
@@ -127,9 +128,11 @@ function PatientOverviewContent() {
       setTickets(ticketRes.data);
       setNotifications(notifRes.data);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => refreshAll(true), { enabled: Boolean(user) });
 
   useEffect(() => {
     if (!user) return;

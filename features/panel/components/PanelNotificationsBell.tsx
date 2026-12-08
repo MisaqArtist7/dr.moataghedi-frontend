@@ -28,6 +28,7 @@ import {
   setNotificationSoundMuted,
   unlockNotificationAudio,
 } from "../utils/notification-sound";
+import { emitPanelLiveUpdate } from "../utils/live-sync";
 
 interface PanelNotificationItem {
   id: string;
@@ -169,12 +170,17 @@ export function PanelNotificationsBell() {
         const hasNewItem = nextItems.some(
           (i) => !prevItemIdsRef.current.has(i.id)
         );
+        const countChanged = badgeCount !== prevBadgeCountRef.current;
 
         if (
           initializedRef.current &&
           (badgeCount > prevBadgeCountRef.current || hasNewItem)
         ) {
           playNotificationSound();
+        }
+
+        if (initializedRef.current && (countChanged || hasNewItem)) {
+          emitPanelLiveUpdate();
         }
 
         initializedRef.current = true;
@@ -188,7 +194,7 @@ export function PanelNotificationsBell() {
 
     void loadNotifications();
 
-    const POLL_INTERVAL_MS = 15_000;
+    const POLL_INTERVAL_MS = 10_000;
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         void loadNotifications();

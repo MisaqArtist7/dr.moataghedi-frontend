@@ -33,6 +33,7 @@ import {
   fetchMyNotifications,
 } from "../services/panel.service";
 import { countNewUsers, markUsersSeen } from "../utils/seen-users";
+import { usePanelLiveSync } from "../utils/live-sync";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
 
 interface PanelNavLink {
@@ -178,90 +179,95 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     Record<string, { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }>
   >({});
 
-  useEffect(() => {
+  async function refreshSidebarBadges() {
     if (!user) return;
-    let cancelled = false;
-
     if (user.role === "SUPER_ADMIN" || user.role === "SECRETARY") {
       if (pathname.startsWith("/admin/users")) {
         markUsersSeen();
       }
 
-      Promise.all([
-        fetchAllTickets({ status: "OPEN", limit: 50 }).catch(() => ({ data: [] })),
-        fetchAllConsultations({ status: "PENDING", limit: 50 }).catch(() => ({ data: [] })),
-        fetchAllUsers({ limit: 50 }).catch(() => ({ data: [] })),
-        fetchAdminReviews({ status: "PENDING", limit: 1 }).catch(() => null),
-      ]).then(([ticketsRes, consultationsRes, usersRes, reviewsRes]) => {
-        if (cancelled) return;
-        const next: Record<
-          string,
-          { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
-        > = {};
+      const [ticketsRes, consultationsRes, usersRes, reviewsRes] =
+        await Promise.all([
+          fetchAllTickets({ status: "OPEN", limit: 50 }).catch(() => ({
+            data: [],
+          })),
+          fetchAllConsultations({ status: "PENDING", limit: 50 }).catch(() => ({
+            data: [],
+          })),
+          fetchAllUsers({ limit: 50 }).catch(() => ({ data: [] })),
+          fetchAdminReviews({ status: "PENDING", limit: 1 }).catch(() => null),
+        ]);
 
-        const openTickets = ticketsRes.data.length;
-        if (openTickets > 0) {
-          next["/admin/tickets"] = { count: openTickets, tone: "ticket" };
-        }
+      const next: Record<
+        string,
+        { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
+      > = {};
 
-        const pendingConsults = consultationsRes.data.length;
-        if (pendingConsults > 0) {
-          next["/admin/consultations"] = { count: pendingConsults, tone: "brand" };
-        }
+      const openTickets = ticketsRes.data.length;
+      if (openTickets > 0) {
+        next["/admin/tickets"] = { count: openTickets, tone: "ticket" };
+      }
 
-        const pendingReviews = reviewsRes?.data.stats.pending ?? 0;
-        if (pendingReviews > 0) {
-          next["/admin/reviews"] = { count: pendingReviews, tone: "rose" };
-        }
+      const pendingConsults = consultationsRes.data.length;
+      if (pendingConsults > 0) {
+        next["/admin/consultations"] = { count: pendingConsults, tone: "brand" };
+      }
 
-        const newUsers = countNewUsers(usersRes.data);
-        if (newUsers > 0) {
-          next["/admin/users"] = { count: newUsers, tone: "indigo" };
-        }
+      const pendingReviews = reviewsRes?.data.stats.pending ?? 0;
+      if (pendingReviews > 0) {
+        next["/admin/reviews"] = { count: pendingReviews, tone: "rose" };
+      }
 
-        setSidebarBadges(next);
-      });
+      const newUsers = countNewUsers(usersRes.data);
+      if (newUsers > 0) {
+        next["/admin/users"] = { count: newUsers, tone: "indigo" };
+      }
+
+      setSidebarBadges(next);
     } else {
-      Promise.all([
+      const [notifRes, ticketsRes] = await Promise.all([
         fetchMyNotifications({ unreadOnly: true, limit: 50 }).catch(() => ({
           data: [],
           meta: undefined,
         })),
         fetchMyTickets({ limit: 50 }).catch(() => ({ data: [] })),
-      ]).then(([notifRes, ticketsRes]) => {
-        if (cancelled) return;
-        const next: Record<
-          string,
-          { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
-        > = {};
+      ]);
 
-        const unreadVisitNotifs =
-          notifRes.meta?.unreadCount ?? notifRes.data.length;
-        if (unreadVisitNotifs > 0) {
-          next["/dashboard/consultations"] = {
-            count: unreadVisitNotifs,
-            tone: "brand",
-          };
-        }
+      const next: Record<
+        string,
+        { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
+      > = {};
 
-        const answeredCount = ticketsRes.data.filter(
-          (t) => t.status === "ANSWERED"
-        ).length;
-        if (answeredCount > 0) {
-          next["/dashboard/tickets"] = {
-            count: answeredCount,
-            tone: "emerald",
-          };
-        }
+      const unreadVisitNotifs =
+        notifRes.meta?.unreadCount ?? notifRes.data.length;
+      if (unreadVisitNotifs > 0) {
+        next["/dashboard/consultations"] = {
+          count: unreadVisitNotifs,
+          tone: "brand",
+        };
+      }
 
-        setSidebarBadges(next);
-      });
+      const answeredCount = ticketsRes.data.filter(
+        (t) => t.status === "ANSWERED"
+      ).length;
+      if (answeredCount > 0) {
+        next["/dashboard/tickets"] = {
+          count: answeredCount,
+          tone: "emerald",
+        };
+      }
+
+      setSidebarBadges(next);
     }
+  }
 
-    return () => {
-      cancelled = true;
-    };
+  useEffect(() => {
+    if (!user) return;
+    void refreshSidebarBadges();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, pathname]);
+
+  usePanelLiveSync(refreshSidebarBadges, { enabled: Boolean(user) });
 
   const navLinks = getPanelNavLinks(user?.role);
   const pageMeta = getPageMeta(pathname);
