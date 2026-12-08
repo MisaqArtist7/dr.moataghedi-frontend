@@ -498,16 +498,18 @@ export function StaffTicketsView() {
                         </button>
                       ) : null}
 
-                      <button
-                        type="button"
-                        disabled={busyId === ticket.id}
-                        onClick={() => void handleMoveToTrash(ticket.id)}
-                        title="انتقال به سطل زباله"
-                        aria-label={`انتقال تیکت ${ticket.ticketCode} به سطل زباله`}
-                        className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
+                      {ticket.status === "CLOSED" ? (
+                        <button
+                          type="button"
+                          disabled={busyId === ticket.id}
+                          onClick={() => void handleMoveToTrash(ticket.id)}
+                          title="انتقال به سطل زباله"
+                          aria-label={`انتقال تیکت ${ticket.ticketCode} به سطل زباله`}
+                          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      ) : null}
                     </div>
                   </div>
 
