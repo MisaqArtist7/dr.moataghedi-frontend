@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { AuthUser, UserRole } from "@/types/api.types";
 import { fetchAllUsers, updateUserById } from "../services/panel.service";
+import { usePanelLiveSync } from "../utils/live-sync";
 
 const ROLE_OPTIONS: UserRole[] = ["USER", "SECRETARY", "SUPER_ADMIN"];
 const ROLE_SELECT_OPTIONS = ROLE_OPTIONS.map((r) => ({
@@ -28,24 +29,30 @@ export function StaffUsersView() {
     text: string;
   } | null>(null);
 
-  async function reload() {
-    setLoading(true);
-    setFeedback(null);
+  async function reload(silent = false) {
+    if (!silent) {
+      setLoading(true);
+      setFeedback(null);
+    }
     try {
       const res = await fetchAllUsers({ limit: 100, search: searchQuery });
       setUsers(res.data);
     } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "دریافت لیست کاربران با خطا مواجه شد.",
-      });
+      if (!silent) {
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof ApiError
+              ? err.message
+              : "دریافت لیست کاربران با خطا مواجه شد.",
+        });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => reload(true));
 
   useEffect(() => {
     let cancelled = false;
