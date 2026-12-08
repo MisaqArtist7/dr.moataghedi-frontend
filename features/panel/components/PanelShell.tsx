@@ -92,7 +92,7 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
   if (pathname.startsWith("/admin/consultations")) {
     return {
       routeLabel: "نوبت‌های مشاوره",
-      description: "مدیریت و تغییر وضعیت درخواست‌های مشاوره حضوری و آنلاین",
+      description: "مدیریت و تغییر وضعیت درخواست‌های ویزیت حضوری در مطب",
     };
   }
   if (pathname.startsWith("/admin/assistant")) {
@@ -146,7 +146,7 @@ function getPageMeta(pathname: string): { routeLabel: string; description: strin
   if (pathname.startsWith("/dashboard/consultations")) {
     return {
       routeLabel: "نوبت‌های من",
-      description: "مشاهده وضعیت ویزیت‌های حضوری و آنلاین، زمان حضور و شماره نوبت",
+      description: "مشاهده وضعیت نوبت‌های ویزیت حضوری و تاریخ حضور در مطب",
     };
   }
   if (pathname.startsWith("/dashboard/profile")) {

@@ -411,8 +411,8 @@ export function StaffConsultationsView() {
               مدیریت نوبت‌های مشاوره
             </h1>
             <p className="text-xs text-muted-foreground">
-              تفکیک ویزیت حضوری و آنلاین، تعیین تاریخ و شماره نوبت و ارسال اعلان
-              به بیمار
+              مدیریت نوبت‌های ویزیت حضوری، تعیین تاریخ مراجعه و ارسال اعلان به
+              بیمار
             </p>
           </div>
         </div>
@@ -442,83 +442,6 @@ export function StaffConsultationsView() {
             <span>بروزرسانی</span>
           </button>
         </div>
-      </div>
-
-      {/* Primary Type Tabs: All vs In-Person vs Online */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          {
-            id: "" as ConsultationType | "",
-            label: "همه نوبت‌ها",
-            subtitle: "نمایش مجموع حضوری و آنلاین",
-            count: totalAllCount,
-            icon: CalendarClock,
-          },
-          {
-            id: "IN_PERSON" as ConsultationType,
-            label: "ویزیت حضوری",
-            subtitle: "مراجعه‌کنندگان حضوری در مطب",
-            count: inPersonCount,
-            icon: Stethoscope,
-          },
-          {
-            id: "ONLINE" as ConsultationType,
-            label: "ویزیت آنلاین",
-            subtitle: "مشاوره‌های غیرحضوری و آنلاین",
-            count: onlineCount,
-            icon: Video,
-          },
-        ].map((tab) => {
-          const active = typeFilter === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id || "all-types"}
-              type="button"
-              onClick={() => {
-                setTypeFilter(tab.id);
-                setStatusFilter("");
-              }}
-              className={cn(
-                "flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all",
-                active
-                  ? "border-brand bg-brand-soft/60 shadow-sm shadow-brand/10"
-                  : "border-border bg-card hover:border-brand/40"
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-                    active
-                      ? "bg-brand text-brand-foreground"
-                      : "bg-secondary text-primary"
-                  )}
-                >
-                  <Icon className="size-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold text-foreground">
-                    {tab.label}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {tab.subtitle}
-                  </p>
-                </div>
-              </div>
-              <span
-                className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-extrabold",
-                  active
-                    ? "bg-brand text-brand-foreground"
-                    : "bg-secondary text-primary"
-                )}
-              >
-                {tab.count.toLocaleString("fa-IR")}
-              </span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Status Filter Tabs */}
@@ -1020,10 +943,7 @@ export function StaffConsultationsView() {
             <form onSubmit={(e) => void handleScheduleSubmit(e)} className="mt-5 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-foreground">
-                  تاریخ{" "}
-                  {schedulingItem.type === "IN_PERSON"
-                    ? "حضور در مطب"
-                    : "ویزیت آنلاین"}{" "}
+                  تاریخ حضور در مطب{" "}
                   <span className="text-destructive">*</span>
                 </label>
                 <PersianDateTimePicker

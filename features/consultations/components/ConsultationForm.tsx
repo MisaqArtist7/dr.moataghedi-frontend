@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarCheck2,
@@ -11,10 +11,8 @@ import {
   Copy,
   LayoutDashboard,
   Loader2,
-  MapPin,
   ShieldCheck,
   Stethoscope,
-  Video,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -29,10 +27,7 @@ import { ApiError } from "@/lib/api-client";
 import { IRAN_CITY_OPTIONS } from "@/lib/iran-locations";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
-import {
-  NOSE_TYPE_LABELS,
-  type NoseType,
-} from "@/types/api.types";
+import type { NoseType } from "@/types/api.types";
 import { consultationFormSchema } from "../schemas/consultation.schemas";
 import {
   createConsultation,
@@ -43,13 +38,6 @@ import type {
   ConsultationFormOutput,
   ConsultationRecord,
 } from "../types/consultation.types";
-
-const NOSE_SELECT_OPTIONS: Array<{ value: NoseType | ""; label: string }> = [
-  { value: "", label: "مطمئن نیستم / انتخاب نشده" },
-  { value: "FLESHY", label: NOSE_TYPE_LABELS.FLESHY },
-  { value: "BONY", label: NOSE_TYPE_LABELS.BONY },
-  { value: "COMBINATION", label: NOSE_TYPE_LABELS.COMBINATION },
-];
 
 export function ConsultationForm() {
   const { user } = useAuth();
@@ -78,9 +66,6 @@ export function ConsultationForm() {
       patientNote: "",
     },
   });
-
-  const activeType = useWatch({ control, name: "type" });
-  const isOnline = activeType === "ONLINE";
 
   // Auto-fill signed-in user info
   useEffect(() => {
@@ -230,22 +215,12 @@ export function ConsultationForm() {
         </div>
 
         <div className="mt-4 rounded-2xl border border-border bg-background/70 px-4 py-3 text-xs leading-6 text-foreground/85">
-          {created.type === "ONLINE" ? (
-            <span>
-              <strong className="font-bold text-primary">
-                هزینه ویزیت آنلاین: ۳۰۰,۰۰۰ تومان
-              </strong>{" "}
-              — پرداخت به‌صورت آنلاین پس از تایید نوبت در پنل کاربری انجام
-              می‌شود.
-            </span>
-          ) : (
-            <span>
-              <strong className="font-bold text-primary">
-                هزینه ویزیت حضوری: ۳۰۰,۰۰۰ تومان
-              </strong>{" "}
-              — هنگام مراجعه به‌صورت حضوری در مطب دریافت می‌شود.
-            </span>
-          )}
+          <span>
+            <strong className="font-bold text-primary">
+              هزینه ویزیت حضوری: ۳۰۰,۰۰۰ تومان
+            </strong>{" "}
+            — هنگام مراجعه به‌صورت حضوری در مطب دریافت می‌شود.
+          </span>
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -284,93 +259,12 @@ export function ConsultationForm() {
         </span>
         <div>
           <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
-            فرم رزرو نوبت ویزیت
+            فرم رزرو نوبت ویزیت حضوری
           </h2>
           <p className="text-xs text-muted-foreground sm:text-sm">
-            ابتدا نوع ویزیت (حضوری یا آنلاین) را انتخاب کرده و فرم را تکمیل کنید
+            مشخصات خود را وارد کنید تا منشی مطب تاریخ حضور شما را هماهنگ کند
           </p>
         </div>
-      </div>
-
-      {/* 2-Part Visit Mode Switcher */}
-      <div
-        role="tablist"
-        aria-label="انتخاب نوع ویزیت"
-        className="mb-6 grid gap-3 sm:grid-cols-2"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!isOnline}
-          onClick={() => setValue("type", "IN_PERSON")}
-          className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition-all duration-150",
-            !isOnline
-              ? "border-brand bg-brand-soft/80 shadow-xs ring-2 ring-brand/15"
-              : "border-border bg-background/60 hover:border-brand/40 hover:bg-card"
-          )}
-        >
-          <span
-            className={cn(
-              "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-              !isOnline
-                ? "bg-brand text-brand-foreground"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            <MapPin className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <p
-              className={cn(
-                "text-sm font-extrabold",
-                !isOnline ? "text-primary" : "text-foreground"
-              )}
-            >
-              ویزیت حضوری
-            </p>
-            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-              معاینه مستقیم در مطب تهران (سریع و بدون نیاز به عکس)
-            </p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isOnline}
-          onClick={() => setValue("type", "ONLINE")}
-          className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-right transition-all duration-150",
-            isOnline
-              ? "border-brand bg-brand-soft/80 shadow-xs ring-2 ring-brand/15"
-              : "border-border bg-background/60 hover:border-brand/40 hover:bg-card"
-          )}
-        >
-          <span
-            className={cn(
-              "mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-              isOnline
-                ? "bg-brand text-brand-foreground"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            <Video className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <p
-              className={cn(
-                "text-sm font-extrabold",
-                isOnline ? "text-primary" : "text-foreground"
-              )}
-            >
-              ویزیت آنلاین
-            </p>
-            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-              بررسی غیرحضوری مشخصات بینی و راهنمایی اولیه
-            </p>
-          </div>
-        </button>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -430,8 +324,6 @@ export function ConsultationForm() {
           </div>
         </div>
 
-        {!isOnline ? (
-          <>
             {/* In-Person Visit: City + Clinic Schedule Notice */}
             <div className="space-y-1.5">
               <label
@@ -481,133 +373,6 @@ export function ConsultationForm() {
                 هزینه ویزیت حضوری: ۳۰۰,۰۰۰ تومان (پرداخت در مطب هنگام مراجعه)
               </p>
             </div>
-          </>
-        ) : (
-          <>
-            {/* Online Visit: Age, Nose Type, City & Clinical History */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              {/* Age */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="consult-age"
-                  className="block text-sm font-semibold text-foreground"
-                >
-                  سن (اختیاری)
-                </label>
-                <input
-                  id="consult-age"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="مثلاً: ۲۶"
-                  aria-invalid={Boolean(errors.age)}
-                  className={cn(
-                    "h-11 w-full rounded-xl border bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
-                    errors.age ? "border-destructive" : "border-input"
-                  )}
-                  {...register("age")}
-                />
-                {errors.age ? (
-                  <p role="alert" className="text-xs font-medium text-destructive">
-                    {errors.age.message}
-                  </p>
-                ) : null}
-              </div>
-
-              {/* Nose Type */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="consult-noseType"
-                  className="block text-sm font-semibold text-foreground"
-                >
-                  نوع بینی (اختیاری)
-                </label>
-                <Controller
-                  name="noseType"
-                  control={control}
-                  render={({ field }) => (
-                    <CustomSelect
-                      id="consult-noseType"
-                      value={(field.value ?? "") as NoseType | ""}
-                      onChange={field.onChange}
-                      options={NOSE_SELECT_OPTIONS}
-                      placeholder="مطمئن نیستم / انتخاب نشده"
-                      ariaLabel="نوع بینی"
-                      size="lg"
-                      className="w-full"
-                    />
-                  )}
-                />
-              </div>
-
-              {/* City */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="consult-city-online"
-                  className="block text-sm font-semibold text-foreground"
-                >
-                  شهر محل سکونت *
-                </label>
-                <Controller
-                  name="city"
-                  control={control}
-                  render={({ field }) => (
-                    <CustomSelect
-                      id="consult-city-online"
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      options={IRAN_CITY_OPTIONS}
-                      placeholder="انتخاب یا جستجوی شهر..."
-                      searchable
-                      searchPlaceholder="جستجوی شهر یا استان (مثلاً: دماوند)..."
-                      emptyText="شهری با این نام یافت نشد."
-                      maxVisibleOptions={2000}
-                      ariaLabel="شهر محل سکونت"
-                      size="lg"
-                      className="w-full"
-                      triggerClassName={cn(
-                        "bg-background/60",
-                        errors.city && "border-destructive"
-                      )}
-                    />
-                  )}
-                />
-                {errors.city ? (
-                  <p role="alert" className="text-xs font-medium text-destructive">
-                    {errors.city.message}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            {/* Clinical Checkboxes */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground transition-colors hover:border-brand/40">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  {...register("hasPreviousSurgery")}
-                />
-                <span>سابقه جراحی قبلی بینی (ترمیمی)</span>
-              </label>
-
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground transition-colors hover:border-brand/40">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  {...register("hasBreathingIssue")}
-                />
-                <span>مشکل تنفسی یا انحراف تیغه دارم</span>
-              </label>
-            </div>
-
-            <div className="rounded-2xl border border-brand/25 bg-brand-soft/50 p-4 text-xs leading-6 text-primary">
-              <p className="font-bold">
-                هزینه ویزیت آنلاین: ۳۰۰,۰۰۰ تومان (پرداخت به‌صورت آنلاین پس از
-                تایید و هماهنگی نوبت)
-              </p>
-            </div>
-          </>
-        )}
 
         {/* Patient Note */}
         <div className="space-y-1.5">
@@ -654,11 +419,7 @@ export function ConsultationForm() {
           ) : (
             <>
               <CalendarCheck2 className="size-4" />
-              <span>
-                {isOnline
-                  ? "ثبت درخواست ویزیت آنلاین"
-                  : "ثبت نوبت ویزیت حضوری"}
-              </span>
+              <span>ثبت نوبت ویزیت حضوری</span>
             </>
           )}
         </Button>

@@ -510,7 +510,7 @@ function PatientOverviewContent() {
             <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
               {latestActiveConsultation?.queueNumber
                 ? `شماره نوبت شما ${latestActiveConsultation.queueNumber.toLocaleString("fa-IR")} است • جزئیات ساعت حضور را ببینید.`
-                : "وضعیت درخواست‌های ویزیت حضوری و آنلاین و زمان حضور در مطب."}
+                : "وضعیت درخواست‌های ویزیت حضوری و تاریخ حضور در مطب."}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-bold">

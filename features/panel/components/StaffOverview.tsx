@@ -260,7 +260,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             </h2>
             <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
               مجموع {consultations.length.toLocaleString("fa-IR")} درخواست
-              مشاوره حضوری و آنلاین ثبت‌شده در سیستم.
+              ویزیت حضوری ثبت‌شده در سیستم.
             </p>
           </div>
 

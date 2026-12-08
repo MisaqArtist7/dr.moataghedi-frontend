@@ -174,7 +174,7 @@ function PatientConsultationsContent() {
               نوبت‌های مشاوره من
             </h1>
             <p className="text-xs text-muted-foreground">
-              پیگیری وضعیت ویزیت‌های حضوری و آنلاین، زمان حضور و شماره نوبت شما
+              پیگیری وضعیت نوبت‌های ویزیت حضوری و تاریخ حضور در مطب
             </p>
           </div>
         </div>
@@ -198,83 +198,6 @@ function PatientConsultationsContent() {
             <span>بروزرسانی</span>
           </button>
         </div>
-      </div>
-
-      {/* Type Tabs: All vs In-Person vs Online (matches StaffConsultationsView) */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          {
-            id: "" as ConsultationType | "",
-            label: "همه نوبت‌ها",
-            subtitle: "مجموع ویزیت‌های حضوری و آنلاین",
-            count: consultations.length,
-            icon: CalendarClock,
-          },
-          {
-            id: "IN_PERSON" as ConsultationType,
-            label: "ویزیت حضوری",
-            subtitle: "نوبت‌های حضور در مطب",
-            count: inPersonCount,
-            icon: Stethoscope,
-          },
-          {
-            id: "ONLINE" as ConsultationType,
-            label: "ویزیت آنلاین",
-            subtitle: "مشاوره‌های غیرحضوری",
-            count: onlineCount,
-            icon: Video,
-          },
-        ].map((tab) => {
-          const active = typeFilter === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id || "all-types"}
-              type="button"
-              onClick={() => {
-                setTypeFilter(tab.id);
-                setStatusFilter("");
-              }}
-              className={cn(
-                "flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all",
-                active
-                  ? "border-brand bg-brand-soft/60 shadow-sm shadow-brand/10"
-                  : "border-border bg-card hover:border-brand/40"
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-                    active
-                      ? "bg-brand text-brand-foreground"
-                      : "bg-secondary text-primary"
-                  )}
-                >
-                  <Icon className="size-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold text-foreground">
-                    {tab.label}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {tab.subtitle}
-                  </p>
-                </div>
-              </div>
-              <span
-                className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-extrabold",
-                  active
-                    ? "bg-brand text-brand-foreground"
-                    : "bg-secondary text-primary"
-                )}
-              >
-                {tab.count.toLocaleString("fa-IR")}
-              </span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Status Filter Tabs */}
@@ -567,11 +490,7 @@ function PatientConsultationsContent() {
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
-                    <span>
-                      {item.type === "ONLINE"
-                        ? "ویزیت آنلاین (۳۰۰,۰۰۰ تومان)"
-                        : "پرداخت در مطب (۳۰۰,۰۰۰ تومان)"}
-                    </span>
+                    <span>پرداخت در مطب (۳۰۰,۰۰۰ تومان)</span>
                     {dateLabel ? (
                       <span>
                         {item.scheduledAt && item.status === "COMPLETED"

@@ -269,7 +269,7 @@ export function AboutDoctorPage() {
               آماده مشاوره با دکتر بابک معتقدی هستید؟
             </h2>
             <p className="text-xs leading-7 text-primary-foreground/80 sm:text-sm">
-              همین حالا نوبت ویزیت حضوری یا مشاوره آنلاین خود را ثبت کنید.
+              همین حالا نوبت ویزیت حضوری خود را در مطب ثبت کنید.
             </p>
           </div>
           <Link

@@ -16,11 +16,11 @@ export function ConsultationPage() {
           </span>
           <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-4xl">
             رزرو و پیگیری{" "}
-            <span className="text-brand">نوبت ویزیت حضوری و آنلاین</span>
+            <span className="text-brand">نوبت ویزیت حضوری در مطب</span>
           </h1>
           <p className="mt-3 text-sm leading-8 text-muted-foreground sm:text-base">
-            نوع ویزیت (حضوری در مطب تهران یا ویزیت آنلاین) را انتخاب کنید،
-            فرم مربوطه را ثبت نمایید و با کد پیگیری وضعیت نوبت خود را دنبال کنید.
+            فرم رزرو نوبت ویزیت حضوری در مطب تهران را تکمیل کنید و با کد پیگیری
+            یا از طریق پنل مراجع وضعیت نوبت خود را دنبال کنید.
           </p>
         </div>
 

@@ -117,7 +117,7 @@ export function SurgeryProcessPage() {
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
               >
                 <CalendarCheck2 className="size-4" />
-                <span>رزرو نوبت آنلاین یا حضوری</span>
+                <span>رزرو نوبت ویزیت حضوری</span>
               </Link>
               <Link
                 href="/"
@@ -145,7 +145,7 @@ export function SurgeryProcessPage() {
                   رزرو ویزیت
                 </span>
                 <p className="mt-1 text-xs font-extrabold text-white sm:text-sm">
-                  آنلاین و حضوری
+                  حضوری در مطب
                 </p>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
@@ -369,7 +369,7 @@ export function SurgeryProcessPage() {
               آماده شروع مرحله اول و ثبت نوبت هستید؟
             </h2>
             <p className="max-w-2xl text-xs leading-7 text-primary-foreground/80 sm:text-sm">
-              می‌توانید همین حالا درخواست ویزیت حضوری یا مشاوره آنلاین خود را
+              می‌توانید همین حالا درخواست نوبت ویزیت حضوری خود را ثبت کنید.
               ثبت کنید یا با پذیرش مطب تماس بگیرید.
             </p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-primary-foreground/75">
