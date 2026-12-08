@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  CheckCircle2,
   ChevronDown,
   Loader2,
   MessageSquareText,
@@ -10,7 +11,6 @@ import {
   SendHorizontal,
   Trash2,
 } from "lucide-react";
-import { CustomSelect } from "@/components/ui/custom-select";
 import {
   fetchAllTickets,
   fetchStaffTicketById,
@@ -25,16 +25,12 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { TicketStatus } from "@/types/api.types";
 import { softDeleteTicketById } from "../services/panel.service";
-import { usePanelLiveSync } from "../utils/live-sync";
+import {
+  emitNotificationsChanged,
+  usePanelLiveSync,
+} from "../utils/live-sync";
 
 type TicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
-
-const TICKET_STATUS_OPTIONS: TicketStatus[] = ["OPEN", "ANSWERED", "CLOSED"];
-const TICKET_STATUS_SELECT_OPTIONS = TICKET_STATUS_OPTIONS.map((st) => ({
-  value: st,
-  label: TICKET_STATUS_LABELS[st],
-  dotClassName: TICKET_STATUS_STYLES[st].dot,
-}));
 
 export function StaffTicketsView() {
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
@@ -154,6 +150,7 @@ export function StaffTicketsView() {
         )
       );
       setReplyDrafts((prev) => ({ ...prev, [ticketId]: "" }));
+      emitNotificationsChanged();
       setFeedback({
         type: "success",
         text: "پاسخ ثبت شد و تیکت به بخش «پاسخ داده شده» منتقل گردید.",
@@ -195,6 +192,7 @@ export function StaffTicketsView() {
     try {
       await softDeleteTicketById(ticketId);
       setTickets((prev) => prev.filter((t) => t.id !== ticketId));
+      emitNotificationsChanged();
       setFeedback({
         type: "success",
         text: "تیکت به سطل زباله منتقل شد و از بخش «سطل زباله» قابل بازگردانی است.",
@@ -415,19 +413,33 @@ export function StaffTicketsView() {
                       />
                     </button>
 
-                    <div className="flex items-center gap-2">
-                      <CustomSelect
-                        value={ticket.status}
-                        disabled={busyId === ticket.id}
-                        onChange={(val) =>
-                          void handleStatusChange(ticket.id, val)
-                        }
-                        options={TICKET_STATUS_SELECT_OPTIONS}
-                        ariaLabel={`تغییر وضعیت تیکت ${ticket.ticketCode}`}
-                        size="sm"
-                        className="min-w-44"
-                        triggerClassName={statusStyle.trigger}
-                      />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cn(
+                          "inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold",
+                          statusStyle.badge
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn("size-2 rounded-full", statusStyle.dot)}
+                        />
+                        <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
+                      </span>
+
+                      {ticket.status === "ANSWERED" ? (
+                        <button
+                          type="button"
+                          disabled={busyId === ticket.id}
+                          onClick={() =>
+                            void handleStatusChange(ticket.id, "CLOSED")
+                          }
+                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200 disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="size-3.5" />
+                          <span>بستن تیکت</span>
+                        </button>
+                      ) : null}
 
                       <button
                         type="button"

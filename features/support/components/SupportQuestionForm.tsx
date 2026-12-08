@@ -50,6 +50,13 @@ export function SupportQuestionForm() {
   const [checkingLimit, setCheckingLimit] = useState(false);
 
   useEffect(() => {
+    if (!createdTicket) return;
+    return () => {
+      setCreatedTicket(null);
+    };
+  }, [createdTicket]);
+
+  useEffect(() => {
     if (!user || isStaffRole(user.role)) return;
     let cancelled = false;
     fetchMyTickets({ limit: 50, status: "OPEN" })
@@ -244,6 +251,7 @@ export function SupportQuestionForm() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/dashboard/tickets"
+            onClick={() => setCreatedTicket(null)}
             className={cn(
               buttonVariants({ variant: "default", size: "lg" }),
               "h-11 rounded-xl px-5 text-sm font-semibold"
