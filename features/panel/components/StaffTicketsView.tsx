@@ -32,6 +32,7 @@ import {
   emitNotificationsChanged,
   usePanelLiveSync,
 } from "../utils/live-sync";
+import { useUnseenTabAlerts } from "../utils/seen-tab-items";
 
 type TicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
 
@@ -222,6 +223,18 @@ export function StaffTicketsView() {
       ? tickets
       : tickets.filter((t) => t.status === activeTab);
 
+  const ticketIdsByTab: Record<string, string[]> = {
+    OPEN: tickets.filter((t) => t.status === "OPEN").map((t) => t.id),
+    ANSWERED: tickets.filter((t) => t.status === "ANSWERED").map((t) => t.id),
+    CLOSED: tickets.filter((t) => t.status === "CLOSED").map((t) => t.id),
+  };
+  const { hasUnseen: hasUnseenTab, markTabSeen } = useUnseenTabAlerts(
+    "dr_moataghedi_seen_tabs_staff_tickets",
+    ticketIdsByTab,
+    activeTab,
+    !loading
+  );
+
   const tabs: Array<{
     id: TicketTab;
     label: string;
@@ -327,6 +340,7 @@ export function StaffTicketsView() {
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
+          const unseen = hasUnseenTab(tab.id);
           const Icon = tab.icon;
           return (
             <button
@@ -334,12 +348,20 @@ export function StaffTicketsView() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                markTabSeen(tab.id);
+              }}
               className={cn(
                 "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3.5 text-right transition-all",
                 active
                   ? tab.activeClass
-                  : cn("border-border bg-card text-foreground", tab.idleHoverClass)
+                  : cn(
+                      "border-border bg-card text-foreground",
+                      tab.idleHoverClass,
+                      unseen &&
+                        "animate-ticket-alert ring-2 ring-brand/40 shadow-md motion-reduce:animate-none"
+                    )
               )}
             >
               <span className="inline-flex items-center gap-2 text-xs font-bold sm:text-sm">

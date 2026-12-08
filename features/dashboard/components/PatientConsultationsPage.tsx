@@ -31,6 +31,7 @@ import {
   emitNotificationsChanged,
   usePanelLiveSync,
 } from "@/features/panel/utils/live-sync";
+import { useUnseenTabAlerts } from "@/features/panel/utils/seen-tab-items";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -187,6 +188,19 @@ function PatientConsultationsContent() {
     },
   };
 
+  const consultationIdsByTab: Record<string, string[]> = {};
+  for (const st of STATUS_OPTIONS) {
+    consultationIdsByTab[st] = byType
+      .filter((c) => c.status === st)
+      .map((c) => c.id);
+  }
+  const { hasUnseen: hasUnseenTab, markTabSeen } = useUnseenTabAlerts(
+    "dr_moataghedi_seen_tabs_patient_consultations",
+    consultationIdsByTab,
+    statusFilter,
+    !loading
+  );
+
   const statusTabs: Array<{
     id: ConsultationStatus | "";
     label: string;
@@ -256,17 +270,26 @@ function PatientConsultationsContent() {
       <div className="flex flex-wrap gap-2.5">
         {statusTabs.map((tab) => {
           const active = statusFilter === tab.id;
+          const unseen = hasUnseenTab(tab.id);
           const Icon = tab.icon;
           return (
             <button
               key={tab.id || "all-status"}
               type="button"
-              onClick={() => setStatusFilter(tab.id)}
+              onClick={() => {
+                setStatusFilter(tab.id);
+                markTabSeen(tab.id);
+              }}
               className={cn(
                 "inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all",
                 active
                   ? tab.activeClass
-                  : cn("border-border bg-card text-foreground", tab.idleHoverClass)
+                  : cn(
+                      "border-border bg-card text-foreground",
+                      tab.idleHoverClass,
+                      unseen &&
+                        "animate-ticket-alert ring-2 ring-brand/40 shadow-md motion-reduce:animate-none"
+                    )
               )}
             >
               <Icon

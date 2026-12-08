@@ -33,6 +33,7 @@ import {
   usePanelLiveSync,
 } from "@/features/panel/utils/live-sync";
 import { markTicketReplySeen } from "@/features/panel/utils/seen-tickets";
+import { useUnseenTabAlerts } from "@/features/panel/utils/seen-tab-items";
 import { cn } from "@/lib/utils";
 
 type PatientTicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
@@ -251,6 +252,18 @@ function PatientTicketsContent() {
       ? tickets
       : tickets.filter((t) => t.status === activeTab);
 
+  const ticketIdsByTab: Record<string, string[]> = {
+    OPEN: tickets.filter((t) => t.status === "OPEN").map((t) => t.id),
+    ANSWERED: tickets.filter((t) => t.status === "ANSWERED").map((t) => t.id),
+    CLOSED: tickets.filter((t) => t.status === "CLOSED").map((t) => t.id),
+  };
+  const { hasUnseen: hasUnseenTab, markTabSeen } = useUnseenTabAlerts(
+    "dr_moataghedi_seen_tabs_patient_tickets",
+    ticketIdsByTab,
+    activeTab,
+    !loading
+  );
+
   const tabs: Array<{
     id: PatientTicketTab;
     label: string;
@@ -376,6 +389,7 @@ function PatientTicketsContent() {
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
+          const unseen = hasUnseenTab(tab.id);
           const Icon = tab.icon;
           return (
             <button
@@ -383,12 +397,20 @@ function PatientTicketsContent() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                markTabSeen(tab.id);
+              }}
               className={cn(
                 "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3.5 text-right transition-all",
                 active
                   ? tab.activeClass
-                  : cn("border-border bg-card text-foreground", tab.idleHoverClass)
+                  : cn(
+                      "border-border bg-card text-foreground",
+                      tab.idleHoverClass,
+                      unseen &&
+                        "animate-ticket-alert ring-2 ring-brand/40 shadow-md motion-reduce:animate-none"
+                    )
               )}
             >
               <span className="inline-flex items-center gap-2 text-xs font-bold sm:text-sm">
