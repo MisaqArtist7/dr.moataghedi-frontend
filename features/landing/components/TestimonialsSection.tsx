@@ -1,5 +1,23 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Images, MessageSquareQuote, Quote, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Images,
+  MessageSquarePlus,
+  MessageSquareQuote,
+  Quote,
+  Star,
+  ThumbsUp,
+} from "lucide-react";
+import { useAuth } from "@/features/auth";
+import {
+  fetchPublicReviews,
+  ReviewSubmissionModal,
+  type PublicReview,
+  type ReviewsSummary,
+} from "@/features/reviews";
 import { cn } from "@/lib/utils";
 import { TESTIMONIALS } from "../data/landing-content";
 
@@ -27,7 +45,44 @@ const TESTIMONIAL_STYLES = [
   },
 ];
 
+const FALLBACK_REVIEWS: PublicReview[] = TESTIMONIALS.map((item) => ({
+  id: item.id,
+  patientName: item.patientName,
+  rating: 5,
+  comment: item.quote,
+  procedureType: item.procedure,
+  postOpDuration: item.timeframe,
+  wouldRecommend: true,
+  isFeatured: true,
+  staffReply: null,
+  createdAt: "",
+}));
+
 export function TestimonialsSection() {
+  const { user } = useAuth();
+  const [reviews, setReviews] = useState<PublicReview[]>(FALLBACK_REVIEWS);
+  const [summary, setSummary] = useState<ReviewsSummary | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadReviews() {
+      try {
+        const res = await fetchPublicReviews({ page: 1, limit: 6 });
+        if (!cancelled && res.data.items.length > 0) {
+          setReviews(res.data.items);
+          setSummary(res.data.summary);
+        }
+      } catch {
+        // Keep static showcase fallback when backend is offline
+      }
+    }
+    void loadReviews();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section id="testimonials" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
@@ -35,27 +90,64 @@ export function TestimonialsSection() {
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-3.5 py-1 text-xs font-semibold text-brand">
               <MessageSquareQuote className="size-3.5" aria-hidden="true" />
-              <span>تجربه مراجعین</span>
+              <span>نظرسنجی و تجربه مراجعین</span>
             </span>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               صدای مراجعینی که با آرامش نتیجه را تجربه کرده‌اند
             </h2>
+            {summary && summary.totalApproved > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1 font-bold text-foreground">
+                  <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                  <span>{summary.averageRating.toLocaleString("fa-IR")} از ۵</span>
+                </span>
+                <span aria-hidden="true">•</span>
+                <span>
+                  بر اساس{" "}
+                  <strong className="text-foreground">
+                    {summary.totalApproved.toLocaleString("fa-IR")}
+                  </strong>{" "}
+                  نظر تاییدشده
+                </span>
+                <span aria-hidden="true">•</span>
+                <span className="inline-flex items-center gap-1 text-emerald-700">
+                  <ThumbsUp className="size-3.5" />
+                  <span>
+                    {summary.recommendPercentage.toLocaleString("fa-IR")}٪ پیشنهاد به دیگران
+                  </span>
+                </span>
+              </div>
+            )}
           </div>
 
-          <Link
-            href="/gallery"
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand"
-          >
-            <Images className="size-4 text-brand" />
-            <span>مشاهده گالری نمونه کارها</span>
-            <ArrowLeft className="size-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright"
+            >
+              <MessageSquarePlus className="size-4" />
+              <span>ثبت نظر و تجربه شما</span>
+            </button>
+
+            <Link
+              href="/gallery"
+              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand"
+            >
+              <Images className="size-4 text-brand" />
+              <span>گالری نمونه کارها</span>
+              <ArrowLeft className="size-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {TESTIMONIALS.map((item, idx) => {
+          {reviews.map((item, idx) => {
             const style = TESTIMONIAL_STYLES[idx % TESTIMONIAL_STYLES.length];
             const initial = item.patientName.trim().charAt(0) || "م";
+            const metaLine = [item.procedureType, item.postOpDuration]
+              .filter(Boolean)
+              .join(" • ");
 
             return (
               <figure
@@ -78,12 +170,17 @@ export function TestimonialsSection() {
 
                     <div
                       className="flex items-center gap-0.5 text-amber-400"
-                      aria-label="امتیاز ۵ از ۵"
+                      aria-label={`امتیاز ${item.rating} از ۵`}
                     >
                       {Array.from({ length: 5 }).map((_, starIdx) => (
                         <Star
                           key={starIdx}
-                          className="size-3.5 fill-current"
+                          className={cn(
+                            "size-3.5",
+                            starIdx < item.rating
+                              ? "fill-current text-amber-400"
+                              : "text-muted-foreground/25"
+                          )}
                           aria-hidden="true"
                         />
                       ))}
@@ -91,34 +188,62 @@ export function TestimonialsSection() {
                   </div>
 
                   <blockquote className="mt-4 text-sm leading-7 text-foreground/90">
-                    «{item.quote}»
+                    «{item.comment}»
                   </blockquote>
+
+                  {item.staffReply && (
+                    <div className="mt-4 rounded-2xl border border-brand/20 bg-brand/5 px-3.5 py-2.5 text-xs leading-6 text-foreground/85">
+                      <span className="font-bold text-brand">پاسخ مطب: </span>
+                      {item.staffReply}
+                    </div>
+                  )}
                 </div>
 
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-border/80 pt-4">
-                  <span
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
-                      style.avatar
-                    )}
-                    aria-hidden="true"
-                  >
-                    {initial}
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">
-                      {item.patientName}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {item.procedure} • {item.timeframe}
-                    </p>
+                <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-border/80 pt-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={cn(
+                        "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                        style.avatar
+                      )}
+                      aria-hidden="true"
+                    >
+                      {initial}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-foreground">
+                        {item.patientName}
+                      </p>
+                      {metaLine && (
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {metaLine}
+                        </p>
+                      )}
+                    </div>
                   </div>
+
+                  {item.wouldRecommend && (
+                    <span
+                      title="پیشنهاد به دیگران"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                    >
+                      <ThumbsUp className="size-3" />
+                      <span>پیشنهاد شده</span>
+                    </span>
+                  )}
                 </figcaption>
               </figure>
             );
           })}
         </div>
       </div>
+
+      <ReviewSubmissionModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        defaultPatientName={user?.fullName ?? ""}
+        defaultPhone={user?.phone ?? ""}
+      />
     </section>
   );
 }
