@@ -258,6 +258,87 @@ function PatientOverviewContent() {
         </div>
       </section>
 
+      {/* Immediate Guided Callout when Patient has Booked Visits */}
+      {!loading && consultations.length > 0 ? (
+        <section className="rounded-3xl border-2 border-brand/35 bg-gradient-to-l from-brand-soft/65 via-card to-card p-5 shadow-sm shadow-brand/10 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="flex items-start gap-3.5">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-foreground shadow-sm">
+                <CalendarCheck2 className="size-6" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-extrabold text-foreground sm:text-lg">
+                    شما {consultations.length.toLocaleString("fa-IR")} نوبت
+                    ویزیت ثبت‌شده دارید
+                  </h2>
+                  <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-extrabold text-brand">
+                    بخش «نوبت‌های من»
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-6 text-muted-foreground sm:text-sm">
+                  برای مشاهده جزئیات کامل هر ویزیت، کد پیگیری، زمان حضور در مطب
+                  و وضعیت تایید منشی، وارد بخش{" "}
+                  <strong className="font-bold text-foreground">
+                    «نوبت‌های من»
+                  </strong>{" "}
+                  از منوی سمت راست یا دکمه روبه‌رو شوید.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/dashboard/consultations"
+              className="btn-shiny inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-extrabold text-brand-foreground shadow-sm sm:text-sm"
+            >
+              <Stethoscope className="size-4" />
+              <span>مشاهده نوبت‌های من</span>
+              <ArrowLeft className="size-4" />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {consultations.slice(0, 3).map((c) => (
+              <Link
+                key={c.id}
+                href="/dashboard/consultations"
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 transition-all hover:border-brand/50 hover:shadow-xs",
+                  CONSULTATION_STATUS_STYLES[c.status].row
+                )}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-foreground">
+                    {CONSULTATION_TYPE_LABELS[c.type]}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    کد پیگیری:{" "}
+                    <span dir="ltr" className="font-mono font-bold text-foreground">
+                      {c.trackingCode}
+                    </span>
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold",
+                    CONSULTATION_STATUS_STYLES[c.status].badge
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      CONSULTATION_STATUS_STYLES[c.status].dot
+                    )}
+                  />
+                  <span>{CONSULTATION_STATUS_LABELS[c.status]}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* Patient-Specific Progress Ring Cards (Distinct from Admin Panel) */}
       <section className="grid gap-5 md:grid-cols-3">
         {/* Card 1: Visit Journey & Circular Progress */}

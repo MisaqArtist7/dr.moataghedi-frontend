@@ -225,14 +225,15 @@ export function ConsultationForm() {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
-            href={user ? getPanelRouteForRole(user.role) : "/dashboard"}
-            className={cn(
-              buttonVariants({ variant: "default", size: "lg" }),
-              "h-11 gap-2 rounded-xl px-5 text-xs font-bold shadow-sm sm:text-sm"
-            )}
+            href={
+              user && (user.role === "SUPER_ADMIN" || user.role === "SECRETARY")
+                ? "/admin/consultations"
+                : "/dashboard/consultations"
+            }
+            className="btn-shiny inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-sm sm:text-sm"
           >
             <LayoutDashboard className="size-4" />
-            <span>مشاهده نوبت در پنل کاربری</span>
+            <span>مشاهده نوبت‌های من در پنل</span>
           </Link>
 
           <Button

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth";
+import { getMyConsultations } from "@/features/consultations";
 import { SITE_INFO } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { PanelNotificationsBell } from "./PanelNotificationsBell";
@@ -157,6 +158,22 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [patientVisitsCount, setPatientVisitsCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!user || user.role !== "USER") return;
+    let cancelled = false;
+    getMyConsultations()
+      .then((items) => {
+        if (!cancelled) setPatientVisitsCount(items.length);
+      })
+      .catch(() => {
+        // ignore sidebar badge fetch errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, pathname]);
 
   const navLinks = getPanelNavLinks(user?.role);
   const pageMeta = getPageMeta(pathname);
@@ -258,7 +275,20 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                     active ? "text-brand" : "text-muted-foreground"
                   )}
                 />
-                <span>{label}</span>
+                <span className="flex-1">{label}</span>
+                {href === "/dashboard/consultations" &&
+                patientVisitsCount > 0 ? (
+                  <span
+                    className={cn(
+                      "inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-extrabold",
+                      active
+                        ? "bg-brand text-brand-foreground"
+                        : "bg-brand/15 text-brand"
+                    )}
+                  >
+                    {patientVisitsCount.toLocaleString("fa-IR")}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
