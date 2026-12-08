@@ -270,6 +270,9 @@ function PatientOverviewContent() {
     } else if (c.status === "COMPLETED") {
       text = `نوبت ${typeLabel} شما انجام و تکمیل شد (${c.trackingCode})`;
       tone = "emerald";
+    } else if (c.status === "CLOSED") {
+      text = `نوبت ${typeLabel} شما بسته و بایگانی شد (${c.trackingCode})`;
+      tone = "indigo";
     } else {
       text = `نوبت ${typeLabel} شما لغو شد (${c.trackingCode})`;
       tone = "rose";
