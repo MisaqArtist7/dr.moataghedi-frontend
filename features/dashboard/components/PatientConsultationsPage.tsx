@@ -387,8 +387,7 @@ function PatientConsultationsContent() {
                     </span>
                   </div>
 
-                  {item.status !== "PENDING" &&
-                  item.status !== "CANCELLED" &&
+                  {item.status === "COMPLETED" &&
                   (item.scheduledAt || item.queueNumber || item.clinicMessage) ? (
                     <div className="space-y-2 rounded-xl border border-brand/30 bg-brand-soft/60 px-3.5 py-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -553,14 +552,11 @@ function PatientConsultationsContent() {
                     </span>
                     {dateLabel ? (
                       <span>
-                        {item.scheduledAt &&
-                        item.status !== "PENDING" &&
-                        item.status !== "CANCELLED"
+                        {item.scheduledAt && item.status === "COMPLETED"
                           ? "تاریخ تاییدشده: "
                           : "تاریخ ثبت: "}
                         <strong className="font-semibold text-foreground">
-                          {item.status === "PENDING" ||
-                          item.status === "CANCELLED"
+                          {item.status !== "COMPLETED"
                             ? formatPersianDate(item.createdAt, false)
                             : dateLabel}
                         </strong>

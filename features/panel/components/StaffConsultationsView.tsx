@@ -252,7 +252,7 @@ export function StaffConsultationsView() {
     try {
       const updated = await updateConsultationById(id, { status });
       const cleared =
-        status === "PENDING" || status === "CANCELLED"
+        status !== "COMPLETED"
           ? { scheduledAt: null, queueNumber: null, clinicMessage: null }
           : {};
       setConsultations((prev) =>
@@ -588,8 +588,7 @@ export function StaffConsultationsView() {
                       </span>
                     </div>
 
-                    {item.status !== "PENDING" &&
-                    item.status !== "CANCELLED" &&
+                    {item.status === "COMPLETED" &&
                     (scheduledLabel || item.queueNumber || item.clinicMessage) ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand/25 bg-card/90 px-3 py-2 text-[11px]">
                         {scheduledLabel ? (
@@ -641,7 +640,7 @@ export function StaffConsultationsView() {
                         >
                           <CalendarCheck2 className="size-3.5" />
                           <span>
-                            {item.scheduledAt && item.status !== "PENDING"
+                            {item.scheduledAt && item.status === "COMPLETED"
                               ? "ویرایش تاریخ"
                               : "تعیین تاریخ ویزیت"}
                           </span>
