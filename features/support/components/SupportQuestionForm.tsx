@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -60,6 +60,10 @@ export function SupportQuestionForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [openTicketCount, setOpenTicketCount] = useState(0);
   const [checkingLimit, setCheckingLimit] = useState(false);
+  const [streamingField, setStreamingField] = useState<
+    "subject" | "message" | null
+  >(null);
+  const streamCancelRef = useRef(false);
 
   useEffect(() => {
     if (!createdTicket) return;
@@ -94,29 +98,97 @@ export function SupportQuestionForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CreateTicketFormInput, unknown, CreateTicketPayload>({
     resolver: zodResolver(createTicketSchema),
     defaultValues: {
-      subject: preset?.subject ?? "",
-      message: preset?.message ?? "",
+      subject: "",
+      message: "",
     },
   });
 
-  useEffect(() => {
-    if (preset) {
-      setCreatedTicket(null);
-      reset({
-        subject: preset.subject,
-        message: preset.message,
-      });
-    } else {
-      reset({
-        subject: "",
-        message: "",
-      });
+  function cancelPresetStream() {
+    if (!streamCancelRef.current) {
+      streamCancelRef.current = true;
+      setStreamingField(null);
     }
-  }, [preset, reset]);
+  }
+
+  useEffect(() => {
+    if (!preset) {
+      streamCancelRef.current = true;
+      setStreamingField(null);
+      reset({ subject: "", message: "" });
+      return;
+    }
+
+    if (
+      isLoading ||
+      checkingLimit ||
+      !user ||
+      isStaffRole(user.role) ||
+      openTicketCount >= MAX_OPEN_TICKETS
+    ) {
+      return;
+    }
+
+    streamCancelRef.current = false;
+    setCreatedTicket(null);
+    reset({ subject: "", message: "" });
+
+    const timers: number[] = [];
+    const subjectText = preset.subject;
+    const messageText = preset.message;
+
+    let subjectIndex = 0;
+    let messageIndex = 0;
+
+    setStreamingField("subject");
+
+    const startMessageStream = () => {
+      if (streamCancelRef.current) return;
+      setStreamingField("message");
+
+      const typeNextMessageChunk = () => {
+        if (streamCancelRef.current) return;
+        messageIndex = Math.min(messageIndex + 2, messageText.length);
+        setValue("message", messageText.slice(0, messageIndex), {
+          shouldValidate: false,
+        });
+
+        if (messageIndex < messageText.length) {
+          timers.push(window.setTimeout(typeNextMessageChunk, 22));
+        } else {
+          setStreamingField(null);
+        }
+      };
+
+      timers.push(window.setTimeout(typeNextMessageChunk, 160));
+    };
+
+    const typeNextSubjectChar = () => {
+      if (streamCancelRef.current) return;
+      subjectIndex += 1;
+      setValue("subject", subjectText.slice(0, subjectIndex), {
+        shouldValidate: false,
+      });
+
+      if (subjectIndex < subjectText.length) {
+        timers.push(window.setTimeout(typeNextSubjectChar, 28));
+      } else {
+        startMessageStream();
+      }
+    };
+
+    timers.push(window.setTimeout(typeNextSubjectChar, 180));
+
+    return () => {
+      streamCancelRef.current = true;
+      timers.forEach((id) => window.clearTimeout(id));
+      setStreamingField(null);
+    };
+  }, [preset, reset, setValue, isLoading, checkingLimit, user, openTicketCount]);
 
   async function onSubmit(data: CreateTicketPayload) {
     if (!user) return;
@@ -375,9 +447,14 @@ export function SupportQuestionForm() {
             type="text"
             placeholder="مثلاً: سوال درباره جراحی بینی ترمیمی"
             aria-invalid={Boolean(errors.subject)}
+            onFocus={cancelPresetStream}
             className={cn(
               "h-11 w-full rounded-xl border bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
-              errors.subject ? "border-destructive" : "border-input"
+              errors.subject
+                ? "border-destructive"
+                : streamingField === "subject"
+                  ? "border-brand bg-card ring-3 ring-brand/15"
+                  : "border-input"
             )}
             {...register("subject")}
           />
@@ -400,9 +477,14 @@ export function SupportQuestionForm() {
             rows={7}
             placeholder="سوال خود را با جزئیات کامل بنویسید تا پاسخ دقیق‌تری دریافت کنید..."
             aria-invalid={Boolean(errors.message)}
+            onFocus={cancelPresetStream}
             className={cn(
               "w-full rounded-xl border bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none transition-colors focus:border-brand focus:bg-card focus:ring-3 focus:ring-brand/15",
-              errors.message ? "border-destructive" : "border-input"
+              errors.message
+                ? "border-destructive"
+                : streamingField === "message"
+                  ? "border-brand bg-card ring-3 ring-brand/15"
+                  : "border-input"
             )}
             {...register("message")}
           />
