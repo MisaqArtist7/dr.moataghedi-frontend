@@ -34,7 +34,10 @@ import {
   type NoseType,
 } from "@/types/api.types";
 import { consultationFormSchema } from "../schemas/consultation.schemas";
-import { createConsultation } from "../services/consultation.service";
+import {
+  createConsultation,
+  trackConsultation,
+} from "../services/consultation.service";
 import type {
   ConsultationFormInput,
   ConsultationFormOutput,
@@ -85,6 +88,28 @@ export function ConsultationForm() {
     if (user.fullName) setValue("fullName", user.fullName);
     if (user.phone) setValue("phone", user.phone);
   }, [user, setValue]);
+
+  // Reset confirmation view when leaving /consultation (works with Next.js 16 Activity/Cache Components)
+  // and if the booking is deleted while viewing this tab
+  useEffect(() => {
+    if (!created) return;
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState !== "visible") return;
+      void trackConsultation(created.trackingCode).catch(() => {
+        setCreated(null);
+      });
+    };
+
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
+    return () => {
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      setCreated(null);
+    };
+  }, [created]);
 
   async function onSubmit(data: ConsultationFormOutput) {
     setServerError(null);
@@ -230,6 +255,7 @@ export function ConsultationForm() {
                 ? "/admin/consultations"
                 : "/dashboard/consultations"
             }
+            onClick={() => setCreated(null)}
             className="btn-shiny inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-sm sm:text-sm"
           >
             <LayoutDashboard className="size-4" />
