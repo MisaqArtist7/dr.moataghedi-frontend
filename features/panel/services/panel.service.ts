@@ -318,3 +318,77 @@ export async function updateAdminFaq(
 export async function deleteAdminFaq(id: string): Promise<void> {
   await apiClient.delete(`/faqs/${id}`);
 }
+
+export async function softDeleteTicketById(id: string): Promise<void> {
+  await apiClient.delete(`/tickets/${id}`);
+}
+
+export interface TrashTicketItem {
+  id: string;
+  ticketCode: string;
+  subject: string;
+  status: "OPEN" | "ANSWERED" | "CLOSED";
+  createdAt: string;
+  deletedAt: string | null;
+  user: { id: string; fullName: string | null; phone: string };
+  _count: { messages: number };
+}
+
+export interface TrashConsultationItem {
+  id: string;
+  trackingCode: string;
+  fullName: string;
+  phone: string;
+  city?: string | null;
+  type: ConsultationType;
+  status: ConsultationStatus;
+  patientNote?: string | null;
+  scheduledAt?: string | null;
+  queueNumber?: number | null;
+  createdAt: string;
+  deletedAt: string | null;
+}
+
+export interface TrashUserItem {
+  id: string;
+  phone: string;
+  fullName: string | null;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface TrashOverview {
+  tickets: TrashTicketItem[];
+  consultations: TrashConsultationItem[];
+  users: TrashUserItem[];
+  counts: {
+    tickets: number;
+    consultations: number;
+    users: number;
+    total: number;
+  };
+}
+
+export type TrashCategory = "tickets" | "consultations" | "users";
+
+export async function fetchTrashItems(): Promise<TrashOverview> {
+  const res = await apiClient.get<TrashOverview>("/trash");
+  return res.data;
+}
+
+export async function restoreTrashItem(
+  category: TrashCategory,
+  id: string
+): Promise<void> {
+  await apiClient.patch(`/trash/${category}/${id}/restore`);
+}
+
+export async function permanentDeleteTrashItem(
+  category: TrashCategory,
+  id: string
+): Promise<void> {
+  await apiClient.delete(`/trash/${category}/${id}/permanent`);
+}
