@@ -201,7 +201,11 @@ const MINUTES = [0, 15, 30, 45];
 export function getDefaultThursdayValue(): string {
   const now = new Date();
   // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const daysUntilThursday = (4 - now.getDay() + 7) % 7;
+  let daysUntilThursday = (4 - now.getDay() + 7) % 7;
+  // If today is Thursday and past clinic hours (13:00), default to next week's Thursday
+  if (daysUntilThursday === 0 && now.getHours() >= 13) {
+    daysUntilThursday = 7;
+  }
   const target = new Date(
     now.getFullYear(),
     now.getMonth(),
@@ -399,6 +403,13 @@ export function PersianDateTimePicker({
           const weekdayIdx = (firstDayOffset + day - 1) % 7;
           const isThursday = weekdayIdx === 5;
           const isFriday = weekdayIdx === 6;
+          const isPast =
+            viewYear < todayJ.jy ||
+            (viewYear === todayJ.jy && viewMonth < todayJ.jm) ||
+            (viewYear === todayJ.jy &&
+              viewMonth === todayJ.jm &&
+              day < todayJ.jd);
+          const isUpcomingThursday = isThursday && !isPast;
 
           return (
             <button
@@ -406,19 +417,30 @@ export function PersianDateTimePicker({
               type="button"
               onClick={() => selectJalaliDay(viewYear, viewMonth, day)}
               className={cn(
-                "flex h-9 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-all",
+                "relative flex h-9 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-all",
                 isSelected
                   ? "bg-brand text-brand-foreground shadow-sm"
-                  : isThursday
-                    ? "border border-brand/40 bg-brand/10 text-brand hover:bg-brand/20"
-                    : isToday
-                      ? "border border-border bg-secondary/70 text-foreground hover:bg-secondary"
-                      : isFriday
-                        ? "text-rose-500 hover:bg-rose-50"
-                        : "text-foreground hover:bg-secondary"
+                  : isToday
+                    ? "border border-emerald-400 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400/35 hover:bg-emerald-100"
+                    : isUpcomingThursday
+                      ? "border border-brand/40 bg-brand/10 text-brand hover:bg-brand/20"
+                      : isPast
+                        ? "text-muted-foreground/45 hover:bg-secondary/60"
+                        : isFriday
+                          ? "text-rose-500 hover:bg-rose-50"
+                          : "text-foreground hover:bg-secondary"
               )}
             >
-              {day.toLocaleString("fa-IR")}
+              {isToday && !isSelected ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-1 top-1 flex size-2"
+                >
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                </span>
+              ) : null}
+              <span>{day.toLocaleString("fa-IR")}</span>
             </button>
           );
         })}
