@@ -57,8 +57,6 @@ function formatPersianDateTime(iso?: string | null): string | null {
       year: "numeric",
       month: "long",
       day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
     }).format(new Date(iso));
   } catch {
     return null;
@@ -244,8 +242,14 @@ export function StaffConsultationsView() {
     setFeedback(null);
     try {
       const updated = await updateConsultationById(id, { status });
+      const cleared =
+        status === "PENDING" || status === "CANCELLED"
+          ? { scheduledAt: null, queueNumber: null, clinicMessage: null }
+          : {};
       setConsultations((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, ...updated } : item))
+        prev.map((item) =>
+          item.id === id ? { ...item, ...updated, ...cleared } : item
+        )
       );
       setFeedback({ type: "success", text: "وضعیت نوبت بروزرسانی شد." });
       fetchConsultationsStats()
@@ -575,12 +579,14 @@ export function StaffConsultationsView() {
                       </span>
                     </div>
 
-                    {scheduledLabel || item.queueNumber || item.clinicMessage ? (
+                    {item.status !== "PENDING" &&
+                    item.status !== "CANCELLED" &&
+                    (scheduledLabel || item.queueNumber || item.clinicMessage) ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand/25 bg-card/90 px-3 py-2 text-[11px]">
                         {scheduledLabel ? (
                           <span className="inline-flex items-center gap-1 font-bold text-foreground">
                             <CalendarCheck2 className="size-3.5 text-brand" />
-                            <span>زمان حضور: {scheduledLabel}</span>
+                            <span>تاریخ حضور: {scheduledLabel}</span>
                           </span>
                         ) : null}
                         {item.queueNumber !== null &&
@@ -626,9 +632,9 @@ export function StaffConsultationsView() {
                         >
                           <CalendarCheck2 className="size-3.5" />
                           <span>
-                            {item.scheduledAt
-                              ? "ویرایش زمان"
-                              : "تعیین زمان و نوبت"}
+                            {item.scheduledAt && item.status !== "PENDING"
+                              ? "ویرایش تاریخ"
+                              : "تعیین تاریخ ویزیت"}
                           </span>
                         </button>
 
