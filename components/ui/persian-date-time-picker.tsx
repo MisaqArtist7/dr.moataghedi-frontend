@@ -198,6 +198,24 @@ const QUICK_TIMES = [
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 8); // 08..22
 const MINUTES = [0, 15, 30, 45];
 
+export function getDefaultThursdayValue(): string {
+  const now = new Date();
+  // JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  const daysUntilThursday = (4 - now.getDay() + 7) % 7;
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysUntilThursday
+  );
+  return formatDateTimeValue(
+    target.getFullYear(),
+    target.getMonth() + 1,
+    target.getDate(),
+    12,
+    0
+  );
+}
+
 interface PersianDateTimePickerProps {
   value: string; // YYYY-MM-DDTHH:mm (Gregorian local value)
   onChange: (nextValue: string) => void;
@@ -315,28 +333,15 @@ export function PersianDateTimePicker({
 
   return (
     <div className="space-y-3 rounded-2xl border border-border bg-background/70 p-3.5">
-      {/* Selected Date & Time Summary */}
+      {/* Selected Date Summary */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/25 bg-brand-soft/60 px-3 py-2 text-xs">
         <span className="inline-flex items-center gap-1.5 font-extrabold text-primary">
           <Calendar className="size-4 text-brand" />
           <span>{formattedSelectedPreview}</span>
         </span>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => goToOffsetDays(0)}
-            className="cursor-pointer rounded-lg border border-brand/25 bg-card px-2 py-0.5 text-[11px] font-bold text-brand transition-colors hover:bg-brand hover:text-brand-foreground"
-          >
-            امروز
-          </button>
-          <button
-            type="button"
-            onClick={() => goToOffsetDays(1)}
-            className="cursor-pointer rounded-lg border border-brand/25 bg-card px-2 py-0.5 text-[11px] font-bold text-brand transition-colors hover:bg-brand hover:text-brand-foreground"
-          >
-            فردا
-          </button>
-        </div>
+        <span className="rounded-lg bg-brand/15 px-2 py-0.5 text-[11px] font-bold text-brand">
+          روزهای پنج‌شنبه
+        </span>
       </div>
 
       {/* Jalali Calendar Header */}
@@ -391,7 +396,9 @@ export function PersianDateTimePicker({
             todayJ.jy === viewYear &&
             todayJ.jm === viewMonth &&
             todayJ.jd === day;
-          const isFriday = (firstDayOffset + day - 1) % 7 === 6;
+          const weekdayIdx = (firstDayOffset + day - 1) % 7;
+          const isThursday = weekdayIdx === 5;
+          const isFriday = weekdayIdx === 6;
 
           return (
             <button
@@ -402,11 +409,13 @@ export function PersianDateTimePicker({
                 "flex h-9 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-all",
                 isSelected
                   ? "bg-brand text-brand-foreground shadow-sm"
-                  : isToday
-                    ? "border border-brand/60 bg-brand/10 text-brand hover:bg-brand/20"
-                    : isFriday
-                      ? "text-rose-500 hover:bg-rose-50"
-                      : "text-foreground hover:bg-secondary"
+                  : isThursday
+                    ? "border border-brand/40 bg-brand/10 text-brand hover:bg-brand/20"
+                    : isToday
+                      ? "border border-border bg-secondary/70 text-foreground hover:bg-secondary"
+                      : isFriday
+                        ? "text-rose-500 hover:bg-rose-50"
+                        : "text-foreground hover:bg-secondary"
               )}
             >
               {day.toLocaleString("fa-IR")}

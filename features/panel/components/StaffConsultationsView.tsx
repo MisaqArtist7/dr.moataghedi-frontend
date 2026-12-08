@@ -15,7 +15,10 @@ import {
   X,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { PersianDateTimePicker } from "@/components/ui/persian-date-time-picker";
+import {
+  getDefaultThursdayValue,
+  PersianDateTimePicker,
+} from "@/components/ui/persian-date-time-picker";
 import { useAuth } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -179,7 +182,11 @@ export function StaffConsultationsView() {
 
   function openScheduleModal(item: StaffConsultationItem) {
     setSchedulingItem(item);
-    setScheduleDateTime(toDateTimeLocalValue(item.scheduledAt));
+    setScheduleDateTime(
+      item.scheduledAt && item.status === "COMPLETED"
+        ? toDateTimeLocalValue(item.scheduledAt)
+        : getDefaultThursdayValue()
+    );
     setScheduleQueueNumber("");
     setScheduleClinicMessage(
       item.clinicMessage?.trim() || getDefaultClinicMessage(item.type)
