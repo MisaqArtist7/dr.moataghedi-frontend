@@ -201,12 +201,10 @@ export function StaffConsultationsView() {
     setSubmittingSchedule(true);
     setFeedback(null);
     try {
-      const trimmedQueue = scheduleQueueNumber.trim();
       const trimmedMsg = scheduleClinicMessage.trim();
 
       const updated = await scheduleConsultationById(schedulingItem.id, {
         scheduledAt: parsedDate.toISOString(),
-        ...(trimmedQueue ? { queueNumber: Number(trimmedQueue) } : {}),
         ...(trimmedMsg ? { clinicMessage: trimmedMsg } : {}),
         sendSms: scheduleSendSms,
       });
@@ -219,7 +217,7 @@ export function StaffConsultationsView() {
       setSchedulingItem(null);
       setFeedback({
         type: "success",
-        text: `زمان ویزیت ثبت شد (نوبت شماره ${updated.queueNumber ?? "-"}) و اعلان برای پنل مشتری ارسال گردید.`,
+        text: "تاریخ ویزیت با موفقیت ثبت شد و اعلان برای پنل مشتری ارسال گردید.",
       });
       fetchConsultationsStats()
         .then(setStats)
@@ -686,7 +684,7 @@ export function StaffConsultationsView() {
                   id="schedule-modal-title"
                   className="text-base font-extrabold text-foreground"
                 >
-                  تعیین زمان و شماره نوبت (
+                  تعیین تاریخ ویزیت (
                   {CONSULTATION_TYPE_LABELS[schedulingItem.type]})
                 </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -714,7 +712,7 @@ export function StaffConsultationsView() {
             <form onSubmit={(e) => void handleScheduleSubmit(e)} className="mt-5 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-foreground">
-                  تاریخ و ساعت{" "}
+                  تاریخ{" "}
                   {schedulingItem.type === "IN_PERSON"
                     ? "حضور در مطب"
                     : "ویزیت آنلاین"}{" "}
@@ -723,31 +721,18 @@ export function StaffConsultationsView() {
                 <PersianDateTimePicker
                   value={scheduleDateTime}
                   onChange={setScheduleDateTime}
+                  dateOnly
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="schedule-queue"
-                  className="mb-1.5 block text-xs font-bold text-foreground"
-                >
-                  شماره نوبت (اختیاری)
-                </label>
-                <input
-                  id="schedule-queue"
-                  type="number"
-                  min={1}
-                  max={9999}
-                  dir="ltr"
-                  value={scheduleQueueNumber}
-                  onChange={(e) => setScheduleQueueNumber(e.target.value)}
-                  placeholder="مثلاً 12 (خالی بگذارید تا خودکار تعیین شود)"
-                  className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none focus:border-brand"
-                />
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  اگر این فیلد را خالی بگذارید، سیستم شماره نوبت بعدی همان روز
-                  را به‌صورت خودکار ثبت می‌کند.
-                </p>
+              <div className="rounded-xl border border-brand/25 bg-brand-soft/60 px-3.5 py-2.5 text-xs leading-6 text-primary">
+                <strong className="font-extrabold">توضیح زمان حضور: </strong>
+                <span>
+                  لطفاً در تاریخ تعیین‌شده، بین ساعت{" "}
+                  <strong className="font-extrabold text-brand">۱۲ تا ۱</strong>{" "}
+                  در مطب حضور داشته باشید. (این پیام به‌صورت خودکار برای مراجع
+                  ارسال می‌شود.)
+                </span>
               </div>
 
               <div>

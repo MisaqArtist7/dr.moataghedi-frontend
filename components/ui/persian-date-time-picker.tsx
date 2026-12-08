@@ -201,11 +201,13 @@ const MINUTES = [0, 15, 30, 45];
 interface PersianDateTimePickerProps {
   value: string; // YYYY-MM-DDTHH:mm (Gregorian local value)
   onChange: (nextValue: string) => void;
+  dateOnly?: boolean;
 }
 
 export function PersianDateTimePicker({
   value,
   onChange,
+  dateOnly = false,
 }: PersianDateTimePickerProps) {
   const parsed = useMemo(() => parseDateTimeValue(value), [value]);
   const selectedJ = useMemo(
@@ -248,17 +250,26 @@ export function PersianDateTimePicker({
         year: "numeric",
         month: "long",
         day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
+        ...(dateOnly ? {} : { hour: "2-digit", minute: "2-digit" }),
       }).format(d);
     } catch {
-      return `${selectedJ.jd} ${JALALI_MONTHS[selectedJ.jm - 1]} ${selectedJ.jy} — ${pad2(parsed.hour)}:${pad2(parsed.minute)}`;
+      return dateOnly
+        ? `${selectedJ.jd} ${JALALI_MONTHS[selectedJ.jm - 1]} ${selectedJ.jy}`
+        : `${selectedJ.jd} ${JALALI_MONTHS[selectedJ.jm - 1]} ${selectedJ.jy} — ${pad2(parsed.hour)}:${pad2(parsed.minute)}`;
     }
-  }, [parsed, selectedJ]);
+  }, [parsed, selectedJ, dateOnly]);
 
   function selectJalaliDay(jy: number, jm: number, jd: number) {
     const g = jalaliToGregorian(jy, jm, jd);
-    onChange(formatDateTimeValue(g.gy, g.gm, g.gd, parsed.hour, parsed.minute));
+    onChange(
+      formatDateTimeValue(
+        g.gy,
+        g.gm,
+        g.gd,
+        dateOnly ? 12 : parsed.hour,
+        dateOnly ? 0 : parsed.minute
+      )
+    );
   }
 
   function selectTime(hour: number, minute: number) {
@@ -405,69 +416,75 @@ export function PersianDateTimePicker({
       </div>
 
       {/* Time Picker Row */}
-      <div className="space-y-2 border-t border-border/80 pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
-            <Clock className="size-3.5 text-brand" />
-            <span>ساعت حضور / ویزیت</span>
-          </span>
+      {!dateOnly ? (
+        <div className="space-y-2 border-t border-border/80 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+              <Clock className="size-3.5 text-brand" />
+              <span>ساعت حضور / ویزیت</span>
+            </span>
 
-          <div className="flex items-center gap-1.5" dir="ltr">
-            <select
-              aria-label="ساعت"
-              value={parsed.hour}
-              onChange={(e) => selectTime(Number(e.target.value), parsed.minute)}
-              className="h-8 cursor-pointer rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:border-brand"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>
-                  {pad2(h)}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs font-bold text-muted-foreground">:</span>
-            <select
-              aria-label="دقیقه"
-              value={
-                MINUTES.includes(parsed.minute)
-                  ? parsed.minute
-                  : Math.floor(parsed.minute / 15) * 15
-              }
-              onChange={(e) => selectTime(parsed.hour, Number(e.target.value))}
-              className="h-8 cursor-pointer rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:border-brand"
-            >
-              {MINUTES.map((m) => (
-                <option key={m} value={m}>
-                  {pad2(m)}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-1.5" dir="ltr">
+              <select
+                aria-label="ساعت"
+                value={parsed.hour}
+                onChange={(e) =>
+                  selectTime(Number(e.target.value), parsed.minute)
+                }
+                className="h-8 cursor-pointer rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:border-brand"
+              >
+                {HOURS.map((h) => (
+                  <option key={h} value={h}>
+                    {pad2(h)}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs font-bold text-muted-foreground">:</span>
+              <select
+                aria-label="دقیقه"
+                value={
+                  MINUTES.includes(parsed.minute)
+                    ? parsed.minute
+                    : Math.floor(parsed.minute / 15) * 15
+                }
+                onChange={(e) =>
+                  selectTime(parsed.hour, Number(e.target.value))
+                }
+                className="h-8 cursor-pointer rounded-lg border border-border bg-card px-2 text-xs font-bold text-foreground outline-none focus:border-brand"
+              >
+                {MINUTES.map((m) => (
+                  <option key={m} value={m}>
+                    {pad2(m)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Quick Time Chips */}
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_TIMES.map((preset) => {
+              const active =
+                parsed.hour === preset.hour && parsed.minute === preset.minute;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => selectTime(preset.hour, preset.minute)}
+                  className={cn(
+                    "cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors",
+                    active
+                      ? "border-brand bg-brand text-brand-foreground"
+                      : "border-border bg-card text-muted-foreground hover:border-brand/50 hover:text-foreground"
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
         </div>
-
-        {/* Quick Time Chips */}
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_TIMES.map((preset) => {
-            const active =
-              parsed.hour === preset.hour && parsed.minute === preset.minute;
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => selectTime(preset.hour, preset.minute)}
-                className={cn(
-                  "cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors",
-                  active
-                    ? "border-brand bg-brand text-brand-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-brand/50 hover:text-foreground"
-                )}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }
