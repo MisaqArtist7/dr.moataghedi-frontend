@@ -15,7 +15,6 @@ import {
   UserCog,
   UserRound,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import {
   getPanelLabelForRole,
   getPanelRouteForRole,
@@ -280,10 +279,7 @@ export function HeaderAuthActions() {
       ) : (
         <Link
           href="/login"
-          className={cn(
-            buttonVariants({ variant: "default", size: "lg" }),
-            "h-10 rounded-xl bg-brand px-4 text-sm font-medium text-brand-foreground shadow-xs hover:bg-brand-bright"
-          )}
+          className="btn-shiny inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-sm font-medium text-brand-foreground shadow-xs transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <LogIn className="size-4" />
           <span>ورود / ثبت‌نام</span>
@@ -294,10 +290,7 @@ export function HeaderAuthActions() {
       {staff ? (
         <Link
           href={panelHref}
-          className={cn(
-            buttonVariants({ variant: "default", size: "lg" }),
-            "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
-          )}
+          className="btn-shiny inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <LayoutDashboard className="size-4" />
           <span>{panelLabel}</span>
@@ -305,10 +298,7 @@ export function HeaderAuthActions() {
       ) : (
         <Link
           href="/consultation"
-          className={cn(
-            buttonVariants({ variant: "default", size: "lg" }),
-            "h-10 rounded-xl px-4 text-sm font-medium shadow-xs"
-          )}
+          className="btn-shiny inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <CalendarCheck2 className="size-4" />
           <span>رزرو نوبت ویزیت</span>
