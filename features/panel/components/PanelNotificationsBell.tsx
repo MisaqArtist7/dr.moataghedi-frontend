@@ -85,12 +85,16 @@ export function PanelNotificationsBell() {
       let badgeCount = 0;
 
       if (isStaffRole(user.role)) {
-        const [ticketsRes, consultRes] = await Promise.all([
+        const [ticketsRes, consultRes, staffNotifsRes] = await Promise.all([
           fetchAllTickets({ limit: 100, status: "OPEN" }).catch(() => ({
             data: [],
             meta: undefined,
           })),
           fetchAllConsultations({ limit: 100, status: "PENDING" }).catch(() => ({
+            data: [],
+            meta: undefined,
+          })),
+          fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
             data: [],
             meta: undefined,
           })),
@@ -124,6 +128,19 @@ export function PanelNotificationsBell() {
           });
           badgeCount += pendingConsultsCount;
         }
+
+        for (const n of staffNotifsRes.data.slice(0, 5)) {
+          nextItems.push({
+            id: `notif-${n.id}`,
+            notificationId: n.id,
+            kind: "ticket",
+            title: n.title,
+            subtitle: n.body,
+            href: "/admin/tickets",
+          });
+        }
+        badgeCount +=
+          staffNotifsRes.meta?.unreadCount ?? staffNotifsRes.data.length;
       } else {
         const [ticketsRes, myNotifsRes] = await Promise.all([
           fetchMyTickets({ limit: 30 }).catch(() => ({ data: [] })),
@@ -135,13 +152,17 @@ export function PanelNotificationsBell() {
 
         const unreadNotifs = myNotifsRes.data;
         for (const n of unreadNotifs.slice(0, 5)) {
+          const isTicketNotif =
+            !n.consultationId && n.title.includes("تیکت");
           nextItems.push({
             id: `notif-${n.id}`,
             notificationId: n.id,
-            kind: "consultation",
+            kind: isTicketNotif ? "ticket" : "consultation",
             title: n.title,
             subtitle: n.body,
-            href: "/dashboard/consultations",
+            href: isTicketNotif
+              ? "/dashboard/tickets"
+              : "/dashboard/consultations",
           });
         }
         badgeCount += myNotifsRes.meta?.unreadCount ?? unreadNotifs.length;
