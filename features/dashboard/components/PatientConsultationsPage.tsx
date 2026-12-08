@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  BadgeCheck,
   CalendarCheck2,
   CalendarClock,
+  CheckCircle2,
+  Clock,
   Hash,
+  Layers,
   Loader2,
+  Lock,
   MessageSquareText,
   RefreshCw,
   Stethoscope,
@@ -146,18 +151,65 @@ function PatientConsultationsContent() {
   ).length;
   const onlineCount = consultations.filter((c) => c.type === "ONLINE").length;
 
+  const STATUS_TAB_THEMES: Record<
+    ConsultationStatus,
+    { icon: typeof Layers; iconClass: string; activeClass: string; idleHoverClass: string }
+  > = {
+    PENDING: {
+      icon: Clock,
+      iconClass: "text-amber-600",
+      activeClass: "border-amber-500 bg-amber-500 text-white shadow-md shadow-amber-500/20",
+      idleHoverClass: "hover:border-amber-300",
+    },
+    CONFIRMED: {
+      icon: BadgeCheck,
+      iconClass: "text-brand",
+      activeClass: "border-brand bg-brand text-brand-foreground shadow-md shadow-brand/20",
+      idleHoverClass: "hover:border-brand/50",
+    },
+    COMPLETED: {
+      icon: CheckCircle2,
+      iconClass: "text-emerald-600",
+      activeClass: "border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20",
+      idleHoverClass: "hover:border-emerald-300",
+    },
+    CANCELLED: {
+      icon: XCircle,
+      iconClass: "text-rose-600",
+      activeClass: "border-rose-600 bg-rose-600 text-white shadow-md shadow-rose-600/20",
+      idleHoverClass: "hover:border-rose-300",
+    },
+    CLOSED: {
+      icon: Lock,
+      iconClass: "text-slate-600",
+      activeClass: "border-slate-600 bg-slate-600 text-white shadow-md shadow-slate-600/20",
+      idleHoverClass: "hover:border-slate-400",
+    },
+  };
+
   const statusTabs: Array<{
     id: ConsultationStatus | "";
     label: string;
     count: number;
-    dotClass?: string;
+    icon: typeof Layers;
+    iconClass: string;
+    activeClass: string;
+    idleHoverClass: string;
   }> = [
-    { id: "", label: "همه وضعیت‌ها", count: byType.length },
+    {
+      id: "",
+      label: "همه وضعیت‌ها",
+      count: byType.length,
+      icon: Layers,
+      iconClass: "text-indigo-600",
+      activeClass: "border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/20",
+      idleHoverClass: "hover:border-indigo-300",
+    },
     ...STATUS_OPTIONS.map((st) => ({
       id: st,
       label: CONSULTATION_STATUS_LABELS[st],
       count: byType.filter((c) => c.status === st).length,
-      dotClass: CONSULTATION_STATUS_STYLES[st].dot,
+      ...STATUS_TAB_THEMES[st],
     })),
   ];
 
@@ -204,6 +256,7 @@ function PatientConsultationsContent() {
       <div className="flex flex-wrap gap-2.5">
         {statusTabs.map((tab) => {
           const active = statusFilter === tab.id;
+          const Icon = tab.icon;
           return (
             <button
               key={tab.id || "all-status"}
@@ -212,22 +265,23 @@ function PatientConsultationsContent() {
               className={cn(
                 "inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all",
                 active
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border bg-card text-foreground hover:border-brand/50"
+                  ? tab.activeClass
+                  : cn("border-border bg-card text-foreground", tab.idleHoverClass)
               )}
             >
-              {tab.dotClass ? (
-                <span
-                  aria-hidden="true"
-                  className={cn("size-2 rounded-full", tab.dotClass)}
-                />
-              ) : null}
+              <Icon
+                aria-hidden="true"
+                className={cn(
+                  "size-4 shrink-0",
+                  active ? "text-white" : tab.iconClass
+                )}
+              />
               <span>{tab.label}</span>
               <span
                 className={cn(
-                  "rounded-full px-2 py-0.5 text-[11px]",
+                  "rounded-full px-2 py-0.5 text-[11px] font-extrabold",
                   active
-                    ? "bg-primary-foreground/15 text-primary-foreground"
+                    ? "bg-white/20 text-white"
                     : "bg-secondary text-primary"
                 )}
               >
