@@ -6,14 +6,11 @@ import {
   Loader2,
   MessageSquareHeart,
   MessageSquareReply,
-  Phone,
   Plus,
   RefreshCw,
   Search,
   Sparkles,
   Star,
-  ThumbsDown,
-  ThumbsUp,
   Trash2,
   X,
 } from "lucide-react";
@@ -22,7 +19,6 @@ import {
   deleteAdminReview,
   fetchAdminReviews,
   POST_OP_DURATION_OPTIONS,
-  PROCEDURE_TYPE_OPTIONS,
   REVIEW_STATUS_LABELS,
   REVIEW_STATUS_STYLES,
   updateAdminReview,
@@ -59,9 +55,7 @@ export function StaffReviewsView() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newRating, setNewRating] = useState(5);
-  const [newProcedure, setNewProcedure] = useState("");
   const [newDuration, setNewDuration] = useState("");
-  const [newRecommend, setNewRecommend] = useState(true);
   const [newFeatured, setNewFeatured] = useState(true);
   const [newComment, setNewComment] = useState("");
   const [newReply, setNewReply] = useState("");
@@ -163,9 +157,7 @@ export function StaffReviewsView() {
         patientName: newName.trim(),
         rating: newRating,
         comment: newComment.trim(),
-        procedureType: newProcedure.trim() || null,
         postOpDuration: newDuration.trim() || null,
-        wouldRecommend: newRecommend,
         isFeatured: newFeatured,
         status: "APPROVED",
         staffReply: newReply.trim() || null,
@@ -173,9 +165,7 @@ export function StaffReviewsView() {
       setCreateOpen(false);
       setNewName("");
       setNewRating(5);
-      setNewProcedure("");
       setNewDuration("");
-      setNewRecommend(true);
       setNewFeatured(true);
       setNewComment("");
       setNewReply("");
@@ -186,6 +176,8 @@ export function StaffReviewsView() {
       setCreating(false);
     }
   }
+
+  const roundedAvg = Math.round(stats.averageRating);
 
   return (
     <div className="space-y-6">
@@ -211,16 +203,25 @@ export function StaffReviewsView() {
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
           <p className="text-xs font-medium text-muted-foreground">
-            میانگین امتیاز / پیشنهاد
+            میانگین امتیاز نظرات تاییدشده
           </p>
-          <div className="mt-2 flex items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-xl font-extrabold text-foreground">
-              <Star className="size-4 fill-amber-400 text-amber-400" />
+          <div className="mt-2 flex items-center gap-2">
+            <span className="text-xl font-extrabold text-foreground">
               {stats.averageRating.toLocaleString("fa-IR")}
             </span>
-            <span className="text-xs font-bold text-emerald-700">
-              {stats.recommendPercentage.toLocaleString("fa-IR")}٪ پیشنهاد
-            </span>
+            <div className="flex items-center gap-0.5 text-amber-400">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={cn(
+                    "size-4",
+                    i < roundedAvg
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-muted-foreground/25"
+                  )}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -241,7 +242,7 @@ export function StaffReviewsView() {
               type="button"
               onClick={() => setStatusFilter(tab.key)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors",
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors",
                 statusFilter === tab.key
                   ? "border-brand bg-brand text-brand-foreground"
                   : "border-border bg-background text-muted-foreground hover:border-brand/50 hover:text-foreground"
@@ -262,7 +263,7 @@ export function StaffReviewsView() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجو در نام، متن، تماس..."
+              placeholder="جستجو در نام یا متن نظر..."
               className="h-9 w-full rounded-xl border border-border bg-background pr-9 pl-3 text-xs text-foreground outline-none focus:border-brand"
             />
           </div>
@@ -270,7 +271,7 @@ export function StaffReviewsView() {
           <button
             type="button"
             onClick={() => void loadReviews()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-brand/50"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-brand/50"
           >
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
             <span>بروزرسانی</span>
@@ -279,7 +280,7 @@ export function StaffReviewsView() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-brand-foreground hover:bg-brand-bright"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-brand-foreground hover:bg-brand-bright"
           >
             <Plus className="size-4" />
             <span>افزودن نظر دستی</span>
@@ -306,7 +307,7 @@ export function StaffReviewsView() {
             نظری برای نمایش یافت نشد
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            نظرات جدید مراجعین از فرم نظرسنجی صفحه اصلی در این بخش نمایش داده می‌شوند.
+            نظرات ثبت‌شده در صفحه اصلی ابتدا با وضعیت «در انتظار تایید» اینجا قرار می‌گیرند و پس از تایید شما در سایت نمایش داده می‌شوند.
           </p>
         </div>
       ) : (
@@ -321,7 +322,7 @@ export function StaffReviewsView() {
                 className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-colors hover:border-brand/35"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-extrabold text-foreground">
                         {review.patientName}
@@ -340,26 +341,6 @@ export function StaffReviewsView() {
                           <span>برگزیده صفحه اصلی</span>
                         </span>
                       )}
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                          review.wouldRecommend
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-rose-50 text-rose-700"
-                        )}
-                      >
-                        {review.wouldRecommend ? (
-                          <>
-                            <ThumbsUp className="size-3" />
-                            <span>پیشنهاد می‌کند</span>
-                          </>
-                        ) : (
-                          <>
-                            <ThumbsDown className="size-3" />
-                            <span>پیشنهاد نمی‌کند</span>
-                          </>
-                        )}
-                      </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -368,26 +349,19 @@ export function StaffReviewsView() {
                           <Star
                             key={i}
                             className={cn(
-                              "size-3.5",
+                              "size-4",
                               i < review.rating
-                                ? "fill-current"
+                                ? "fill-amber-400 text-amber-400"
                                 : "text-muted-foreground/25"
                             )}
                           />
                         ))}
+                        <span className="mr-1 font-bold text-foreground">
+                          {review.rating.toLocaleString("fa-IR")}/۵
+                        </span>
                       </span>
-                      {review.procedureType && <span>{review.procedureType}</span>}
                       {review.postOpDuration && (
                         <span>• {review.postOpDuration}</span>
-                      )}
-                      {review.phone && (
-                        <span
-                          dir="ltr"
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground"
-                        >
-                          <Phone className="size-3 text-muted-foreground" />
-                          {review.phone}
-                        </span>
                       )}
                       <span>
                         •{" "}
@@ -403,7 +377,7 @@ export function StaffReviewsView() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(review.id, "APPROVED")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Check className="size-3.5" />
                         <span>تایید و انتشار</span>
@@ -415,7 +389,7 @@ export function StaffReviewsView() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(review.id, "REJECTED")}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <X className="size-3.5" />
                         <span>رد</span>
@@ -427,7 +401,7 @@ export function StaffReviewsView() {
                       disabled={isBusy}
                       onClick={() => handleToggleFeatured(review)}
                       className={cn(
-                        "inline-flex h-8 items-center gap-1 rounded-lg border px-3 text-xs font-bold transition-colors disabled:opacity-50",
+                        "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-3 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                         review.isFeatured
                           ? "border-indigo-300 bg-indigo-50 text-indigo-700"
                           : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -444,7 +418,7 @@ export function StaffReviewsView() {
                         setReplyingId(isReplying ? null : review.id);
                         setReplyDraft(review.staffReply ?? "");
                       }}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-brand/50 disabled:opacity-50"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-brand/50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <MessageSquareReply className="size-3.5" />
                       <span>پاسخ مطب</span>
@@ -455,7 +429,7 @@ export function StaffReviewsView() {
                       disabled={isBusy}
                       onClick={() => handleDelete(review.id)}
                       aria-label="حذف نظر"
-                      className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-rose-600 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-rose-600 hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -486,7 +460,7 @@ export function StaffReviewsView() {
                       <button
                         type="button"
                         onClick={() => setReplyingId(null)}
-                        className="h-8 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground"
+                        className="h-8 cursor-pointer rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground"
                       >
                         انصراف
                       </button>
@@ -494,7 +468,7 @@ export function StaffReviewsView() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleSaveReply(review.id)}
-                        className="h-8 rounded-lg bg-brand px-3.5 text-xs font-bold text-brand-foreground hover:bg-brand-bright disabled:opacity-50"
+                        className="h-8 cursor-pointer rounded-lg bg-brand px-3.5 text-xs font-bold text-brand-foreground hover:bg-brand-bright disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         ذخیره پاسخ
                       </button>
@@ -519,13 +493,14 @@ export function StaffReviewsView() {
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="absolute left-5 top-5 flex size-8 items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-foreground"
+              aria-label="بستن پنجره"
+              className="group absolute left-5 top-5 flex size-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-all duration-200 hover:scale-105 hover:rounded-full hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
             >
-              <X className="size-4" />
+              <X className="size-5 transition-transform duration-200 group-hover:rotate-90" />
             </button>
 
             <h3 className="text-base font-extrabold text-foreground">
-              افزودن دستی نظر مراجع (منتشر شده)
+              افزودن دستی نظر مراجع (تایید و منتشر شده)
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               برای ثبت نظراتی که مراجعین در مطب، واتساپ یا اینستاگرام ارسال کرده‌اند.
@@ -549,7 +524,7 @@ export function StaffReviewsView() {
                   <select
                     value={newRating}
                     onChange={(e) => setNewRating(Number(e.target.value))}
-                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs outline-none focus:border-brand"
+                    className="h-9 w-full cursor-pointer rounded-xl border border-border bg-background px-3 text-xs outline-none focus:border-brand"
                   >
                     {[5, 4, 3, 2, 1].map((v) => (
                       <option key={v} value={v}>
@@ -560,37 +535,20 @@ export function StaffReviewsView() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-bold">نوع عمل / خدمت</label>
-                  <input
-                    list="procedure-options"
-                    value={newProcedure}
-                    onChange={(e) => setNewProcedure(e.target.value)}
-                    placeholder="مثلاً: رینوپلاستی طبیعی"
-                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs outline-none focus:border-brand"
-                  />
-                  <datalist id="procedure-options">
-                    {PROCEDURE_TYPE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt} />
-                    ))}
-                  </datalist>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold">مدت گذشته از عمل</label>
-                  <input
-                    list="duration-options"
-                    value={newDuration}
-                    onChange={(e) => setNewDuration(e.target.value)}
-                    placeholder="مثلاً: ۶ ماه پس از عمل"
-                    className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs outline-none focus:border-brand"
-                  />
-                  <datalist id="duration-options">
-                    {POST_OP_DURATION_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt} />
-                    ))}
-                  </datalist>
-                </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold">مدت گذشته از عمل</label>
+                <input
+                  list="duration-options"
+                  value={newDuration}
+                  onChange={(e) => setNewDuration(e.target.value)}
+                  placeholder="مثلاً: ۶ ماه پس از عمل"
+                  className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs outline-none focus:border-brand"
+                />
+                <datalist id="duration-options">
+                  {POST_OP_DURATION_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt} />
+                  ))}
+                </datalist>
               </div>
 
               <div>
@@ -619,21 +577,12 @@ export function StaffReviewsView() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs">
-                <label className="inline-flex items-center gap-2 font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={newRecommend}
-                    onChange={(e) => setNewRecommend(e.target.checked)}
-                    className="size-4 accent-brand"
-                  />
-                  <span>پیشنهاد به دیگران</span>
-                </label>
-                <label className="inline-flex items-center gap-2 font-semibold">
+                <label className="inline-flex cursor-pointer items-center gap-2 font-semibold">
                   <input
                     type="checkbox"
                     checked={newFeatured}
                     onChange={(e) => setNewFeatured(e.target.checked)}
-                    className="size-4 accent-brand"
+                    className="size-4 cursor-pointer accent-brand"
                   />
                   <span>نمایش ویژه در صفحه اصلی</span>
                 </label>
@@ -643,14 +592,14 @@ export function StaffReviewsView() {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="h-9 rounded-xl border border-border px-4 text-xs font-semibold text-muted-foreground"
+                  className="h-9 cursor-pointer rounded-xl border border-border px-4 text-xs font-semibold text-muted-foreground"
                 >
                   انصراف
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground hover:bg-brand-bright disabled:opacity-50"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground hover:bg-brand-bright disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {creating && <Loader2 className="size-3.5 animate-spin" />}
                   <span>ثبت و انتشار</span>

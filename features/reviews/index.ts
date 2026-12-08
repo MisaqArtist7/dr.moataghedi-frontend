@@ -8,7 +8,6 @@ export {
   deleteAdminReview,
 } from "./services/reviews.service";
 export {
-  PROCEDURE_TYPE_OPTIONS,
   POST_OP_DURATION_OPTIONS,
   RATING_LABELS,
   REVIEW_STATUS_LABELS,

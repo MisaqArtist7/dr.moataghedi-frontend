@@ -57,10 +57,7 @@ export interface CreatePublicReviewPayload {
   patientName: string;
   rating: number;
   comment: string;
-  procedureType?: string | null;
   postOpDuration?: string | null;
-  wouldRecommend: boolean;
-  phone?: string | null;
 }
 
 export interface CreateAdminReviewPayload extends CreatePublicReviewPayload {
@@ -73,23 +70,11 @@ export interface UpdateAdminReviewPayload {
   patientName?: string;
   rating?: number;
   comment?: string;
-  procedureType?: string | null;
   postOpDuration?: string | null;
-  wouldRecommend?: boolean;
   status?: ReviewStatus;
   isFeatured?: boolean;
   staffReply?: string | null;
 }
-
-export const PROCEDURE_TYPE_OPTIONS = [
-  "رینوپلاستی طبیعی",
-  "رینوپلاستی نیمه‌فانتزی",
-  "جراحی بینی گوشتی",
-  "جراحی بینی استخوانی",
-  "سپتورینوپلاستی (انحراف + زیبایی)",
-  "جراحی ترمیمی بینی",
-  "مشاوره تخصصی",
-] as const;
 
 export const POST_OP_DURATION_OPTIONS = [
   "پس از جلسه مشاوره",

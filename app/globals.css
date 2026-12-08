@@ -137,6 +137,11 @@
     @apply font-sans;
     touch-action: manipulation;
   }
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 @keyframes ticket-alert-float {
