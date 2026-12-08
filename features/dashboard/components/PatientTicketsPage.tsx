@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  CheckCircle2,
   ChevronDown,
+  Clock,
+  Layers,
   Loader2,
   Lock,
   MessageSquarePlus,
@@ -252,27 +255,51 @@ function PatientTicketsContent() {
     id: PatientTicketTab;
     label: string;
     count: number;
-    dotClass?: string;
+    icon: typeof Layers;
+    iconClass: string;
+    activeClass: string;
+    idleHoverClass: string;
   }> = [
     {
-      id: "ANSWERED",
-      label: "پاسخ داده شده",
-      count: answeredCount,
-      dotClass: "bg-status-completed",
+      id: "ALL",
+      label: "همه تیکت‌ها",
+      count: tickets.length,
+      icon: Layers,
+      iconClass: "text-indigo-600",
+      activeClass:
+        "border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/20",
+      idleHoverClass: "hover:border-indigo-300",
     },
     {
       id: "OPEN",
       label: "باز (در انتظار پاسخ)",
       count: openCount,
-      dotClass: "bg-status-pending",
+      icon: Clock,
+      iconClass: "text-amber-600",
+      activeClass:
+        "border-amber-500 bg-amber-500 text-white shadow-md shadow-amber-500/20",
+      idleHoverClass: "hover:border-amber-300",
+    },
+    {
+      id: "ANSWERED",
+      label: "پاسخ داده شده",
+      count: answeredCount,
+      icon: CheckCircle2,
+      iconClass: "text-emerald-600",
+      activeClass:
+        "border-emerald-600 bg-emerald-600 text-white shadow-md shadow-emerald-600/20",
+      idleHoverClass: "hover:border-emerald-300",
     },
     {
       id: "CLOSED",
       label: "بسته شده",
       count: closedCount,
-      dotClass: "bg-muted-foreground",
+      icon: Lock,
+      iconClass: "text-slate-600",
+      activeClass:
+        "border-slate-600 bg-slate-600 text-white shadow-md shadow-slate-600/20",
+      idleHoverClass: "hover:border-slate-400",
     },
-    { id: "ALL", label: "همه تیکت‌ها", count: tickets.length },
   ];
 
   return (
@@ -349,6 +376,7 @@ function PatientTicketsContent() {
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
+          const Icon = tab.icon;
           return (
             <button
               key={tab.id}
@@ -359,28 +387,29 @@ function PatientTicketsContent() {
               className={cn(
                 "flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3.5 text-right transition-all",
                 active
-                  ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/15"
-                  : "border-border bg-card text-foreground hover:border-brand/50"
+                  ? tab.activeClass
+                  : cn("border-border bg-card text-foreground", tab.idleHoverClass)
               )}
             >
               <span className="inline-flex items-center gap-2 text-xs font-bold sm:text-sm">
-                {tab.dotClass ? (
-                  <span
-                    aria-hidden="true"
-                    className={cn("size-2.5 rounded-full", tab.dotClass)}
-                  />
-                ) : null}
+                <Icon
+                  aria-hidden="true"
+                  className={cn(
+                    "size-4 shrink-0",
+                    active ? "text-white" : tab.iconClass
+                  )}
+                />
                 <span>{tab.label}</span>
               </span>
               <span
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-xs font-extrabold",
                   active
-                    ? "bg-primary-foreground/15 text-primary-foreground"
+                    ? "bg-white/20 text-white"
                     : "bg-secondary text-primary"
                 )}
               >
-                {tab.count}
+                {tab.count.toLocaleString("fa-IR")}
               </span>
             </button>
           );
