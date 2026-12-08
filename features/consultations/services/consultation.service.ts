@@ -32,3 +32,12 @@ export async function getMyConsultations(): Promise<ConsultationRecord[]> {
   const res = await apiClient.get<ConsultationRecord[]>("/consultations/my");
   return res.data;
 }
+
+export async function cancelMyConsultation(
+  id: string
+): Promise<ConsultationRecord> {
+  const res = await apiClient.patch<ConsultationRecord>(
+    `/consultations/my/${encodeURIComponent(id)}/cancel`
+  );
+  return res.data;
+}

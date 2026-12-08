@@ -11,13 +11,16 @@ import {
   RefreshCw,
   Stethoscope,
   Video,
+  XCircle,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { RoleGuard, useAuth } from "@/features/auth";
 import {
+  cancelMyConsultation,
   getMyConsultations,
   type ConsultationRecord,
 } from "@/features/consultations";
+import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -59,6 +62,29 @@ function PatientConsultationsContent() {
   const [typeFilter, setTypeFilter] = useState<ConsultationType | "">("");
   const [statusFilter, setStatusFilter] = useState<ConsultationStatus | "">("");
   const [loading, setLoading] = useState(true);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  async function handleConfirmCancel(id: string) {
+    setCancellingId(id);
+    setCancelError(null);
+    try {
+      const updated = await cancelMyConsultation(id);
+      setConsultations((prev) =>
+        prev.map((item) => (item.id === id ? updated : item))
+      );
+      setConfirmCancelId(null);
+    } catch (err) {
+      setCancelError(
+        err instanceof ApiError
+          ? err.message
+          : "لغو نوبت با خطا مواجه شد. لطفاً مجدداً تلاش کنید."
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  }
 
   async function reload() {
     setLoading(true);
@@ -273,6 +299,11 @@ function PatientConsultationsContent() {
 
       {/* Consultations List */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
+        {cancelError ? (
+          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+            {cancelError}
+          </div>
+        ) : null}
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
             <Loader2 className="size-5 animate-spin text-brand" />
@@ -459,6 +490,56 @@ function PatientConsultationsContent() {
                           </div>
                         ))}
                       </div>
+
+                      {item.status === "PENDING" ? (
+                        <div className="border-t border-border/60 pt-2.5">
+                          {confirmCancelId === item.id ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-2">
+                              <span className="text-[11px] font-bold text-rose-800">
+                                آیا از لغو این درخواست نوبت مطمئن هستید؟
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={cancellingId === item.id}
+                                  onClick={() => void handleConfirmCancel(item.id)}
+                                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg bg-rose-600 px-3 text-[11px] font-bold text-white transition-colors hover:bg-rose-700 disabled:opacity-50"
+                                >
+                                  {cancellingId === item.id ? (
+                                    <Loader2 className="size-3 animate-spin" />
+                                  ) : null}
+                                  <span>بله، لغو شود</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={cancellingId === item.id}
+                                  onClick={() => setConfirmCancelId(null)}
+                                  className="h-7 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                                >
+                                  انصراف
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] text-muted-foreground">
+                                تا پیش از بررسی منشی امکان لغو وجود دارد.
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCancelError(null);
+                                  setConfirmCancelId(item.id);
+                                }}
+                                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-[11px] font-bold text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-100"
+                              >
+                                <XCircle className="size-3.5" />
+                                <span>لغو درخواست نوبت</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
                     </div>
                   )}
 
