@@ -271,22 +271,14 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
         <Link
           href="/admin/users"
           className={cn(
-            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
-            newUsersCount > 0
-              ? "animate-ticket-alert border-indigo-400/50 border-r-indigo-600 ring-2 ring-indigo-500/30 shadow-lg shadow-indigo-500/10 motion-reduce:animate-none"
-              : "border-border border-r-primary"
+            "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-indigo-200/80 border-r-4 border-r-indigo-600 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/70 hover:shadow-xl hover:shadow-indigo-500/10",
+            newUsersCount > 0 &&
+              "animate-ticket-alert border-indigo-400/60 ring-2 ring-indigo-500/30 shadow-lg shadow-indigo-500/10 motion-reduce:animate-none"
           )}
         >
           <div>
             <div className="flex items-start justify-between gap-3">
-              <span
-                className={cn(
-                  "flex size-12 items-center justify-center rounded-2xl",
-                  newUsersCount > 0
-                    ? "bg-indigo-50 text-indigo-600"
-                    : "bg-secondary text-primary"
-                )}
-              >
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
                 <Users className="size-6" />
               </span>
 
@@ -298,7 +290,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
                   </span>
                 </span>
               ) : (
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold text-primary">
+                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-extrabold text-indigo-700">
                   {users.length.toLocaleString("fa-IR")} کاربر
                 </span>
               )}
@@ -318,12 +310,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             </p>
           </div>
 
-          <div
-            className={cn(
-              "mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold",
-              newUsersCount > 0 ? "text-indigo-700" : "text-brand"
-            )}
-          >
+          <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3.5 text-xs font-bold text-indigo-700">
             <span>مشاهده لیست کاربران</span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
