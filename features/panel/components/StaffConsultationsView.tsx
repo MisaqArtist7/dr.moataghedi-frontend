@@ -173,15 +173,19 @@ export function StaffConsultationsView() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [schedulingItem, submittingSchedule]);
 
+  function getDefaultClinicMessage(type: ConsultationType): string {
+    return type === "IN_PERSON"
+      ? "مراجع گرامی، نوبت ویزیت حضوری شما ثبت و تایید شد. لطفاً در تاریخ تعیین‌شده بین ساعت ۱۲ تا ۱ در مطب دکتر بابک معتقدی حضور داشته باشید."
+      : "مراجع گرامی، نوبت ویزیت آنلاین شما ثبت و تایید شد. لطفاً در تاریخ تعیین‌شده بین ساعت ۱۲ تا ۱ در دسترس باشید.";
+  }
+
   function openScheduleModal(item: StaffConsultationItem) {
     setSchedulingItem(item);
     setScheduleDateTime(toDateTimeLocalValue(item.scheduledAt));
-    setScheduleQueueNumber(
-      item.queueNumber !== null && item.queueNumber !== undefined
-        ? String(item.queueNumber)
-        : ""
+    setScheduleQueueNumber("");
+    setScheduleClinicMessage(
+      item.clinicMessage?.trim() || getDefaultClinicMessage(item.type)
     );
-    setScheduleClinicMessage(item.clinicMessage ?? "");
     setScheduleSendSms(true);
   }
 
@@ -725,22 +729,12 @@ export function StaffConsultationsView() {
                 />
               </div>
 
-              <div className="rounded-xl border border-brand/25 bg-brand-soft/60 px-3.5 py-2.5 text-xs leading-6 text-primary">
-                <strong className="font-extrabold">توضیح زمان حضور: </strong>
-                <span>
-                  لطفاً در تاریخ تعیین‌شده، بین ساعت{" "}
-                  <strong className="font-extrabold text-brand">۱۲ تا ۱</strong>{" "}
-                  در مطب حضور داشته باشید. (این پیام به‌صورت خودکار برای مراجع
-                  ارسال می‌شود.)
-                </span>
-              </div>
-
               <div>
                 <label
                   htmlFor="schedule-message"
                   className="mb-1.5 block text-xs font-bold text-foreground"
                 >
-                  پیام برای مشتری (اختیاری)
+                  پیام برای مشتری (نمایش در پنل مراجع و ارسال پیامک)
                 </label>
                 <textarea
                   id="schedule-message"
@@ -748,16 +742,11 @@ export function StaffConsultationsView() {
                   maxLength={1000}
                   value={scheduleClinicMessage}
                   onChange={(e) => setScheduleClinicMessage(e.target.value)}
-                  placeholder={
-                    schedulingItem.type === "IN_PERSON"
-                      ? "مثلاً: لطفاً ۱۵ دقیقه زودتر در مطب حضور داشته باشید و مدارک قبلی را همراه بیاورید."
-                      : "مثلاً: لطفاً در ساعت مقرر آنلاین باشید تا پزشک با شما تماس بگیرد."
-                  }
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs leading-6 text-foreground outline-none focus:border-brand"
                 />
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  در صورت خالی گذاشتن، پیام پیش‌فرض شامل تاریخ، ساعت و شماره
-                  نوبت ساخته و به پنل مشتری ارسال می‌شود.
+                  همین متن در پنل مراجع کنار تاریخ نوبت نمایش داده می‌شود و در
+                  صورت فعال بودن پیامک، عیناً برای بیمار ارسال می‌گردد.
                 </p>
               </div>
 

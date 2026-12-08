@@ -338,7 +338,7 @@ function PatientConsultationsContent() {
               const statusStyle = CONSULTATION_STATUS_STYLES[item.status];
               const dateLabel = formatPersianDate(
                 item.scheduledAt || item.preferredDate || item.createdAt,
-                Boolean(item.scheduledAt)
+                false
               );
               const TypeIcon = item.type === "ONLINE" ? Video : Stethoscope;
 
