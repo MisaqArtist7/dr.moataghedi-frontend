@@ -44,7 +44,7 @@ const TICKET_PRESETS: Record<string, { subject: string; message: string }> = {
   "profile-change": {
     subject: "درخواست تغییر اطلاعات شخصی",
     message:
-      "سلام و وقت بخیر،\nبرخی از اطلاعات شخصی ثبت‌شده در پرونده من به اشتباه وارد شده یا نیاز به اصلاح دارد. لطفاً برای ویرایش موارد زیر راهنمایی و اقدام بفرمایید:\n\n- اطلاعات فعلی:\n- اطلاعات صحیح:",
+      "سلام و وقت بخیر،\nبرخی از اطلاعات شخصی ثبت‌شده در پرونده من به اشتباه وارد شده یا نیاز به اصلاح دارد. لطفاً موارد زیر را برای من ویرایش و اصلاح کنید.\nنام و نام خانوادگی:\nکد ملی:\nشماره تلفن:\nایمیل:",
   },
 };
 
@@ -397,7 +397,7 @@ export function SupportQuestionForm() {
           </label>
           <textarea
             id="ticket-message"
-            rows={5}
+            rows={7}
             placeholder="سوال خود را با جزئیات کامل بنویسید تا پاسخ دقیق‌تری دریافت کنید..."
             aria-invalid={Boolean(errors.message)}
             className={cn(
