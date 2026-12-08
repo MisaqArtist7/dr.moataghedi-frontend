@@ -195,7 +195,14 @@ export async function fetchAllUsers(params?: {
 
 export async function updateUserById(
   id: string,
-  payload: { fullName?: string; role?: UserRole; isActive?: boolean }
+  payload: {
+    fullName?: string;
+    phone?: string;
+    nationalCode?: string | null;
+    email?: string | null;
+    role?: UserRole;
+    isActive?: boolean;
+  }
 ): Promise<AuthUser> {
   const res = await apiClient.patch<AuthUser>(`/users/${id}`, payload);
   return res.data;
