@@ -25,6 +25,7 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { TicketStatus } from "@/types/api.types";
 import { softDeleteTicketById } from "../services/panel.service";
+import { usePanelLiveSync } from "../utils/live-sync";
 
 type TicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
 
@@ -52,24 +53,30 @@ export function StaffTicketsView() {
     text: string;
   } | null>(null);
 
-  async function reloadTickets() {
-    setLoading(true);
-    setFeedback(null);
+  async function reloadTickets(silent = false) {
+    if (!silent) {
+      setLoading(true);
+      setFeedback(null);
+    }
     try {
       const res = await fetchAllTickets({ limit: 100, search: searchQuery });
       setTickets(res.data);
     } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
-      });
+      if (!silent) {
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof ApiError
+              ? err.message
+              : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
+        });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => reloadTickets(true));
 
   useEffect(() => {
     let cancelled = false;

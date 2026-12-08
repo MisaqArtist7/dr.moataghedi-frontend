@@ -28,6 +28,7 @@ import {
 } from "@/features/reviews";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { usePanelLiveSync } from "../utils/live-sync";
 
 type StatusFilter = "ALL" | ReviewStatus;
 
@@ -61,26 +62,37 @@ export function StaffReviewsView() {
   const [newReply, setNewReply] = useState("");
   const [creating, setCreating] = useState(false);
 
-  const loadReviews = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchAdminReviews({
-        page: 1,
-        limit: 50,
-        status: statusFilter === "ALL" ? undefined : statusFilter,
-        search: search.trim() || undefined,
-      });
-      setReviews(res.data.items);
-      setStats(res.data.stats);
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "خطا در دریافت لیست نظرات مراجعین."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [statusFilter, search]);
+  const loadReviews = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const res = await fetchAdminReviews({
+          page: 1,
+          limit: 50,
+          status: statusFilter === "ALL" ? undefined : statusFilter,
+          search: search.trim() || undefined,
+        });
+        setReviews(res.data.items);
+        setStats(res.data.stats);
+      } catch (err) {
+        if (!silent) {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "خطا در دریافت لیست نظرات مراجعین."
+          );
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [statusFilter, search]
+  );
+
+  usePanelLiveSync(() => loadReviews(true), { enabled: !createOpen && !replyingId });
 
   useEffect(() => {
     const timer = setTimeout(() => {

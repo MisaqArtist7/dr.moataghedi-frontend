@@ -25,6 +25,7 @@ import {
   type SupportTicketItem,
 } from "@/features/support";
 import { ApiError } from "@/lib/api-client";
+import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
 import { cn } from "@/lib/utils";
 
 type PatientTicketTab = "OPEN" | "ANSWERED" | "CLOSED" | "ALL";
@@ -65,24 +66,30 @@ function PatientTicketsContent() {
     text: string;
   } | null>(null);
 
-  async function reloadTickets() {
-    setLoading(true);
-    setFeedback(null);
+  async function reloadTickets(silent = false) {
+    if (!silent) {
+      setLoading(true);
+      setFeedback(null);
+    }
     try {
       const res = await fetchMyTickets({ limit: 50 });
       setTickets(res.data);
     } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
-      });
+      if (!silent) {
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof ApiError
+              ? err.message
+              : "دریافت لیست تیکت‌ها با خطا مواجه شد.",
+        });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => reloadTickets(true), { enabled: Boolean(user) });
 
   useEffect(() => {
     if (!user) return;

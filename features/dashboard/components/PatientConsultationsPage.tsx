@@ -21,6 +21,7 @@ import {
   type ConsultationRecord,
 } from "@/features/consultations";
 import { ApiError } from "@/lib/api-client";
+import { usePanelLiveSync } from "@/features/panel/utils/live-sync";
 import { cn } from "@/lib/utils";
 import {
   CONSULTATION_STATUS_LABELS,
@@ -87,15 +88,17 @@ function PatientConsultationsContent() {
     }
   }
 
-  async function reload() {
-    setLoading(true);
+  async function reload(silent = false) {
+    if (!silent) setLoading(true);
     try {
       const data = await getMyConsultations();
       setConsultations(data);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => reload(true), { enabled: Boolean(user) });
 
   useEffect(() => {
     if (!user) return;

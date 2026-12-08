@@ -39,6 +39,7 @@ import {
   type ConsultationStats,
   type StaffConsultationItem,
 } from "../services/panel.service";
+import { usePanelLiveSync } from "../utils/live-sync";
 
 const STATUS_OPTIONS: ConsultationStatus[] = [
   "PENDING",
@@ -132,9 +133,11 @@ export function StaffConsultationsView() {
     useState<StaffConsultationItem | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  async function reload() {
-    setLoading(true);
-    setFeedback(null);
+  async function reload(silent = false) {
+    if (!silent) {
+      setLoading(true);
+      setFeedback(null);
+    }
     try {
       const [listRes, statsRes] = await Promise.all([
         fetchAllConsultations({
@@ -147,17 +150,23 @@ export function StaffConsultationsView() {
       setConsultations(listRes.data);
       if (statsRes) setStats(statsRes);
     } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "دریافت نوبت‌های مشاوره با خطا مواجه شد.",
-      });
+      if (!silent) {
+        setFeedback({
+          type: "error",
+          text:
+            err instanceof ApiError
+              ? err.message
+              : "دریافت نوبت‌های مشاوره با خطا مواجه شد.",
+        });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
+
+  usePanelLiveSync(() => reload(true), {
+    enabled: !schedulingItem && !pendingStatusChange && !pendingDeleteItem,
+  });
 
   useEffect(() => {
     let cancelled = false;
