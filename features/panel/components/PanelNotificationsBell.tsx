@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Bell,
@@ -87,6 +87,7 @@ interface PanelNotificationItem {
 }
 
 export function PanelNotificationsBell() {
+  const router = useRouter();
   const { user } = useAuth();
   const [items, setItems] = useState<PanelNotificationItem[]>([]);
   const [totalBadgeCount, setTotalBadgeCount] = useState(0);
@@ -308,12 +309,15 @@ export function PanelNotificationsBell() {
 
   async function handleItemClick(item: PanelNotificationItem) {
     setOpen(false);
+    const targetHref = item.href;
+
     if (item.dismissGroupIds && item.dismissGroupIds.length > 0) {
       dismissBellGroup(item.id, item.dismissGroupIds);
       const decrement = item.count ?? item.dismissGroupIds.length;
       setItems((prev) => prev.filter((i) => i.id !== item.id));
       setTotalBadgeCount((prev) => Math.max(0, prev - decrement));
       emitNotificationsChanged();
+      router.push(targetHref);
       return;
     }
     if (item.ticketMeta) {
@@ -321,28 +325,41 @@ export function PanelNotificationsBell() {
       setItems((prev) => prev.filter((i) => i.id !== item.id));
       setTotalBadgeCount((prev) => Math.max(0, prev - 1));
       emitNotificationsChanged();
+      router.push(targetHref);
       return;
     }
-    if (!item.notificationId) return;
-    try {
-      await markNotificationAsRead(item.notificationId);
-      setItems((prev) => prev.filter((i) => i.id !== item.id));
-      setTotalBadgeCount((prev) => Math.max(0, prev - 1));
-      emitNotificationsChanged();
-    } catch {
-      // ignore
+    if (item.notificationId) {
+      try {
+        await markNotificationAsRead(item.notificationId);
+        setItems((prev) => prev.filter((i) => i.id !== item.id));
+        setTotalBadgeCount((prev) => Math.max(0, prev - 1));
+        emitNotificationsChanged();
+      } catch {
+        // ignore
+      }
     }
+    router.push(targetHref);
   }
 
   async function handleMarkAllRead() {
+    for (const item of items) {
+      if (item.dismissGroupIds && item.dismissGroupIds.length > 0) {
+        dismissBellGroup(item.id, item.dismissGroupIds);
+      }
+      if (item.ticketMeta) {
+        markTicketReplySeen(item.ticketMeta);
+      }
+    }
     try {
-      const res = await markAllNotificationsAsRead();
-      setItems((prev) => prev.filter((i) => !i.notificationId));
-      setTotalBadgeCount((prev) => Math.max(0, prev - res.updatedCount));
-      emitNotificationsChanged();
+      if (hasUnreadServerNotifs) {
+        await markAllNotificationsAsRead();
+      }
     } catch {
       // ignore
     }
+    setItems([]);
+    setTotalBadgeCount(0);
+    emitNotificationsChanged();
   }
 
   return (
@@ -438,7 +455,7 @@ export function PanelNotificationsBell() {
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                {hasUnreadServerNotifs ? (
+                {hasNotifications ? (
                   <button
                     type="button"
                     onClick={() => void handleMarkAllRead()}
@@ -473,11 +490,11 @@ export function PanelNotificationsBell() {
               <ul className="mt-1.5 max-h-72 space-y-1 overflow-y-auto">
                 {items.map((item) => (
                   <li key={item.id}>
-                    <Link
-                      href={item.href}
+                    <button
+                      type="button"
                       onClick={() => void handleItemClick(item)}
                       role="menuitem"
-                      className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted"
+                      className="group flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-right transition-colors hover:bg-muted"
                     >
                       <span
                         className={cn(
@@ -516,7 +533,7 @@ export function PanelNotificationsBell() {
                         </p>
                       </div>
                       <ArrowLeft className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-brand" />
-                    </Link>
+                    </button>
                   </li>
                 ))}
               </ul>
