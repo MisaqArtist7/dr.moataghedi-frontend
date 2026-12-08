@@ -509,33 +509,68 @@ export function StaffConsultationsView() {
                     statusStyle.row
                   )}
                 >
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        dir="ltr"
-                        className="rounded-lg bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
-                      >
-                        {item.trackingCode}
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-medium text-muted-foreground">
+                          نام کاربری :
+                        </span>
+                        <strong className="text-sm font-extrabold text-foreground">
+                          {item.fullName}
+                        </strong>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-primary">
-                        <TypeIcon className="size-3.5 text-brand" />
-                        <span>{CONSULTATION_TYPE_LABELS[item.type]}</span>
+
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-medium text-muted-foreground">
+                          شماره تلفن :
+                        </span>
+                        <span
+                          dir="ltr"
+                          className="font-mono font-bold text-foreground"
+                        >
+                          {item.phone}
+                        </span>
                       </span>
-                      <span className="text-sm font-bold text-foreground">
-                        {item.fullName}
+
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-medium text-muted-foreground">
+                          کد پیگیری :
+                        </span>
+                        <span
+                          dir="ltr"
+                          className="rounded-lg bg-card px-2 py-0.5 font-mono text-xs font-bold text-primary shadow-xs"
+                        >
+                          {item.trackingCode}
+                        </span>
                       </span>
-                      <span
-                        dir="ltr"
-                        className="text-xs font-medium text-muted-foreground"
-                      >
-                        {item.phone}
+
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-medium text-muted-foreground">
+                          نوع ویزیت :
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+                          <TypeIcon className="size-3.5 text-brand" />
+                          <span>{CONSULTATION_TYPE_LABELS[item.type]}</span>
+                        </span>
                       </span>
                     </div>
 
-                    <p className="text-xs text-muted-foreground">
-                      {item.city ? `شهر: ${item.city}` : "بدون شهر"}
-                      {item.patientNote ? ` — «${item.patientNote}»` : ""}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      {item.city ? (
+                        <span>
+                          شهر :{" "}
+                          <strong className="font-semibold text-foreground/85">
+                            {item.city}
+                          </strong>
+                        </span>
+                      ) : null}
+                      <span>
+                        توضیحات :{" "}
+                        <strong className="font-semibold text-foreground/85">
+                          {item.patientNote ? item.patientNote : "ندارد"}
+                        </strong>
+                      </span>
+                    </div>
 
                     {scheduledLabel || item.queueNumber || item.clinicMessage ? (
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand/25 bg-card/90 px-3 py-2 text-[11px]">
