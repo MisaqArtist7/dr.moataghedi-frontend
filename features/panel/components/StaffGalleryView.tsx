@@ -44,7 +44,6 @@ interface GalleryFormState {
   noseType: NoseType | "";
   postOpDuration: string;
   summary: string;
-  description: string;
   imageMode: ImageMode;
   beforeImageUrl: string;
   beforeLabel: string;
@@ -52,7 +51,6 @@ interface GalleryFormState {
   afterLabel: string;
   isPublished: boolean;
   isFeatured: boolean;
-  sortOrder: number;
 }
 
 const INITIAL_FORM: GalleryFormState = {
@@ -61,7 +59,6 @@ const INITIAL_FORM: GalleryFormState = {
   noseType: "BONY",
   postOpDuration: "",
   summary: "",
-  description: "",
   imageMode: "split",
   beforeImageUrl: "",
   beforeLabel: "قبل",
@@ -69,7 +66,6 @@ const INITIAL_FORM: GalleryFormState = {
   afterLabel: "بعد",
   isPublished: true,
   isFeatured: true,
-  sortOrder: 0,
 };
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -257,7 +253,6 @@ export function StaffGalleryView() {
       noseType: item.noseType ?? "",
       postOpDuration: item.postOpDuration ?? "",
       summary: item.summary,
-      description: item.description ?? "",
       imageMode: item.afterImageUrl ? "split" : "combined",
       beforeImageUrl: item.beforeImageUrl,
       beforeLabel: item.beforeLabel || "قبل",
@@ -265,7 +260,6 @@ export function StaffGalleryView() {
       afterLabel: item.afterLabel || "بعد",
       isPublished: item.isPublished ?? true,
       isFeatured: item.isFeatured ?? false,
-      sortOrder: item.sortOrder ?? 0,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -315,7 +309,6 @@ export function StaffGalleryView() {
         noseType: form.noseType || null,
         postOpDuration: form.postOpDuration.trim() || null,
         summary: form.summary.trim(),
-        description: form.description.trim() || null,
         beforeImageUrl: form.beforeImageUrl.trim(),
         beforeLabel: form.beforeLabel.trim() || "قبل",
         afterImageUrl:
@@ -323,7 +316,6 @@ export function StaffGalleryView() {
         afterLabel: form.afterLabel.trim() || "بعد",
         isPublished: form.isPublished,
         isFeatured: form.isFeatured,
-        sortOrder: Number(form.sortOrder) || 0,
       };
 
       if (editingId) {
@@ -788,24 +780,7 @@ export function StaffGalleryView() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-foreground">
-                ترتیب نمایش
-              </label>
-              <input
-                type="number"
-                value={form.sortOrder}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    sortOrder: Number(e.target.value) || 0,
-                  }))
-                }
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none focus:border-brand focus:bg-card"
-              />
-            </div>
-
-            <div className="flex flex-col justify-end gap-2 pb-1">
+            <div className="flex flex-wrap items-center gap-6 pb-2 sm:col-span-2 sm:items-end">
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
                 <input
                   type="checkbox"
@@ -831,37 +806,20 @@ export function StaffGalleryView() {
             </div>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-foreground">
-                توضیح کوتاه (نمایش روی کارت) *
-              </label>
-              <textarea
-                required
-                rows={3}
-                value={form.summary}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, summary: e.target.value }))
-                }
-                placeholder="توضیح کوتاه درباره فرم بینی و نتیجه جراحی برای نمایش روی کارت..."
-                className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-foreground">
-                توضیح تکمیلی (نمایش در مودال جزئیات — اختیاری)
-              </label>
-              <textarea
-                rows={3}
-                value={form.description}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, description: e.target.value }))
-                }
-                placeholder="جزئیات بیشتر درباره تکنیک عمل، اصلاح انحراف، ضخامت پوست یا روند بهبودی..."
-                className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-foreground">
+              توضیح کوتاه (نمایش روی کارت) *
+            </label>
+            <textarea
+              required
+              rows={3}
+              value={form.summary}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, summary: e.target.value }))
+              }
+              placeholder="توضیح کوتاه درباره فرم بینی و نتیجه جراحی برای نمایش روی کارت..."
+              className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
+            />
           </div>
 
           <div className="flex justify-end">

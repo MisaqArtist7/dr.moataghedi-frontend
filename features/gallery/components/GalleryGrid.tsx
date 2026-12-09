@@ -308,11 +308,6 @@ export function GalleryGrid() {
             <p className="mt-5 text-sm font-medium leading-7 text-foreground/90">
               {selectedCase.summary}
             </p>
-            {selectedCase.description ? (
-              <p className="mt-3 whitespace-pre-line border-t border-border/70 pt-3 text-xs leading-7 text-muted-foreground sm:text-sm">
-                {selectedCase.description}
-              </p>
-            ) : null}
           </div>
         </div>
       ) : null}
