@@ -5,10 +5,11 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Images,
+  MessageSquareHeart,
   MessageSquarePlus,
   MessageSquareQuote,
-  Quote,
   Star,
+  UserRound,
 } from "lucide-react";
 import { useAuth } from "@/features/auth";
 import {
@@ -230,7 +231,6 @@ export function TestimonialsSection() {
           <div className="mt-12 flex justify-center">
             {reviews.map((item, idx) => {
               const style = TESTIMONIAL_STYLES[idx % TESTIMONIAL_STYLES.length];
-              const initial = item.patientName.trim().charAt(0) || "م";
 
               return (
                 <figure
@@ -248,7 +248,10 @@ export function TestimonialsSection() {
                           style.quoteBox
                         )}
                       >
-                        <Quote className="size-5" aria-hidden="true" />
+                        <MessageSquareHeart
+                          className="size-5"
+                          aria-hidden="true"
+                        />
                       </span>
 
                       <div
@@ -288,12 +291,12 @@ export function TestimonialsSection() {
                   <figcaption className="mt-6 flex items-center gap-3 border-t border-border/80 pt-4">
                     <span
                       className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                        "flex size-9 shrink-0 items-center justify-center rounded-full",
                         style.avatar
                       )}
                       aria-hidden="true"
                     >
-                      {initial}
+                      <UserRound className="size-4.5" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-foreground">
@@ -340,7 +343,6 @@ export function TestimonialsSection() {
                 {reviews.map((item, idx) => {
                   const style =
                     TESTIMONIAL_STYLES[idx % TESTIMONIAL_STYLES.length];
-                  const initial = item.patientName.trim().charAt(0) || "م";
 
                   return (
                     <figure
@@ -359,7 +361,10 @@ export function TestimonialsSection() {
                               style.quoteBox
                             )}
                           >
-                            <Quote className="size-5" aria-hidden="true" />
+                            <MessageSquareHeart
+                              className="size-5"
+                              aria-hidden="true"
+                            />
                           </span>
 
                           <div
@@ -401,12 +406,12 @@ export function TestimonialsSection() {
                       <figcaption className="mt-6 flex items-center gap-3 border-t border-border/80 pt-4">
                         <span
                           className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
+                            "flex size-9 shrink-0 items-center justify-center rounded-full",
                             style.avatar
                           )}
                           aria-hidden="true"
                         >
-                          {initial}
+                          <UserRound className="size-4.5" />
                         </span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-foreground">
