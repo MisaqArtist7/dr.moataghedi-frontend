@@ -3,8 +3,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
+  Ban,
   Check,
   CreditCard,
+  Headset,
   Loader2,
   Mail,
   Pencil,
@@ -69,6 +71,8 @@ const ROLE_THEMES: Record<
   },
 };
 
+type UserFilterTab = "ALL" | "SUPER_ADMIN" | "SECRETARY" | "BLOCKED";
+
 interface EditFormState {
   fullName: string;
   phone: string;
@@ -81,6 +85,7 @@ export function StaffUsersView() {
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
   const [users, setUsers] = useState<AuthUser[]>([]);
+  const [activeFilter, setActiveFilter] = useState<UserFilterTab>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -273,6 +278,68 @@ export function StaffUsersView() {
     }
   }
 
+  const adminCount = users.filter((u) => u.role === "SUPER_ADMIN").length;
+  const secretaryCount = users.filter((u) => u.role === "SECRETARY").length;
+  const blockedCount = users.filter((u) => !u.isActive).length;
+
+  const filteredUsers = users.filter((u) => {
+    if (activeFilter === "SUPER_ADMIN") return u.role === "SUPER_ADMIN";
+    if (activeFilter === "SECRETARY") return u.role === "SECRETARY";
+    if (activeFilter === "BLOCKED") return !u.isActive;
+    return true;
+  });
+
+  const filterTabs: Array<{
+    id: UserFilterTab;
+    label: string;
+    count: number;
+    icon: typeof Users;
+    activeClass: string;
+    iconClass: string;
+    hoverClass: string;
+  }> = [
+    {
+      id: "ALL",
+      label: "همه کاربران",
+      count: users.length,
+      icon: Users,
+      activeClass:
+        "border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/25",
+      iconClass: "text-indigo-600",
+      hoverClass: "hover:border-indigo-300 hover:bg-indigo-50/60",
+    },
+    {
+      id: "SUPER_ADMIN",
+      label: "فقط ادمین",
+      count: adminCount,
+      icon: Shield,
+      activeClass:
+        "border-violet-600 bg-violet-600 text-white shadow-md shadow-violet-600/25",
+      iconClass: "text-violet-600",
+      hoverClass: "hover:border-violet-300 hover:bg-violet-50/60",
+    },
+    {
+      id: "SECRETARY",
+      label: "فقط منشی",
+      count: secretaryCount,
+      icon: Headset,
+      activeClass:
+        "border-amber-500 bg-amber-500 text-white shadow-md shadow-amber-500/25",
+      iconClass: "text-amber-600",
+      hoverClass: "hover:border-amber-300 hover:bg-amber-50/60",
+    },
+    {
+      id: "BLOCKED",
+      label: "فقط مسدودی‌ها",
+      count: blockedCount,
+      icon: Ban,
+      activeClass:
+        "border-rose-600 bg-rose-600 text-white shadow-md shadow-rose-600/25",
+      iconClass: "text-rose-600",
+      hoverClass: "hover:border-rose-300 hover:bg-rose-50/60",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:flex-row sm:items-center sm:p-6">
@@ -319,6 +386,42 @@ export function StaffUsersView() {
         </div>
       </div>
 
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap gap-2.5">
+        {filterTabs.map((tab) => {
+          const active = activeFilter === tab.id;
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveFilter(tab.id)}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-150",
+                active
+                  ? tab.activeClass
+                  : cn("border-border bg-card text-foreground", tab.hoverClass)
+              )}
+            >
+              <Icon
+                className={cn("size-4 shrink-0", active ? "text-white" : tab.iconClass)}
+              />
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-[11px] font-extrabold tabular-nums",
+                  active
+                    ? "bg-white/20 text-white"
+                    : "bg-secondary text-foreground/80"
+                )}
+              >
+                {tab.count.toLocaleString("fa-IR")}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {feedback ? (
         <div
           role="status"
@@ -339,13 +442,15 @@ export function StaffUsersView() {
             <Loader2 className="size-5 animate-spin text-indigo-600" />
             <span>در حال دریافت کاربران...</span>
           </div>
-        ) : users.length === 0 ? (
+        ) : filteredUsers.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
-            کاربری یافت نشد.
+            {activeFilter === "BLOCKED"
+              ? "هیچ کاربر مسدودی وجود ندارد."
+              : "در این دسته‌بندی کاربری یافت نشد."}
           </p>
         ) : (
           <div className="space-y-3">
-            {users.map((u) => {
+            {filteredUsers.map((u) => {
               const isSelf = user?.id === u.id;
               const theme = ROLE_THEMES[u.role];
               const rowClass = !u.isActive
