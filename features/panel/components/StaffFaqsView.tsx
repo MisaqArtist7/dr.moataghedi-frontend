@@ -261,25 +261,25 @@ export function StaffFaqsView() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Controls */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:flex-row sm:items-center sm:p-6">
+      {/* Header & Controls (2-row layout: title on top, search & actions below) */}
+      <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
         <div className="flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
             <HelpCircle className="size-5" />
           </span>
           <div>
             <h1 className="text-lg font-extrabold text-foreground sm:text-xl">
               مدیریت سوالات متداول و مراقبت‌ها
             </h1>
-            <p className="text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               افزودن، ویرایش و حذف سوالات با تگ، عنوان و توضیحات برای صفحات
               مراقبت قبل/بعد از عمل و صفحه اصلی
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex flex-col gap-2.5 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 sm:max-w-md">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -289,28 +289,30 @@ export function StaffFaqsView() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو سوال، پاسخ یا تگ..."
-              className="h-10 w-52 rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-brand"
+              className="h-10 w-full rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-brand"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => void reload()}
-            disabled={loading}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand disabled:opacity-50"
-          >
-            <RefreshCw className={cn("size-4", loading && "animate-spin")} />
-            <span>بروزرسانی</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void reload()}
+              disabled={loading}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-brand/50 hover:text-brand disabled:opacity-50"
+            >
+              <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+              <span>بروزرسانی</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright"
-          >
-            <Plus className="size-4" />
-            <span>افزودن سوال متداول</span>
-          </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright"
+            >
+              <Plus className="size-4" />
+              <span>افزودن سوال متداول</span>
+            </button>
+          </div>
         </div>
       </div>
 
