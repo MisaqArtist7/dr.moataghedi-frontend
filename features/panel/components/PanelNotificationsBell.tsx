@@ -8,11 +8,13 @@ import {
   BellRing,
   CalendarClock,
   CheckCircle2,
+  MessageSquareHeart,
   Ticket,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { isStaffRole, useAuth } from "@/features/auth";
+import { fetchAdminReviews } from "@/features/reviews";
 import { fetchAllTickets, fetchMyTickets } from "@/features/support";
 import { cn } from "@/lib/utils";
 import {
@@ -71,7 +73,7 @@ function getUndismissedIds(groupId: string, currentIds: string[]): string[] {
 
 interface PanelNotificationItem {
   id: string;
-  kind: "ticket" | "consultation";
+  kind: "ticket" | "consultation" | "review";
   title: string;
   subtitle: string;
   count?: number;
@@ -119,20 +121,28 @@ export function PanelNotificationsBell() {
       let badgeCount = 0;
 
       if (isStaffRole(user.role)) {
-        const [ticketsRes, consultRes, staffNotifsRes] = await Promise.all([
-          fetchAllTickets({ limit: 100, status: "OPEN" }).catch(() => ({
-            data: [],
-            meta: undefined,
-          })),
-          fetchAllConsultations({ limit: 100, status: "PENDING" }).catch(() => ({
-            data: [],
-            meta: undefined,
-          })),
-          fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
-            data: [],
-            meta: undefined,
-          })),
-        ]);
+        const [ticketsRes, consultRes, reviewsRes, staffNotifsRes] =
+          await Promise.all([
+            fetchAllTickets({ limit: 100, status: "OPEN" }).catch(() => ({
+              data: [],
+              meta: undefined,
+            })),
+            fetchAllConsultations({ limit: 100, status: "PENDING" }).catch(
+              () => ({
+                data: [],
+                meta: undefined,
+              })
+            ),
+            fetchAdminReviews({ page: 1, limit: 50, status: "PENDING" }).catch(
+              () => ({
+                data: { items: [] },
+              })
+            ),
+            fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
+              data: [],
+              meta: undefined,
+            })),
+          ]);
 
         const openTicketIds = ticketsRes.data.map((t) => t.id);
         const unseenOpenTicketIds = getUndismissedIds(
@@ -143,6 +153,11 @@ export function PanelNotificationsBell() {
         const unseenPendingConsultIds = getUndismissedIds(
           "staff-pending-consults",
           pendingConsultIds
+        );
+        const pendingReviewIds = reviewsRes.data.items.map((r) => r.id);
+        const unseenPendingReviewIds = getUndismissedIds(
+          "staff-pending-reviews",
+          pendingReviewIds
         );
 
         if (unseenOpenTicketIds.length > 0) {
@@ -169,6 +184,19 @@ export function PanelNotificationsBell() {
             dismissGroupIds: unseenPendingConsultIds,
           });
           badgeCount += unseenPendingConsultIds.length;
+        }
+
+        if (unseenPendingReviewIds.length > 0) {
+          nextItems.push({
+            id: "staff-pending-reviews",
+            kind: "review",
+            title: "نظرات جدید در انتظار تایید",
+            subtitle: `${unseenPendingReviewIds.length.toLocaleString("fa-IR")} نظر جدید منتظر بررسی است`,
+            count: unseenPendingReviewIds.length,
+            href: "/admin/reviews",
+            dismissGroupIds: unseenPendingReviewIds,
+          });
+          badgeCount += unseenPendingReviewIds.length;
         }
 
         for (const n of staffNotifsRes.data.slice(0, 5)) {
@@ -501,11 +529,15 @@ export function PanelNotificationsBell() {
                           "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl",
                           item.kind === "ticket"
                             ? "bg-status-ticket-soft text-status-ticket"
-                            : "bg-brand-soft text-brand"
+                            : item.kind === "review"
+                              ? "bg-rose-100 text-rose-600"
+                              : "bg-brand-soft text-brand"
                         )}
                       >
                         {item.kind === "ticket" ? (
                           <Ticket className="size-4" />
+                        ) : item.kind === "review" ? (
+                          <MessageSquareHeart className="size-4" />
                         ) : (
                           <CalendarClock className="size-4" />
                         )}
@@ -521,7 +553,9 @@ export function PanelNotificationsBell() {
                                 "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold",
                                 item.kind === "ticket"
                                   ? "bg-status-ticket-soft text-status-ticket"
-                                  : "bg-brand-soft text-primary"
+                                  : item.kind === "review"
+                                    ? "bg-rose-100 text-rose-700"
+                                    : "bg-brand-soft text-primary"
                               )}
                             >
                               {item.count.toLocaleString("fa-IR")} عدد
