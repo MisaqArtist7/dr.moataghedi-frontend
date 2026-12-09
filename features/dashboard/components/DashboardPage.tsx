@@ -125,7 +125,7 @@ function PatientOverviewContent() {
         fetchMyTickets({ limit: 50 }).catch(() => ({
           data: [] as SupportTicketItem[],
         })),
-        fetchMyNotifications({ limit: 20 }).catch(() => ({
+        fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
           data: [] as UserNotificationItem[],
         })),
       ]);
@@ -150,7 +150,7 @@ function PatientOverviewContent() {
       fetchMyTickets({ limit: 50 }).catch(() => ({
         data: [] as SupportTicketItem[],
       })),
-      fetchMyNotifications({ limit: 20 }).catch(() => ({
+      fetchMyNotifications({ limit: 20, unreadOnly: true }).catch(() => ({
         data: [] as UserNotificationItem[],
       })),
     ])
@@ -225,15 +225,29 @@ function PatientOverviewContent() {
 
   async function handleNotificationClick(notif: UserNotificationItem) {
     if (notif.isRead) return;
+    setNotifications((prev) => prev.filter((n) => n.id !== notif.id));
     try {
       await markNotificationAsRead(notif.id);
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
-      );
       emitNotificationsChanged();
     } catch {
       // ignore
     }
+  }
+
+  function getNotificationHref(notif: UserNotificationItem): {
+    href: string;
+    sectionLabel: string;
+  } {
+    const meta = notif.metadata as Record<string, unknown> | null | undefined;
+    const isTicketNotif =
+      !notif.consultationId &&
+      (Boolean(meta?.ticketId) ||
+        Boolean(meta?.ticketCode) ||
+        notif.title.includes("تیکت"));
+    if (isTicketNotif) {
+      return { href: "/dashboard/tickets", sectionLabel: "تیکت‌های من" };
+    }
+    return { href: "/dashboard/consultations", sectionLabel: "نوبت‌های من" };
   }
 
   // Unified compact live activity & notification feed (only active/unread items, synced in real-time)
@@ -263,11 +277,12 @@ function PatientOverviewContent() {
       continue;
     }
     if (n.consultationId) notifiedConsultationIds.add(n.consultationId);
+    const target = getNotificationHref(n);
     activityItems.push({
       id: `notif-${n.id}`,
       text: `${n.title}${n.body ? ` — ${n.body}` : ""}`,
-      href: "/dashboard/consultations",
-      sectionLabel: "نوبت‌های من",
+      href: target.href,
+      sectionLabel: target.sectionLabel,
       timestamp: Date.parse(n.createdAt) || 0,
       tone: "emerald",
       isNew: true,
@@ -683,39 +698,35 @@ function PatientOverviewContent() {
               <div className="flex justify-center py-8">
                 <Loader2 className="size-5 animate-spin text-brand" />
               </div>
-            ) : notifications.length > 0 ? (
+            ) : unreadNotifications.length > 0 ? (
               <ul className="space-y-2.5">
-                {notifications.slice(0, 3).map((n) => (
-                  <li key={n.id}>
-                    <Link
-                      href="/dashboard/consultations"
-                      onClick={() => void handleNotificationClick(n)}
-                      className={cn(
-                        "flex items-start justify-between gap-3 rounded-2xl border p-3.5 transition-colors hover:border-brand/50",
-                        !n.isRead
-                          ? "border-brand/35 bg-brand-soft/45"
-                          : "border-border bg-background/60"
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          {!n.isRead ? (
-                            <span className="size-2 shrink-0 rounded-full bg-brand" />
-                          ) : null}
-                          <p className="truncate text-xs font-bold text-foreground sm:text-sm">
-                            {n.title}
+                {unreadNotifications.slice(0, 3).map((n) => {
+                  const target = getNotificationHref(n);
+                  return (
+                    <li key={n.id}>
+                      <Link
+                        href={target.href}
+                        onClick={() => void handleNotificationClick(n)}
+                        className="flex items-start justify-between gap-3 rounded-2xl border border-brand/35 bg-brand-soft/45 p-3.5 transition-colors hover:border-brand/60"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand" />
+                            <p className="truncate text-xs font-bold text-foreground sm:text-sm">
+                              {n.title}
+                            </p>
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted-foreground">
+                            {n.body}
                           </p>
                         </div>
-                        <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted-foreground">
-                          {n.body}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-bold text-primary">
-                        {n.isRead ? "خوانده‌شده" : "جدید"}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                        <span className="shrink-0 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white">
+                          جدید
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : consultations.length > 0 ? (
               <ul className="space-y-2.5">
