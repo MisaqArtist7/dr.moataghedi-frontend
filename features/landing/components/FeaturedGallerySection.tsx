@@ -11,6 +11,7 @@ import {
   type GalleryCaseItem,
 } from "@/features/gallery";
 import { cn } from "@/lib/utils";
+import { MarqueeCarousel } from "./MarqueeCarousel";
 
 const FALLBACK_GALLERY_ITEMS = GALLERY_CASES.slice(-6).reverse();
 
@@ -62,107 +63,91 @@ export function FeaturedGallerySection() {
         </div>
       </div>
 
-      {/* Continuous Left-to-Right Marquee Slider */}
-      <div dir="ltr" className="relative mt-10 w-full overflow-hidden">
-        {/* Soft Subtle Side Edge Fades */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background/70 to-transparent sm:w-14"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background/70 to-transparent sm:w-14"
-        />
+      {/* Continuous Marquee Slider with Next/Prev Controls */}
+      <MarqueeCarousel
+        ariaLabel="برگزیده نمونه کارهای قبل و بعد جراحی بینی"
+        speed={38}
+        stepPx={374}
+        className="mt-10"
+      >
+        {items.map((item) => {
+          const combinedSrc = item.combinedImage;
+          const beforeSrc = item.beforeImage ?? "/gallery/3.jpeg";
+          const afterSrc = item.afterImage ?? "/gallery/4.jpeg";
 
-        <div className="animate-marquee-ltr flex w-max py-2 hover:[animation-play-state:paused]">
-          {[0, 1].map((groupIndex) => (
-            <div
-              key={groupIndex}
-              aria-hidden={groupIndex === 1 ? true : undefined}
-              className="flex shrink-0 gap-6 pr-6"
+          return (
+            <Link
+              key={item.id}
+              href="/gallery"
+              dir="rtl"
+              className="group w-[300px] shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-primary/10 sm:w-[350px]"
             >
-              {items.map((item) => {
-                const combinedSrc = item.combinedImage;
-                const beforeSrc = item.beforeImage ?? "/gallery/3.jpeg";
-                const afterSrc = item.afterImage ?? "/gallery/4.jpeg";
+              {combinedSrc ? (
+                <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+                  <Image
+                    src={combinedSrc}
+                    alt={item.title}
+                    fill
+                    unoptimized={
+                      combinedSrc.startsWith("http") ||
+                      combinedSrc.startsWith("/uploads/")
+                    }
+                    sizes="(max-width: 640px) 300px, 350px"
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
+                    قبل و بعد
+                  </span>
+                </div>
+              ) : (
+                <div className="grid aspect-[4/3] grid-cols-2 divide-x divide-x-reverse divide-border overflow-hidden bg-secondary">
+                  <div className="relative overflow-hidden">
+                    <Image
+                      src={beforeSrc}
+                      alt={`قبل از عمل — ${item.title}`}
+                      fill
+                      unoptimized={
+                        beforeSrc.startsWith("http") ||
+                        beforeSrc.startsWith("/uploads/")
+                      }
+                      sizes="(max-width: 640px) 150px, 175px"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
+                      {item.beforeLabel ?? "قبل"}
+                    </span>
+                  </div>
+                  <div className="relative overflow-hidden">
+                    <Image
+                      src={afterSrc}
+                      alt={`بعد از عمل — ${item.title}`}
+                      fill
+                      unoptimized={
+                        afterSrc.startsWith("http") ||
+                        afterSrc.startsWith("/uploads/")
+                      }
+                      sizes="(max-width: 640px) 150px, 175px"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute left-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
+                      {item.afterLabel ?? "بعد"}
+                    </span>
+                  </div>
+                </div>
+              )}
 
-                return (
-                  <Link
-                    key={`${groupIndex}-${item.id}`}
-                    href="/gallery"
-                    dir="rtl"
-                    tabIndex={groupIndex === 1 ? -1 : undefined}
-                    className="group w-[300px] shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-primary/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-primary/10 sm:w-[350px]"
-                  >
-                    {combinedSrc ? (
-                      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
-                        <Image
-                          src={combinedSrc}
-                          alt={item.title}
-                          fill
-                          unoptimized={
-                            combinedSrc.startsWith("http") ||
-                            combinedSrc.startsWith("/uploads/")
-                          }
-                          sizes="(max-width: 640px) 300px, 350px"
-                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
-                          قبل و بعد
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="grid aspect-[4/3] grid-cols-2 divide-x divide-x-reverse divide-border overflow-hidden bg-secondary">
-                        <div className="relative overflow-hidden">
-                          <Image
-                            src={beforeSrc}
-                            alt={`قبل از عمل — ${item.title}`}
-                            fill
-                            unoptimized={
-                              beforeSrc.startsWith("http") ||
-                              beforeSrc.startsWith("/uploads/")
-                            }
-                            sizes="(max-width: 640px) 150px, 175px"
-                            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <span className="absolute right-2.5 top-2.5 rounded-lg bg-primary/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground backdrop-blur-xs">
-                            {item.beforeLabel ?? "قبل"}
-                          </span>
-                        </div>
-                        <div className="relative overflow-hidden">
-                          <Image
-                            src={afterSrc}
-                            alt={`بعد از عمل — ${item.title}`}
-                            fill
-                            unoptimized={
-                              afterSrc.startsWith("http") ||
-                              afterSrc.startsWith("/uploads/")
-                            }
-                            sizes="(max-width: 640px) 150px, 175px"
-                            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <span className="absolute left-2.5 top-2.5 rounded-lg bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-xs">
-                            {item.afterLabel ?? "بعد"}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-3 px-5 py-4">
-                      <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-brand">
-                        {item.title}
-                      </h3>
-                      <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                        {item.noseType}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <h3 className="truncate text-sm font-bold text-foreground transition-colors group-hover:text-brand">
+                  {item.title}
+                </h3>
+                <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  {item.noseType}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </MarqueeCarousel>
 
       <div className="mt-10 flex justify-center px-5">
         <Link

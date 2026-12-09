@@ -20,6 +20,7 @@ import {
 } from "@/features/reviews";
 import { cn } from "@/lib/utils";
 import { TESTIMONIALS } from "../data/landing-content";
+import { MarqueeCarousel } from "./MarqueeCarousel";
 
 const TESTIMONIAL_STYLES = [
   {
@@ -316,121 +317,102 @@ export function TestimonialsSection() {
         ) : null}
       </div>
 
-      {/* Continuous Single-Row Marquee Slider (Matching FeaturedGallerySection) */}
+      {/* Continuous Single-Row Marquee Slider with Next/Prev Controls */}
       {reviews.length >= 2 ? (
-        <div dir="ltr" className="relative mt-12 w-full overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background/70 to-transparent sm:w-14"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background/70 to-transparent sm:w-14"
-          />
+        <MarqueeCarousel
+          ariaLabel="نظرسنجی و تجربه مراجعین"
+          speed={34}
+          stepPx={384}
+          className="mt-12"
+        >
+          {reviews.map((item, idx) => {
+            const style =
+              TESTIMONIAL_STYLES[idx % TESTIMONIAL_STYLES.length];
 
-          <div
-            className="animate-marquee-ltr flex w-max py-2 hover:[animation-play-state:paused]"
-            style={{
-              animationDuration: `${Math.max(45, reviews.length * 11)}s`,
-            }}
-          >
-            {[0, 1].map((groupIndex) => (
-              <div
-                key={groupIndex}
-                aria-hidden={groupIndex === 1 ? true : undefined}
-                className="flex shrink-0 items-stretch gap-6 pr-6"
+            return (
+              <figure
+                key={item.id}
+                dir="rtl"
+                className={cn(
+                  "group flex w-[300px] shrink-0 flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:w-[360px]",
+                  style.cardHover
+                )}
               >
-                {reviews.map((item, idx) => {
-                  const style =
-                    TESTIMONIAL_STYLES[idx % TESTIMONIAL_STYLES.length];
-
-                  return (
-                    <figure
-                      key={`${groupIndex}-${item.id}`}
-                      dir="rtl"
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span
                       className={cn(
-                        "group flex w-[300px] shrink-0 flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:w-[360px]",
-                        style.cardHover
+                        "flex size-10 items-center justify-center rounded-2xl transition-colors duration-200",
+                        style.quoteBox
                       )}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span
-                            className={cn(
-                              "flex size-10 items-center justify-center rounded-2xl transition-colors duration-200",
-                              style.quoteBox
-                            )}
-                          >
-                            <MessageSquareHeart
-                              className="size-5"
-                              aria-hidden="true"
-                            />
-                          </span>
+                      <MessageSquareHeart
+                        className="size-5"
+                        aria-hidden="true"
+                      />
+                    </span>
 
-                          <div
-                            className="flex items-center gap-1 rounded-full bg-amber-50/80 px-2.5 py-1 text-amber-500 ring-1 ring-amber-200/70"
-                            aria-label={`امتیاز ${item.rating} از ۵`}
-                          >
-                            {Array.from({ length: 5 }).map((_, starIdx) => (
-                              <Star
-                                key={starIdx}
-                                className={cn(
-                                  "size-4",
-                                  starIdx < item.rating
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "text-muted-foreground/25"
-                                )}
-                                aria-hidden="true"
-                              />
-                            ))}
-                            <span className="mr-1 text-[11px] font-bold text-amber-800">
-                              {item.rating.toLocaleString("fa-IR")}/۵
-                            </span>
-                          </div>
-                        </div>
-
-                        <blockquote className="mt-4 line-clamp-4 text-sm leading-7 text-foreground/90">
-                          «{item.comment}»
-                        </blockquote>
-
-                        {item.staffReply && (
-                          <div className="mt-4 line-clamp-3 rounded-2xl border border-brand/20 bg-brand/5 px-3.5 py-2.5 text-xs leading-6 text-foreground/85">
-                            <span className="font-bold text-brand">
-                              پاسخ مطب:{" "}
-                            </span>
-                            {item.staffReply}
-                          </div>
-                        )}
-                      </div>
-
-                      <figcaption className="mt-6 flex items-center gap-3 border-t border-border/80 pt-4">
-                        <span
+                    <div
+                      className="flex items-center gap-1 rounded-full bg-amber-50/80 px-2.5 py-1 text-amber-500 ring-1 ring-amber-200/70"
+                      aria-label={`امتیاز ${item.rating} از ۵`}
+                    >
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
                           className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-full",
-                            style.avatar
+                            "size-4",
+                            starIdx < item.rating
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-muted-foreground/25"
                           )}
                           aria-hidden="true"
-                        >
-                          <UserRound className="size-4.5" />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-foreground">
-                            {item.patientName}
-                          </p>
-                          {item.postOpDuration && (
-                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                              {item.postOpDuration}
-                            </p>
-                          )}
-                        </div>
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
+                        />
+                      ))}
+                      <span className="mr-1 text-[11px] font-bold text-amber-800">
+                        {item.rating.toLocaleString("fa-IR")}/۵
+                      </span>
+                    </div>
+                  </div>
+
+                  <blockquote className="mt-4 line-clamp-4 text-sm leading-7 text-foreground/90">
+                    «{item.comment}»
+                  </blockquote>
+
+                  {item.staffReply && (
+                    <div className="mt-4 line-clamp-3 rounded-2xl border border-brand/20 bg-brand/5 px-3.5 py-2.5 text-xs leading-6 text-foreground/85">
+                      <span className="font-bold text-brand">
+                        پاسخ مطب:{" "}
+                      </span>
+                      {item.staffReply}
+                    </div>
+                  )}
+                </div>
+
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-border/80 pt-4">
+                  <span
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-full",
+                      style.avatar
+                    )}
+                    aria-hidden="true"
+                  >
+                    <UserRound className="size-4.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-foreground">
+                      {item.patientName}
+                    </p>
+                    {item.postOpDuration && (
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {item.postOpDuration}
+                      </p>
+                    )}
+                  </div>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </MarqueeCarousel>
       ) : null}
 
       <ReviewSubmissionModal
