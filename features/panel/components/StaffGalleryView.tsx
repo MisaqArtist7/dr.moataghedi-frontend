@@ -2,12 +2,18 @@
 
 import { useEffect, useState } from "react";
 import {
+  AlignRight,
+  Camera,
   CheckCircle2,
   Clock,
+  Columns2,
   Eye,
   EyeOff,
+  FileText,
+  Image as ImageIcon,
   ImagePlus,
   Images,
+  Layers,
   Loader2,
   Pencil,
   Plus,
@@ -440,36 +446,43 @@ export function StaffGalleryView() {
 
       {/* Categories / Labels Manager */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
               <Tag className="size-5" />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-foreground sm:text-base">
+              <h2 className="text-base font-extrabold text-foreground sm:text-lg">
                 لیبل‌ها و دسته‌بندی‌های گالری
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 مثلاً: بینی طبیعی، نیمه‌فانتزی، فانتزی، ترمیمی، شکستگی بینی
               </p>
             </div>
           </div>
 
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">
+            <Tag className="size-3.5" />
+            <span>{categories.length.toLocaleString("fa-IR")} لیبل فعال</span>
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <form
             onSubmit={handleCreateCategory}
-            className="flex items-center gap-2"
+            className="flex flex-1 items-center gap-2 sm:max-w-md"
           >
             <input
               type="text"
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="نام لیبل جدید (مثلاً: شکستگی بینی)"
-              className="h-10 w-56 rounded-xl border border-input bg-background/60 px-3 text-xs text-foreground outline-none focus:border-brand focus:bg-card"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/60 px-3.5 text-xs text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
             />
             <Button
               type="submit"
               disabled={isCreatingCategory || newCategoryName.trim().length < 2}
-              className="h-10 cursor-pointer rounded-xl bg-brand px-3.5 text-xs font-bold text-brand-foreground hover:bg-brand-bright"
+              className="h-10 shrink-0 cursor-pointer rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-violet-700"
             >
               {isCreatingCategory ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -491,17 +504,17 @@ export function StaffGalleryView() {
             categories.map((cat) => (
               <span
                 key={cat.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs font-semibold text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/90 bg-violet-50/75 px-3 py-1.5 text-xs font-bold text-violet-800"
               >
-                <Tag className="size-3 text-brand" />
+                <Tag className="size-3.5 text-violet-600" />
                 <span>{cat.name}</span>
                 <button
                   type="button"
                   onClick={() => void handleDeleteCategory(cat)}
                   title="حذف لیبل"
-                  className="mr-0.5 cursor-pointer rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
+                  className="mr-0.5 cursor-pointer rounded-full p-0.5 text-violet-500 transition-colors hover:bg-rose-100 hover:text-rose-600"
                 >
-                  <X className="size-3" />
+                  <X className="size-3.5" />
                 </button>
               </span>
             ))
@@ -511,62 +524,63 @@ export function StaffGalleryView() {
 
       {/* Create / Edit Gallery Item Form */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <ImagePlus className="size-5 text-brand-bright" />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
+              <ImagePlus className="size-5" />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-foreground sm:text-base">
+              <h2 className="text-base font-extrabold text-foreground sm:text-lg">
                 {editingId ? "ویرایش نمونه کار گالری" : "افزودن نمونه کار جدید"}
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 تصویر قبل و بعد را آپلود کرده و مشخصات عمل را وارد کنید
               </p>
             </div>
           </div>
 
-          {editingId ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetForm}
-              className="h-9 cursor-pointer rounded-xl text-xs"
-            >
-              انصراف از ویرایش
-            </Button>
-          ) : null}
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Image Mode Selector */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setForm((p) => ({ ...p, imageMode: "split" }))}
               className={cn(
-                "cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors",
+                "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition-all",
                 form.imageMode === "split"
-                  ? "border-brand bg-brand text-brand-foreground"
-                  : "border-border bg-secondary/40 text-foreground hover:border-brand/50"
+                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-600/20"
+                  : "border-border bg-background text-foreground hover:border-indigo-300 hover:bg-indigo-50/60"
               )}
             >
-              دو عکس مجزا (قبل و بعد)
+              <Columns2 className="size-4" />
+              <span>دو عکس مجزا (قبل و بعد)</span>
             </button>
             <button
               type="button"
               onClick={() => setForm((p) => ({ ...p, imageMode: "combined" }))}
               className={cn(
-                "cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors",
+                "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition-all",
                 form.imageMode === "combined"
-                  ? "border-brand bg-brand text-brand-foreground"
-                  : "border-border bg-secondary/40 text-foreground hover:border-brand/50"
+                  ? "border-sky-600 bg-sky-600 text-white shadow-sm shadow-sky-600/20"
+                  : "border-border bg-background text-foreground hover:border-sky-300 hover:bg-sky-50/60"
               )}
             >
-              یک عکس ترکیبی آماده
+              <ImageIcon className="size-4" />
+              <span>یک عکس ترکیبی آماده</span>
             </button>
-          </div>
 
+            {editingId ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={resetForm}
+                className="h-9 cursor-pointer rounded-xl text-xs"
+              >
+                انصراف از ویرایش
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Image Upload Boxes */}
           <div
             className={cn(
@@ -575,12 +589,15 @@ export function StaffGalleryView() {
             )}
           >
             {/* Before / Combined Image */}
-            <div className="space-y-2.5 rounded-2xl border border-dashed border-border bg-secondary/25 p-4">
+            <div className="space-y-3 rounded-2xl border border-dashed border-amber-300/80 bg-amber-50/30 p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-foreground">
-                  {form.imageMode === "split"
-                    ? "تصویر قبل از عمل *"
-                    : "تصویر ترکیبی قبل و بعد *"}
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <Camera className="size-4 text-amber-600" />
+                  <span>
+                    {form.imageMode === "split"
+                      ? "تصویر قبل از عمل *"
+                      : "تصویر ترکیبی قبل و بعد *"}
+                  </span>
                 </span>
                 {form.imageMode === "split" ? (
                   <input
@@ -590,7 +607,7 @@ export function StaffGalleryView() {
                       setForm((p) => ({ ...p, beforeLabel: e.target.value }))
                     }
                     placeholder="برچسب (مثلاً: قبل)"
-                    className="h-7 w-28 rounded-lg border border-input bg-card px-2 text-[11px] text-foreground outline-none focus:border-brand"
+                    className="h-7 w-28 rounded-lg border border-amber-200 bg-card px-2 text-[11px] font-semibold text-foreground outline-none focus:border-amber-400"
                   />
                 ) : null}
               </div>
@@ -616,15 +633,15 @@ export function StaffGalleryView() {
                 </div>
               ) : null}
 
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-brand hover:text-brand">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-200 bg-card px-4 py-2.5 text-xs font-bold text-amber-800 transition-colors hover:border-amber-400 hover:bg-amber-50">
                 {uploadingSlot === "before" ? (
                   <>
-                    <Loader2 className="size-4 animate-spin text-brand" />
+                    <Loader2 className="size-4 animate-spin text-amber-600" />
                     <span>در حال آپلود تصویر...</span>
                   </>
                 ) : (
                   <>
-                    <Upload className="size-4 text-brand" />
+                    <Upload className="size-4 text-amber-600" />
                     <span>
                       {beforePreview ? "تغییر تصویر" : "انتخاب و آپلود تصویر"}
                     </span>
@@ -641,10 +658,11 @@ export function StaffGalleryView() {
 
             {/* After Image (Split mode only) */}
             {form.imageMode === "split" ? (
-              <div className="space-y-2.5 rounded-2xl border border-dashed border-border bg-secondary/25 p-4">
+              <div className="space-y-3 rounded-2xl border border-dashed border-emerald-300/80 bg-emerald-50/30 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-foreground">
-                    تصویر بعد از عمل *
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                    <Sparkles className="size-4 text-emerald-600" />
+                    <span>تصویر بعد از عمل *</span>
                   </span>
                   <input
                     type="text"
@@ -653,7 +671,7 @@ export function StaffGalleryView() {
                       setForm((p) => ({ ...p, afterLabel: e.target.value }))
                     }
                     placeholder="برچسب (مثلاً: بعد)"
-                    className="h-7 w-28 rounded-lg border border-input bg-card px-2 text-[11px] text-foreground outline-none focus:border-brand"
+                    className="h-7 w-28 rounded-lg border border-emerald-200 bg-card px-2 text-[11px] font-semibold text-foreground outline-none focus:border-emerald-400"
                   />
                 </div>
 
@@ -678,15 +696,15 @@ export function StaffGalleryView() {
                   </div>
                 ) : null}
 
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-brand hover:text-brand">
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-card px-4 py-2.5 text-xs font-bold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-50">
                   {uploadingSlot === "after" ? (
                     <>
-                      <Loader2 className="size-4 animate-spin text-brand" />
+                      <Loader2 className="size-4 animate-spin text-emerald-600" />
                       <span>در حال آپلود تصویر...</span>
                     </>
                   ) : (
                     <>
-                      <Upload className="size-4 text-brand" />
+                      <Upload className="size-4 text-emerald-600" />
                       <span>
                         {afterPreview ? "تغییر تصویر" : "انتخاب و آپلود تصویر"}
                       </span>
@@ -706,8 +724,9 @@ export function StaffGalleryView() {
           {/* Fields Grid */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-bold text-foreground">
-                عنوان نمونه کار *
+              <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <FileText className="size-3.5 text-indigo-600" />
+                <span>عنوان نمونه کار *</span>
               </label>
               <input
                 type="text"
@@ -717,13 +736,14 @@ export function StaffGalleryView() {
                   setForm((p) => ({ ...p, title: e.target.value }))
                 }
                 placeholder="مثلاً: رینوپلاستی طبیعی — نمای نیم‌رخ"
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none focus:border-brand focus:bg-card"
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-indigo-400 focus:bg-card"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-foreground">
-                لیبل / دسته‌بندی *
+              <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <Tag className="size-3.5 text-violet-600" />
+                <span>لیبل / دسته‌بندی *</span>
               </label>
               <select
                 required
@@ -731,7 +751,7 @@ export function StaffGalleryView() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, categoryId: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none focus:border-brand focus:bg-card"
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
               >
                 <option value="">انتخاب لیبل...</option>
                 {categories.map((cat) => (
@@ -743,8 +763,9 @@ export function StaffGalleryView() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-foreground">
-                نوع بینی
+              <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <Layers className="size-3.5 text-sky-600" />
+                <span>نوع بینی</span>
               </label>
               <select
                 value={form.noseType}
@@ -754,7 +775,7 @@ export function StaffGalleryView() {
                     noseType: e.target.value as NoseType | "",
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none focus:border-brand focus:bg-card"
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-sky-400 focus:bg-card"
               >
                 <option value="">مشخص نشده</option>
                 <option value="BONY">{NOSE_TYPE_LABELS.BONY}</option>
@@ -766,8 +787,9 @@ export function StaffGalleryView() {
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-bold text-foreground">
-                مدت زمان پس از عمل
+              <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <Clock className="size-3.5 text-amber-600" />
+                <span>مدت زمان پس از عمل</span>
               </label>
               <input
                 type="text"
@@ -776,39 +798,56 @@ export function StaffGalleryView() {
                   setForm((p) => ({ ...p, postOpDuration: e.target.value }))
                 }
                 placeholder="مثلاً: ۵ ماه پس از عمل"
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none focus:border-brand focus:bg-card"
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-amber-400 focus:bg-card"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 pb-2 sm:col-span-2 sm:items-end">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
+            <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 sm:items-end">
+              <label
+                className={cn(
+                  "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-all",
+                  form.isPublished
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : "border-border bg-background/60 text-muted-foreground hover:border-emerald-200"
+                )}
+              >
                 <input
                   type="checkbox"
                   checked={form.isPublished}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, isPublished: e.target.checked }))
                   }
-                  className="size-4 accent-brand"
+                  className="size-4 accent-emerald-600"
                 />
-                <span>انتشار در گالری سایت</span>
+                <Eye className="size-3.5 text-emerald-600" />
+                <span>انتشار در گالری</span>
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
+              <label
+                className={cn(
+                  "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-all",
+                  form.isFeatured
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-border bg-background/60 text-muted-foreground hover:border-amber-200"
+                )}
+              >
                 <input
                   type="checkbox"
                   checked={form.isFeatured}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, isFeatured: e.target.checked }))
                   }
-                  className="size-4 accent-brand"
+                  className="size-4 accent-amber-500"
                 />
-                <span>نمایش ویژه در صفحه اصلی</span>
+                <Star className="size-3.5 text-amber-500" />
+                <span>ویژه صفحه اصلی</span>
               </label>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-foreground">
-              توضیح کوتاه (نمایش روی کارت) *
+            <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+              <AlignRight className="size-3.5 text-emerald-600" />
+              <span>توضیح کوتاه (نمایش روی کارت) *</span>
             </label>
             <textarea
               required
@@ -818,7 +857,7 @@ export function StaffGalleryView() {
                 setForm((p) => ({ ...p, summary: e.target.value }))
               }
               placeholder="توضیح کوتاه درباره فرم بینی و نتیجه جراحی برای نمایش روی کارت..."
-              className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none focus:border-brand focus:bg-card"
+              className="w-full rounded-xl border border-input bg-background/60 p-3.5 text-sm leading-7 text-foreground outline-none transition-colors focus:border-emerald-400 focus:bg-card"
             />
           </div>
 
@@ -826,7 +865,7 @@ export function StaffGalleryView() {
             <Button
               type="submit"
               disabled={isSaving || uploadingSlot !== null}
-              className="h-11 cursor-pointer rounded-xl bg-brand px-6 text-sm font-bold text-brand-foreground shadow-sm hover:bg-brand-bright"
+              className="h-11 cursor-pointer rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700"
             >
               {isSaving ? (
                 <>
@@ -848,20 +887,25 @@ export function StaffGalleryView() {
 
       {/* Gallery Items List */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+          <div className="flex items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-600">
               <Images className="size-5" />
             </span>
             <div>
-              <h2 className="text-sm font-extrabold text-foreground sm:text-base">
-                لیست نمونه کارهای ثبت‌شده ({items.length})
+              <h2 className="text-base font-extrabold text-foreground sm:text-lg">
+                لیست نمونه کارهای ثبت‌شده
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 امکان ویرایش، مخفی‌سازی یا حذف مستقیم هر نمونه کار
               </p>
             </div>
           </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">
+            <Images className="size-3.5" />
+            <span>{items.length.toLocaleString("fa-IR")} نمونه کار</span>
+          </span>
         </div>
 
         {isLoading ? (
@@ -932,22 +976,23 @@ export function StaffGalleryView() {
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {item.category?.name ? (
-                          <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                            {item.category.name}
+                          <span className="inline-flex items-center gap-1 rounded-full border border-violet-200/80 bg-violet-50 px-2.5 py-0.5 text-[11px] font-bold text-violet-700">
+                            <Tag className="size-3" />
+                            <span>{item.category.name}</span>
                           </span>
                         ) : null}
                         {item.isFeatured ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
                             <Star className="size-3 fill-current" />
                             <span>ویژه</span>
                           </span>
                         ) : null}
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                            "rounded-full border px-2 py-0.5 text-[10px] font-bold",
                             item.isPublished
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-secondary text-muted-foreground"
+                              ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                              : "border-border bg-secondary text-muted-foreground"
                           )}
                         >
                           {item.isPublished ? "منتشر شده" : "پیش‌نویس"}
@@ -1017,7 +1062,7 @@ export function StaffGalleryView() {
                         <button
                           type="button"
                           onClick={() => startEdit(item)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-brand hover:text-brand"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:border-indigo-300 hover:bg-indigo-100"
                         >
                           <Pencil className="size-3.5" />
                           <span>ویرایش</span>
@@ -1025,7 +1070,7 @@ export function StaffGalleryView() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-destructive/25 bg-destructive/5 px-2.5 py-1 text-xs font-semibold text-destructive transition-colors hover:bg-destructive hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
                         >
                           <Trash2 className="size-3.5" />
                           <span>حذف</span>
