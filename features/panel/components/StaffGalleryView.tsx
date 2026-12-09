@@ -479,10 +479,10 @@ export function StaffGalleryView() {
               placeholder="نام لیبل جدید (مثلاً: شکستگی بینی)"
               className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/60 px-3.5 text-xs text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
             />
-            <Button
+            <button
               type="submit"
               disabled={isCreatingCategory || newCategoryName.trim().length < 2}
-              className="h-10 shrink-0 cursor-pointer rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-violet-700"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isCreatingCategory ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -490,7 +490,7 @@ export function StaffGalleryView() {
                 <Plus className="size-4" />
               )}
               <span>افزودن لیبل</span>
-            </Button>
+            </button>
           </form>
         </div>
 
@@ -862,10 +862,10 @@ export function StaffGalleryView() {
           </div>
 
           <div className="flex justify-end">
-            <Button
+            <button
               type="submit"
               disabled={isSaving || uploadingSlot !== null}
-              className="h-11 cursor-pointer rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700"
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -880,7 +880,7 @@ export function StaffGalleryView() {
                   </span>
                 </>
               )}
-            </Button>
+            </button>
           </div>
         </form>
       </section>
@@ -1097,28 +1097,50 @@ export function StaffGalleryView() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl"
           >
-            <h3 className="text-base font-extrabold text-foreground">
-              حذف نمونه کار از گالری
-            </h3>
-            <p className="mt-2 text-xs leading-6 text-muted-foreground sm:text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+                  <Trash2 className="size-5" />
+                </span>
+                <div>
+                  <h3 className="text-base font-extrabold text-foreground">
+                    حذف نمونه کار از گالری
+                  </h3>
+                  <p className="mt-0.5 text-[11px] font-medium text-rose-600">
+                    عملیات حذف از گالری
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                aria-label="بستن"
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-all duration-200 hover:rotate-90 hover:rounded-full hover:border-rose-600 hover:bg-rose-600 hover:text-white disabled:opacity-50"
+              >
+                <X className="size-4.5" />
+              </button>
+            </div>
+
+            <p className="mt-4 text-xs leading-6 text-muted-foreground sm:text-sm">
               آیا از حذف «{deleteTarget.title}» مطمئن هستید؟ این مورد بلافاصله
               از صفحه گالری و اسلایدر صفحه اصلی حذف می‌شود.
             </p>
             <div className="mt-5 flex items-center justify-end gap-2.5">
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 disabled={isDeleting}
                 onClick={() => setDeleteTarget(null)}
-                className="h-10 cursor-pointer rounded-xl text-xs"
+                className="h-10 cursor-pointer rounded-xl border border-border bg-background px-4 text-xs font-bold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-50"
               >
                 انصراف
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
                 disabled={isDeleting}
                 onClick={() => void confirmDelete()}
-                className="h-10 cursor-pointer rounded-xl bg-destructive text-xs font-bold text-white hover:bg-destructive/90"
+                className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white shadow-sm shadow-rose-600/20 transition-colors hover:bg-rose-700 disabled:opacity-50"
               >
                 {isDeleting ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -1126,7 +1148,7 @@ export function StaffGalleryView() {
                   <Trash2 className="size-4" />
                 )}
                 <span>تایید و حذف</span>
-              </Button>
+              </button>
             </div>
           </div>
         </div>
