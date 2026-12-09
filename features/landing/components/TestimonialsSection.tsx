@@ -67,7 +67,7 @@ export function TestimonialsSection() {
     let cancelled = false;
     async function loadReviews() {
       try {
-        const res = await fetchPublicReviews({ page: 1, limit: 20 });
+        const res = await fetchPublicReviews({ page: 1, limit: 12 });
         if (!cancelled) {
           setReviews(res.data.items);
           setSummary(res.data.summary);
@@ -271,7 +271,7 @@ export function TestimonialsSection() {
           <div
             className="animate-marquee-ltr flex w-max py-2 hover:[animation-play-state:paused]"
             style={{
-              animationDuration: `${Math.max(24, reviews.length * 6)}s`,
+              animationDuration: `${Math.max(45, reviews.length * 11)}s`,
             }}
           >
             {[0, 1].map((groupIndex) => (
