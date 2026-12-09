@@ -31,7 +31,6 @@ export interface BackendGalleryItem {
   slug: string;
   title: string;
   summary: string;
-  description?: string | null;
   categoryId: string;
   noseType?: NoseType | null;
   postOpDuration?: string | null;
@@ -43,7 +42,6 @@ export interface BackendGalleryItem {
   afterLabel?: string | null;
   isFeatured?: boolean;
   isPublished?: boolean;
-  sortOrder?: number;
   createdAt?: string;
   category?: {
     id: string;
@@ -55,7 +53,6 @@ export interface BackendGalleryItem {
 export interface CreateGalleryItemPayload {
   title: string;
   summary: string;
-  description?: string | null;
   categoryId: string;
   noseType?: NoseType | null;
   postOpDuration?: string | null;
@@ -65,7 +62,6 @@ export interface CreateGalleryItemPayload {
   afterLabel?: string;
   isFeatured?: boolean;
   isPublished?: boolean;
-  sortOrder?: number;
 }
 
 export type UpdateGalleryItemPayload = Partial<CreateGalleryItemPayload>;
@@ -88,7 +84,6 @@ export function mapBackendGalleryItem(item: BackendGalleryItem): GalleryCaseItem
     noseType: noseTypeLabel,
     postOpTime: item.postOpDuration || "نتیجه پس از عمل",
     summary: item.summary,
-    description: item.description ?? null,
     beforeImage: afterUrl ? beforeUrl : null,
     afterImage: afterUrl,
     combinedImage: !afterUrl ? beforeUrl : null,
