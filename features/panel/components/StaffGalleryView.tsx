@@ -1015,11 +1015,40 @@ export function StaffGalleryView() {
 
                     {/* Actions */}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-3">
-                      <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleFeatured(item)}
+                        title={
+                          item.isFeatured
+                            ? "حذف از اسلایدر صفحه اصلی"
+                            : "افزودن به اسلایدر صفحه اصلی"
+                        }
+                        className={cn(
+                          "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
+                          item.isFeatured
+                            ? "border-amber-200 bg-amber-50/85 text-amber-700 hover:border-amber-300 hover:bg-amber-100"
+                            : "border-border bg-card text-muted-foreground hover:border-amber-200 hover:bg-amber-50/60 hover:text-amber-700"
+                        )}
+                      >
+                        <Star
+                          className={cn(
+                            "size-3.5",
+                            item.isFeatured && "fill-current"
+                          )}
+                        />
+                        <span>ویژه</span>
+                      </button>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => void handleTogglePublish(item)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                          className={cn(
+                            "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
+                            item.isPublished
+                              ? "border-slate-200 bg-slate-100/85 text-slate-700 hover:border-slate-300 hover:bg-slate-200/80"
+                              : "border-emerald-200 bg-emerald-50/85 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100"
+                          )}
                         >
                           {item.isPublished ? (
                             <>
@@ -1028,37 +1057,11 @@ export function StaffGalleryView() {
                             </>
                           ) : (
                             <>
-                              <Eye className="size-3.5 text-emerald-600" />
+                              <Eye className="size-3.5" />
                               <span>انتشار</span>
                             </>
                           )}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleFeatured(item)}
-                          title={
-                            item.isFeatured
-                              ? "حذف از اسلایدر صفحه اصلی"
-                              : "افزودن به اسلایدر صفحه اصلی"
-                          }
-                          className={cn(
-                            "inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-colors hover:bg-secondary",
-                            item.isFeatured
-                              ? "text-amber-600"
-                              : "text-muted-foreground hover:text-foreground"
-                          )}
-                        >
-                          <Star
-                            className={cn(
-                              "size-3.5",
-                              item.isFeatured && "fill-current"
-                            )}
-                          />
-                          <span>ویژه</span>
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => startEdit(item)}
