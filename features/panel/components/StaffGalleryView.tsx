@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
 import {
   createGalleryCategory,
   createGalleryItem,
@@ -909,9 +910,7 @@ export function StaffGalleryView() {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader2 className="size-6 animate-spin text-brand" />
-          </div>
+          <CardGridSkeleton count={3} />
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
             هنوز نمونه کاری در دیتابیس ثبت نشده است. از فرم بالا اولین نمونه کار

@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -323,10 +324,7 @@ export function StaffAssistantView() {
       {/* Topics List */}
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-brand" />
-            <span>در حال دریافت سوالات...</span>
-          </div>
+          <ListRowSkeleton count={4} />
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-12 text-center">
             <p className="text-sm font-bold text-foreground">

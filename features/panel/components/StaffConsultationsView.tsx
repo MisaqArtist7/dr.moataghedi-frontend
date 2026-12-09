@@ -28,6 +28,7 @@ import {
   PersianDateTimePicker,
 } from "@/components/ui/persian-date-time-picker";
 import { useAuth } from "@/features/auth";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import {
@@ -496,7 +497,7 @@ export function StaffConsultationsView() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو نام، موبایل یا کد..."
-              className="h-10 w-56 rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-brand"
+              className="h-10 w-full rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-brand sm:w-56"
             />
           </div>
 
@@ -578,10 +579,7 @@ export function StaffConsultationsView() {
       {/* Consultations List */}
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-brand" />
-            <span>در حال دریافت نوبت‌ها...</span>
-          </div>
+          <ListRowSkeleton count={4} />
         ) : filtered.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             نوبتی در این دسته‌بندی یافت نشد.

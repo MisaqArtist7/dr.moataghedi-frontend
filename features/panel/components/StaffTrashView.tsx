@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth";
 import { TICKET_STATUS_LABELS } from "@/features/support";
 import { ApiError } from "@/lib/api-client";
@@ -227,10 +228,7 @@ export function StaffTrashView() {
       {/* List Content */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-xs sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-brand" />
-            <span>در حال دریافت موارد سطل زباله...</span>
-          </div>
+          <ListRowSkeleton count={3} />
         ) : tab === "consultations" ? (
           data.consultations.length === 0 ? (
             <p className="py-12 text-center text-sm text-muted-foreground">

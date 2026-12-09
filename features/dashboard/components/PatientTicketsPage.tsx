@@ -16,6 +16,7 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { RoleGuard, useAuth } from "@/features/auth";
 import {
   closeMyTicket,
@@ -455,10 +456,7 @@ function PatientTicketsContent() {
       {/* Ticket List */}
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-brand" />
-            <span>در حال دریافت تیکت‌ها...</span>
-          </div>
+          <ListRowSkeleton count={3} />
         ) : filteredTickets.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             تیکتی در این دسته‌بندی وجود ندارد.

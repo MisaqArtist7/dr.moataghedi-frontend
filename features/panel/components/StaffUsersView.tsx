@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { ROLE_LABELS, useAuth } from "@/features/auth";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -370,7 +371,7 @@ export function StaffUsersView() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو نام، موبایل، کد ملی..."
-              className="h-10 w-60 rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-indigo-400"
+              className="h-10 w-full rounded-xl border border-border bg-background pl-3 pr-9 text-xs text-foreground outline-none focus:border-indigo-400 sm:w-60"
             />
           </div>
 
@@ -438,10 +439,7 @@ export function StaffUsersView() {
 
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-indigo-600" />
-            <span>در حال دریافت کاربران...</span>
-          </div>
+          <ListRowSkeleton count={4} />
         ) : filteredUsers.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             {activeFilter === "BLOCKED"

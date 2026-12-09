@@ -12,6 +12,7 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
+import { OverviewPreviewSkeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth";
 import {
   fetchAllTickets,
@@ -341,9 +342,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
           <div className="mt-4">
             {loading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="size-5 animate-spin text-brand" />
-              </div>
+              <OverviewPreviewSkeleton count={3} />
             ) : openTickets.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-background/60 py-8 text-center">
                 <Sparkles className="size-5 text-brand" />
@@ -415,9 +414,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
           <div className="mt-4">
             {loading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="size-5 animate-spin text-brand" />
-              </div>
+              <OverviewPreviewSkeleton count={3} />
             ) : pendingConsultations.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-background/60 py-8 text-center">
                 <Sparkles className="size-5 text-brand" />

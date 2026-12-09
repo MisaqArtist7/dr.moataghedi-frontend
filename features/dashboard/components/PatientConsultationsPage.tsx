@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { RoleGuard, useAuth } from "@/features/auth";
 import {
   cancelMyConsultation,
@@ -323,10 +324,7 @@ function PatientConsultationsContent() {
           </div>
         ) : null}
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-brand" />
-            <span>در حال دریافت نوبت‌ها...</span>
-          </div>
+          <ListRowSkeleton count={3} />
         ) : consultations.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-12 text-center">
             <p className="text-sm font-bold text-foreground">

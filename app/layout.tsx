@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${vazirmatn.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans select-none">
+      <body className="min-h-full flex flex-col overflow-x-clip bg-background text-foreground font-sans select-none">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

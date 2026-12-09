@@ -31,6 +31,7 @@ import {
   type ReviewsAdminStats,
   type ReviewStatus,
 } from "@/features/reviews";
+import { ListRowSkeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { emitNotificationsChanged, usePanelLiveSync } from "../utils/live-sync";
@@ -460,9 +461,8 @@ export function StaffReviewsView() {
 
       {/* Reviews List */}
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-border bg-card py-16 text-sm text-muted-foreground">
-          <Loader2 className="ml-2 size-5 animate-spin text-indigo-600" />
-          <span>در حال بارگذاری نظرات...</span>
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
+          <ListRowSkeleton count={4} />
         </div>
       ) : visibleReviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card py-16 text-center">
