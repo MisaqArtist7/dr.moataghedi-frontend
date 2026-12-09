@@ -8,9 +8,8 @@ import {
   RefreshCw,
   RotateCcw,
   Trash2,
-  UserX,
 } from "lucide-react";
-import { ROLE_LABELS, useAuth } from "@/features/auth";
+import { useAuth } from "@/features/auth";
 import { TICKET_STATUS_LABELS } from "@/features/support";
 import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -50,8 +49,7 @@ export function StaffTrashView() {
   const [data, setData] = useState<TrashOverview>({
     tickets: [],
     consultations: [],
-    users: [],
-    counts: { tickets: 0, consultations: 0, users: 0, total: 0 },
+    counts: { tickets: 0, consultations: 0, total: 0 },
   });
   const [loading, setLoading] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -133,13 +131,6 @@ export function StaffTrashView() {
       count: data.counts.tickets,
       icon: MessageSquareText,
     },
-    {
-      id: "users",
-      label: "کاربران مسدود / حذف‌شده",
-      subtitle: "رفع مسدودی و فعال‌سازی مجدد",
-      count: data.counts.users,
-      icon: UserX,
-    },
   ];
 
   return (
@@ -155,8 +146,8 @@ export function StaffTrashView() {
               سطل زباله و بازیابی اطلاعات
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              نوبت‌های حذف‌شده، تیکت‌های حذف‌شده و کاربران مسدود در اینجا نگهداری
-              می‌شوند و هر زمان بخواهید می‌توانید آن‌ها را بازگردانی کنید.
+              نوبت‌های حذف‌شده و تیکت‌های حذف‌شده در اینجا نگهداری می‌شوند و هر
+              زمان بخواهید می‌توانید آن‌ها را بازگردانی کنید.
             </p>
           </div>
         </div>
@@ -173,7 +164,7 @@ export function StaffTrashView() {
       </div>
 
       {/* Category Tabs */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         {tabs.map((item) => {
           const active = tab === item.id;
           const Icon = item.icon;
@@ -438,104 +429,7 @@ export function StaffTrashView() {
               })}
             </div>
           )
-        ) : data.users.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">
-            هیچ کاربر مسدود یا حذف‌شده‌ای وجود ندارد.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {data.users.map((u) => {
-              const key = `users:${u.id}`;
-              const isBusy = busyKey === key;
-              return (
-                <div
-                  key={u.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-rose-200/80 bg-rose-50/35 p-4 lg:flex-row lg:items-center"
-                >
-                  <div className="space-y-1.5 text-xs">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                      <span>
-                        نام کاربری :{" "}
-                        <strong className="text-sm font-extrabold text-foreground">
-                          {u.fullName || "بدون نام"}
-                        </strong>
-                      </span>
-                      <span>
-                        شماره تلفن :{" "}
-                        <span dir="ltr" className="font-mono font-bold text-foreground">
-                          {u.phone}
-                        </span>
-                      </span>
-                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
-                        {u.deletedAt ? "حذف‌شده" : "مسدودشده"}
-                      </span>
-                      <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                        {ROLE_LABELS[u.role]}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground">
-                      آخرین تغییر : {formatDate(u.deletedAt || u.updatedAt)}
-                    </p>
-                  </div>
-
-                  {isSuperAdmin ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleRestore("users", u.id)}
-                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        {isBusy ? (
-                          <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                          <RotateCcw className="size-3.5" />
-                        )}
-                        <span>رفع مسدودی و بازگردانی</span>
-                      </button>
-
-                      {confirmPermanentKey === key ? (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() =>
-                              void handlePermanentDelete("users", u.id)
-                            }
-                            className="h-9 cursor-pointer rounded-xl bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50"
-                          >
-                            تایید حذف دائم
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmPermanentKey(null)}
-                            className="h-9 cursor-pointer rounded-xl border border-border bg-card px-3 text-xs font-semibold text-muted-foreground"
-                          >
-                            انصراف
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => setConfirmPermanentKey(key)}
-                          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                        >
-                          <Trash2 className="size-3.5" />
-                          <span>حذف دائم</span>
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-muted-foreground">
-                      بازگردانی کاربر فقط توسط مدیر سیستم مجاز است.
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        ) : null}
       </section>
     </div>
   );

@@ -357,30 +357,17 @@ export interface TrashConsultationItem {
   deletedAt: string | null;
 }
 
-export interface TrashUserItem {
-  id: string;
-  phone: string;
-  fullName: string | null;
-  role: UserRole;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-}
-
 export interface TrashOverview {
   tickets: TrashTicketItem[];
   consultations: TrashConsultationItem[];
-  users: TrashUserItem[];
   counts: {
     tickets: number;
     consultations: number;
-    users: number;
     total: number;
   };
 }
 
-export type TrashCategory = "tickets" | "consultations" | "users";
+export type TrashCategory = "tickets" | "consultations";
 
 export async function fetchTrashItems(): Promise<TrashOverview> {
   const res = await apiClient.get<TrashOverview>("/trash");
