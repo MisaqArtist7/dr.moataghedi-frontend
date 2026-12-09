@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Check,
   CheckCircle2,
@@ -51,6 +52,7 @@ export function StaffReviewsView() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminReview | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Staff reply inline state
@@ -174,13 +176,16 @@ export function StaffReviewsView() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm("آیا از حذف کامل این نظر مطمئن هستید؟")) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
     setBusyId(id);
     setError(null);
     try {
       await deleteAdminReview(id);
-      await loadReviews();
+      setDeleteTarget(null);
+      await loadReviews(true);
+      emitNotificationsChanged();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "خطا در حذف نظر.");
     } finally {
@@ -589,9 +594,9 @@ export function StaffReviewsView() {
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => handleDelete(review.id)}
+                      onClick={() => setDeleteTarget(review)}
                       aria-label="حذف نظر"
-                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-rose-600 hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-rose-200 bg-rose-50/80 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -771,6 +776,83 @@ export function StaffReviewsView() {
           </div>
         </div>
       )}
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={() =>
+                busyId !== deleteTarget.id && setDeleteTarget(null)
+              }
+              className="fixed inset-0 z-50 flex items-center justify-center bg-primary/60 p-4 backdrop-blur-xs"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+                      <Trash2 className="size-5" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-extrabold text-foreground">
+                        حذف کامل نظر مراجع
+                      </h3>
+                      <p className="mt-0.5 text-[11px] font-medium text-rose-600">
+                        این عملیات قابل بازگشت نیست
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={busyId === deleteTarget.id}
+                    onClick={() => setDeleteTarget(null)}
+                    aria-label="بستن"
+                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-all duration-200 hover:rotate-90 hover:rounded-full hover:border-rose-600 hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                  >
+                    <X className="size-4.5" />
+                  </button>
+                </div>
+
+                <p className="mt-4 text-xs leading-6 text-muted-foreground sm:text-sm">
+                  آیا از حذف کامل نظر{" "}
+                  <strong className="font-bold text-foreground">
+                    «{deleteTarget.patientName}»
+                  </strong>{" "}
+                  مطمئن هستید؟ این نظر برای همیشه از سیستم حذف می‌شود.
+                </p>
+
+                <div className="mt-5 flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    disabled={busyId === deleteTarget.id}
+                    onClick={() => setDeleteTarget(null)}
+                    className="h-10 cursor-pointer rounded-xl border border-border bg-background px-4 text-xs font-bold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-50"
+                  >
+                    انصراف
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === deleteTarget.id}
+                    onClick={() => void confirmDelete()}
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white shadow-sm shadow-rose-600/20 transition-colors hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    {busyId === deleteTarget.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                    <span>تایید و حذف</span>
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }
