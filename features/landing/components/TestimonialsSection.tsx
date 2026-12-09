@@ -42,6 +42,63 @@ const TESTIMONIAL_STYLES = [
       "bg-amber-50 text-amber-600 ring-1 ring-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500",
     avatar: "bg-amber-100 text-amber-700",
   },
+  {
+    cardHover: "hover:border-rose-300 hover:shadow-lg hover:shadow-rose-500/15",
+    quoteBox:
+      "bg-rose-50 text-rose-600 ring-1 ring-rose-200/80 group-hover:bg-rose-600 group-hover:text-white group-hover:ring-rose-600",
+    avatar: "bg-rose-100 text-rose-700",
+  },
+  {
+    cardHover: "hover:border-sky-300 hover:shadow-lg hover:shadow-sky-500/15",
+    quoteBox:
+      "bg-sky-50 text-sky-600 ring-1 ring-sky-200/80 group-hover:bg-sky-600 group-hover:text-white group-hover:ring-sky-600",
+    avatar: "bg-sky-100 text-sky-700",
+  },
+  {
+    cardHover:
+      "hover:border-violet-300 hover:shadow-lg hover:shadow-violet-500/15",
+    quoteBox:
+      "bg-violet-50 text-violet-600 ring-1 ring-violet-200/80 group-hover:bg-violet-600 group-hover:text-white group-hover:ring-violet-600",
+    avatar: "bg-violet-100 text-violet-700",
+  },
+  {
+    cardHover: "hover:border-teal-300 hover:shadow-lg hover:shadow-teal-500/15",
+    quoteBox:
+      "bg-teal-50 text-teal-600 ring-1 ring-teal-200/80 group-hover:bg-teal-600 group-hover:text-white group-hover:ring-teal-600",
+    avatar: "bg-teal-100 text-teal-700",
+  },
+  {
+    cardHover:
+      "hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/15",
+    quoteBox:
+      "bg-orange-50 text-orange-600 ring-1 ring-orange-200/80 group-hover:bg-orange-500 group-hover:text-white group-hover:ring-orange-500",
+    avatar: "bg-orange-100 text-orange-700",
+  },
+  {
+    cardHover: "hover:border-pink-300 hover:shadow-lg hover:shadow-pink-500/15",
+    quoteBox:
+      "bg-pink-50 text-pink-600 ring-1 ring-pink-200/80 group-hover:bg-pink-600 group-hover:text-white group-hover:ring-pink-600",
+    avatar: "bg-pink-100 text-pink-700",
+  },
+  {
+    cardHover: "hover:border-cyan-300 hover:shadow-lg hover:shadow-cyan-500/15",
+    quoteBox:
+      "bg-cyan-50 text-cyan-600 ring-1 ring-cyan-200/80 group-hover:bg-cyan-600 group-hover:text-white group-hover:ring-cyan-600",
+    avatar: "bg-cyan-100 text-cyan-700",
+  },
+  {
+    cardHover:
+      "hover:border-fuchsia-300 hover:shadow-lg hover:shadow-fuchsia-500/15",
+    quoteBox:
+      "bg-fuchsia-50 text-fuchsia-600 ring-1 ring-fuchsia-200/80 group-hover:bg-fuchsia-600 group-hover:text-white group-hover:ring-fuchsia-600",
+    avatar: "bg-fuchsia-100 text-fuchsia-700",
+  },
+  {
+    cardHover: "hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/15",
+    quoteBox:
+      "bg-blue-50 text-blue-600 ring-1 ring-blue-200/80 group-hover:bg-blue-600 group-hover:text-white group-hover:ring-blue-600",
+    avatar: "bg-blue-100 text-blue-700",
+  },
 ];
 
 const FALLBACK_REVIEWS: PublicReview[] = TESTIMONIALS.map((item) => ({
