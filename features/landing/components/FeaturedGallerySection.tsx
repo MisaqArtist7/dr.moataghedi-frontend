@@ -22,18 +22,9 @@ export function FeaturedGallerySection() {
     let cancelled = false;
     async function loadFeatured() {
       try {
-        const featuredItems = await fetchGalleryItems({
-          page: 1,
-          limit: 6,
-          featured: true,
-        });
-        if (!cancelled && featuredItems.length > 0) {
-          setItems(featuredItems.slice(0, 6));
-          return;
-        }
-        const latestItems = await fetchGalleryItems({ page: 1, limit: 6 });
+        const latestItems = await fetchGalleryItems({ page: 1, limit: 12 });
         if (!cancelled && latestItems.length > 0) {
-          setItems(latestItems.slice(0, 6));
+          setItems(latestItems);
         }
       } catch {
         // Keep local showcase fallback when backend is offline

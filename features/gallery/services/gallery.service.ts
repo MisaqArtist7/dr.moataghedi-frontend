@@ -32,7 +32,7 @@ export interface BackendGalleryItem {
   title: string;
   summary: string;
   categoryId: string;
-  noseType?: NoseType | null;
+  noseType?: string | null;
   postOpDuration?: string | null;
   beforeImageUrl: string;
   beforeImageAlt?: string | null;
@@ -53,8 +53,9 @@ export interface BackendGalleryItem {
 export interface CreateGalleryItemPayload {
   title: string;
   summary: string;
-  categoryId: string;
-  noseType?: NoseType | null;
+  categoryId?: string;
+  categoryName?: string;
+  noseType?: string | null;
   postOpDuration?: string | null;
   beforeImageUrl: string;
   beforeLabel?: string;
@@ -70,7 +71,7 @@ export function mapBackendGalleryItem(item: BackendGalleryItem): GalleryCaseItem
   const categorySlug = item.category?.slug || "natural";
   const categoryLabel = item.category?.name || "نمونه کار";
   const noseTypeLabel = item.noseType
-    ? NOSE_TYPE_LABELS[item.noseType]
+    ? (NOSE_TYPE_LABELS[item.noseType as NoseType] ?? item.noseType)
     : "رینوپلاستی";
 
   const beforeUrl = resolveGalleryImageUrl(item.beforeImageUrl);
@@ -112,7 +113,7 @@ export async function fetchGalleryItems(params?: {
   page?: number;
   limit?: number;
   categorySlug?: string;
-  noseType?: NoseType;
+  noseType?: string;
   featured?: boolean;
 }): Promise<GalleryCaseItem[]> {
   const search = new URLSearchParams();

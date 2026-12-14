@@ -7,8 +7,6 @@ import {
   CheckCircle2,
   Clock,
   Columns2,
-  Eye,
-  EyeOff,
   FileText,
   Image as ImageIcon,
   ImagePlus,
@@ -18,7 +16,6 @@ import {
   Pencil,
   Plus,
   Sparkles,
-  Star,
   Tag,
   Trash2,
   Upload,
@@ -47,8 +44,8 @@ type ImageMode = "split" | "combined";
 
 interface GalleryFormState {
   title: string;
-  categoryId: string;
-  noseType: NoseType | "";
+  categoryName: string;
+  noseType: string;
   postOpDuration: string;
   summary: string;
   imageMode: ImageMode;
@@ -56,14 +53,12 @@ interface GalleryFormState {
   beforeLabel: string;
   afterImageUrl: string;
   afterLabel: string;
-  isPublished: boolean;
-  isFeatured: boolean;
 }
 
 const INITIAL_FORM: GalleryFormState = {
   title: "",
-  categoryId: "",
-  noseType: "BONY",
+  categoryName: "",
+  noseType: "",
   postOpDuration: "",
   summary: "",
   imageMode: "split",
@@ -71,8 +66,6 @@ const INITIAL_FORM: GalleryFormState = {
   beforeLabel: "قبل",
   afterImageUrl: "",
   afterLabel: "بعد",
-  isPublished: true,
-  isFeatured: true,
 };
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -122,11 +115,6 @@ export function StaffGalleryView() {
         if (cancelled) return;
         setCategories(cats);
         setItems(galleryItems);
-        setForm((prev) =>
-          !prev.categoryId && cats.length > 0
-            ? { ...prev, categoryId: cats[0].id }
-            : prev
-        );
       } catch (err) {
         if (cancelled) return;
         setFeedback({
@@ -160,7 +148,7 @@ export function StaffGalleryView() {
       });
       setCategories((prev) => [...prev, created]);
       setNewCategoryName("");
-      setForm((prev) => ({ ...prev, categoryId: created.id }));
+      setForm((prev) => ({ ...prev, categoryName: created.name }));
       setFeedback({
         type: "success",
         text: `لیبل «${created.name}» با موفقیت اضافه شد.`,
@@ -182,15 +170,7 @@ export function StaffGalleryView() {
     setFeedback(null);
     try {
       await deleteGalleryCategory(cat.id);
-      setCategories((prev) => {
-        const next = prev.filter((c) => c.id !== cat.id);
-        setForm((f) =>
-          f.categoryId === cat.id
-            ? { ...f, categoryId: next[0]?.id ?? "" }
-            : f
-        );
-        return next;
-      });
+      setCategories((prev) => prev.filter((c) => c.id !== cat.id));
       setFeedback({
         type: "success",
         text: `لیبل «${cat.name}» حذف شد.`,
@@ -256,8 +236,10 @@ export function StaffGalleryView() {
     setEditingId(item.id);
     setForm({
       title: item.title,
-      categoryId: item.categoryId,
-      noseType: item.noseType ?? "",
+      categoryName: item.category?.name ?? "",
+      noseType: item.noseType
+        ? (NOSE_TYPE_LABELS[item.noseType as NoseType] ?? item.noseType)
+        : "",
       postOpDuration: item.postOpDuration ?? "",
       summary: item.summary,
       imageMode: item.afterImageUrl ? "split" : "combined",
@@ -265,25 +247,24 @@ export function StaffGalleryView() {
       beforeLabel: item.beforeLabel || "قبل",
       afterImageUrl: item.afterImageUrl ?? "",
       afterLabel: item.afterLabel || "بعد",
-      isPublished: item.isPublished ?? true,
-      isFeatured: item.isFeatured ?? false,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetForm() {
     setEditingId(null);
-    setForm({
-      ...INITIAL_FORM,
-      categoryId: categories[0]?.id ?? "",
-    });
+    setForm(INITIAL_FORM);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
 
-    if (!form.title.trim() || !form.summary.trim() || !form.categoryId) {
+    if (
+      !form.title.trim() ||
+      !form.summary.trim() ||
+      !form.categoryName.trim()
+    ) {
       setFeedback({
         type: "error",
         text: "لطفاً عنوان، لیبل دسته‌بندی و توضیح کوتاه را وارد کنید.",
@@ -312,8 +293,8 @@ export function StaffGalleryView() {
     try {
       const payload = {
         title: form.title.trim(),
-        categoryId: form.categoryId,
-        noseType: form.noseType || null,
+        categoryName: form.categoryName.trim(),
+        noseType: form.noseType.trim() || null,
         postOpDuration: form.postOpDuration.trim() || null,
         summary: form.summary.trim(),
         beforeImageUrl: form.beforeImageUrl.trim(),
@@ -321,8 +302,8 @@ export function StaffGalleryView() {
         afterImageUrl:
           form.imageMode === "split" ? form.afterImageUrl.trim() : null,
         afterLabel: form.afterLabel.trim() || "بعد",
-        isPublished: form.isPublished,
-        isFeatured: form.isFeatured,
+        isPublished: true,
+        isFeatured: true,
       };
 
       if (editingId) {
@@ -337,9 +318,13 @@ export function StaffGalleryView() {
       } else {
         const created = await createGalleryItem(payload);
         setItems((prev) => [created, ...prev]);
+        const refreshedCats = await fetchAdminGalleryCategories().catch(
+          () => null
+        );
+        if (refreshedCats) setCategories(refreshedCats);
         setFeedback({
           type: "success",
-          text: "نمونه کار جدید با موفقیت به گالری اضافه شد.",
+          text: "نمونه کار جدید با موفقیت ثبت شد و در صفحه اصلی و گالری نمایش داده می‌شود.",
         });
       }
       resetForm();
@@ -353,40 +338,6 @@ export function StaffGalleryView() {
       });
     } finally {
       setIsSaving(false);
-    }
-  }
-
-  async function handleTogglePublish(item: BackendGalleryItem) {
-    try {
-      const updated = await updateGalleryItem(item.id, {
-        isPublished: !item.isPublished,
-      });
-      setItems((prev) => prev.map((it) => (it.id === item.id ? updated : it)));
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "تغییر وضعیت انتشار با خطا مواجه شد.",
-      });
-    }
-  }
-
-  async function handleToggleFeatured(item: BackendGalleryItem) {
-    try {
-      const updated = await updateGalleryItem(item.id, {
-        isFeatured: !item.isFeatured,
-      });
-      setItems((prev) => prev.map((it) => (it.id === item.id ? updated : it)));
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "تغییر وضعیت نمایش در صفحه اصلی با خطا مواجه شد.",
-      });
     }
   }
 
@@ -746,21 +697,22 @@ export function StaffGalleryView() {
                 <Tag className="size-3.5 text-violet-600" />
                 <span>لیبل / دسته‌بندی *</span>
               </label>
-              <select
+              <input
+                type="text"
                 required
-                value={form.categoryId}
+                list="gallery-label-suggestions"
+                value={form.categoryName}
                 onChange={(e) =>
-                  setForm((p) => ({ ...p, categoryId: e.target.value }))
+                  setForm((p) => ({ ...p, categoryName: e.target.value }))
                 }
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
-              >
-                <option value="">انتخاب لیبل...</option>
+                placeholder="مثلاً: بینی طبیعی یا انحراف تیغه"
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
+              />
+              <datalist id="gallery-label-suggestions">
                 {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
+                  <option key={cat.id} value={cat.name} />
                 ))}
-              </select>
+              </datalist>
             </div>
 
             <div className="space-y-1.5">
@@ -768,26 +720,21 @@ export function StaffGalleryView() {
                 <Layers className="size-3.5 text-sky-600" />
                 <span>نوع بینی</span>
               </label>
-              <select
+              <input
+                type="text"
                 value={form.noseType}
                 onChange={(e) =>
                   setForm((p) => ({
                     ...p,
-                    noseType: e.target.value as NoseType | "",
+                    noseType: e.target.value,
                   }))
                 }
-                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3 text-sm text-foreground outline-none transition-colors focus:border-sky-400 focus:bg-card"
-              >
-                <option value="">مشخص نشده</option>
-                <option value="BONY">{NOSE_TYPE_LABELS.BONY}</option>
-                <option value="FLESHY">{NOSE_TYPE_LABELS.FLESHY}</option>
-                <option value="COMBINATION">
-                  {NOSE_TYPE_LABELS.COMBINATION}
-                </option>
-              </select>
+                placeholder="مثلاً: بینی استخوانی، گوشتی..."
+                className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-sky-400 focus:bg-card"
+              />
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-4">
               <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                 <Clock className="size-3.5 text-amber-600" />
                 <span>مدت زمان پس از عمل</span>
@@ -801,47 +748,6 @@ export function StaffGalleryView() {
                 placeholder="مثلاً: ۵ ماه پس از عمل"
                 className="h-11 w-full rounded-xl border border-input bg-background/60 px-3.5 text-sm text-foreground outline-none transition-colors focus:border-amber-400 focus:bg-card"
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 sm:items-end">
-              <label
-                className={cn(
-                  "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-all",
-                  form.isPublished
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : "border-border bg-background/60 text-muted-foreground hover:border-emerald-200"
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={form.isPublished}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, isPublished: e.target.checked }))
-                  }
-                  className="size-4 accent-emerald-600"
-                />
-                <Eye className="size-3.5 text-emerald-600" />
-                <span>انتشار در گالری</span>
-              </label>
-              <label
-                className={cn(
-                  "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-all",
-                  form.isFeatured
-                    ? "border-amber-300 bg-amber-50 text-amber-800"
-                    : "border-border bg-background/60 text-muted-foreground hover:border-amber-200"
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, isFeatured: e.target.checked }))
-                  }
-                  className="size-4 accent-amber-500"
-                />
-                <Star className="size-3.5 text-amber-500" />
-                <span>ویژه صفحه اصلی</span>
-              </label>
             </div>
           </div>
 
@@ -980,22 +886,14 @@ export function StaffGalleryView() {
                             <span>{item.category.name}</span>
                           </span>
                         ) : null}
-                        {item.isFeatured ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                            <Star className="size-3 fill-current" />
-                            <span>ویژه</span>
+                        {item.noseType ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-sky-200/80 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
+                            <span>
+                              {NOSE_TYPE_LABELS[item.noseType as NoseType] ??
+                                item.noseType}
+                            </span>
                           </span>
                         ) : null}
-                        <span
-                          className={cn(
-                            "rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                            item.isPublished
-                              ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
-                              : "border-border bg-secondary text-muted-foreground"
-                          )}
-                        >
-                          {item.isPublished ? "منتشر شده" : "پیش‌نویس"}
-                        </span>
                       </div>
 
                       <h3 className="mt-2.5 text-sm font-bold text-foreground">
@@ -1013,71 +911,23 @@ export function StaffGalleryView() {
                     </div>
 
                     {/* Actions */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-3">
+                    <div className="mt-4 flex flex-wrap items-center justify-end gap-1.5 border-t border-border/80 pt-3">
                       <button
                         type="button"
-                        onClick={() => void handleToggleFeatured(item)}
-                        title={
-                          item.isFeatured
-                            ? "حذف از اسلایدر صفحه اصلی"
-                            : "افزودن به اسلایدر صفحه اصلی"
-                        }
-                        className={cn(
-                          "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
-                          item.isFeatured
-                            ? "border-amber-200 bg-amber-50/85 text-amber-700 hover:border-amber-300 hover:bg-amber-100"
-                            : "border-border bg-card text-muted-foreground hover:border-amber-200 hover:bg-amber-50/60 hover:text-amber-700"
-                        )}
+                        onClick={() => startEdit(item)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:border-indigo-300 hover:bg-indigo-100"
                       >
-                        <Star
-                          className={cn(
-                            "size-3.5",
-                            item.isFeatured && "fill-current"
-                          )}
-                        />
-                        <span>ویژه</span>
+                        <Pencil className="size-3.5" />
+                        <span>ویرایش</span>
                       </button>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => void handleTogglePublish(item)}
-                          className={cn(
-                            "inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
-                            item.isPublished
-                              ? "border-slate-200 bg-slate-100/85 text-slate-700 hover:border-slate-300 hover:bg-slate-200/80"
-                              : "border-emerald-200 bg-emerald-50/85 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100"
-                          )}
-                        >
-                          {item.isPublished ? (
-                            <>
-                              <EyeOff className="size-3.5" />
-                              <span>مخفی کردن</span>
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="size-3.5" />
-                              <span>انتشار</span>
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startEdit(item)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:border-indigo-300 hover:bg-indigo-100"
-                        >
-                          <Pencil className="size-3.5" />
-                          <span>ویرایش</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
-                        >
-                          <Trash2 className="size-3.5" />
-                          <span>حذف</span>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/80 px-2.5 py-1 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white"
+                      >
+                        <Trash2 className="size-3.5" />
+                        <span>حذف</span>
+                      </button>
                     </div>
                   </div>
                 </article>
