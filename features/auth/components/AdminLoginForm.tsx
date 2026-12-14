@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -24,14 +24,18 @@ import type {
 } from "../types/auth.types";
 import { AuthShell } from "./AuthShell";
 
+const ADMIN_REMEMBER_KEY = "dr_moataghedi_admin_remember";
+
 export function AdminLoginForm() {
   const { setUser } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<AdminLoginFormValues, unknown, AdminLoginPayload>({
     resolver: zodResolver(adminLoginSchema),
@@ -41,10 +45,38 @@ export function AdminLoginForm() {
     },
   });
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(ADMIN_REMEMBER_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as {
+        username?: string;
+        password?: string;
+      };
+      if (parsed.username) setValue("username", parsed.username);
+      if (parsed.password) setValue("password", parsed.password);
+      setRememberMe(true);
+    } catch {
+      // Ignore invalid stored data
+    }
+  }, [setValue]);
+
   async function onSubmit(data: AdminLoginPayload) {
     setServerError(null);
     try {
       const result = await adminLogin(data);
+      try {
+        if (rememberMe) {
+          localStorage.setItem(
+            ADMIN_REMEMBER_KEY,
+            JSON.stringify({ username: data.username, password: data.password })
+          );
+        } else {
+          localStorage.removeItem(ADMIN_REMEMBER_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
       setUser(result.user);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -155,6 +187,16 @@ export function AdminLoginForm() {
               </p>
             ) : null}
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2.5 select-none text-xs font-semibold text-foreground/85">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="size-4 cursor-pointer rounded border-input accent-brand"
+            />
+            <span>مرا به خاطر بسپار (ذخیره نام کاربری و رمز عبور)</span>
+          </label>
 
           {serverError ? (
             <div
