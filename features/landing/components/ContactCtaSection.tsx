@@ -59,10 +59,6 @@ export function ContactCtaSection() {
                 className="mb-6 h-13 w-auto object-contain"
               />
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/10 px-3.5 py-1 text-xs font-medium text-primary-foreground">
-                <CalendarClock className="size-3.5 text-brand-bright" />
-                <span>آدرس و نوبت‌دهی مطب {CLINIC_INFO.city}</span>
-              </span>
 
               <h2 className="mt-4 text-2xl font-extrabold leading-snug sm:text-3xl">
                 مشاوره تخصصی قبل از عمل با {CLINIC_INFO.doctorName}
@@ -71,16 +67,6 @@ export function ContactCtaSection() {
                 برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق صفحه نوبت‌دهی
                 آنلاین یا اطلاعات تماس و نقشه مسیریابی زیر اقدام کنید.
               </p>
-
-              <div className="mt-5">
-                <Link
-                  href="/consultation"
-                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
-                >
-                  <CalendarCheck2 className="size-4 shrink-0" aria-hidden="true" />
-                  <span>گرفتن نوبت</span>
-                </Link>
-              </div>
 
               <div className="mt-6 space-y-4 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs">
                 <div className="flex items-start gap-3">
@@ -119,42 +105,6 @@ export function ContactCtaSection() {
               </div>
             </div>
 
-            {/* Schedule Card */}
-            <div className="rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs sm:p-6 lg:col-span-5">
-              <div className="flex items-center gap-2.5 border-b border-primary-foreground/12 pb-4">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-brand text-brand-foreground">
-                  <Clock className="size-4.5" />
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-primary-foreground">
-                    تقویم حضور پزشک
-                  </h3>
-                  <p className="text-xs text-primary-foreground/70">
-                    ساعات ویزیت و مشاوره در مطب تهران
-                  </p>
-                </div>
-              </div>
-
-              <ul className="mt-4 divide-y divide-primary-foreground/10">
-                {CLINIC_SCHEDULE.map((item) => (
-                  <li
-                    key={item.day}
-                    className="flex items-center justify-between py-2.5 text-sm"
-                  >
-                    <span className="font-medium text-primary-foreground/90">
-                      {item.day}
-                    </span>
-                    <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-teal-200">
-                      {item.hours}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="mt-4 rounded-xl bg-primary-foreground/8 px-3.5 py-2.5 text-xs leading-6 text-primary-foreground/75">
-                جمعه‌ها و روزهای تعطیل رسمی مطب تعطیل است.
-              </p>
-            </div>
           </div>
         </div>
 

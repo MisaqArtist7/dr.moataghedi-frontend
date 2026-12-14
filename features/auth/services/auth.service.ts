@@ -1,46 +1,29 @@
 import { apiClient, ApiError } from "@/lib/api-client";
 import type { AuthUser } from "@/types/api.types";
 import type {
+  AdminLoginPayload,
+  AuthSessionData,
   LogoutData,
-  OtpRequestData,
-  OtpVerifyData,
 } from "../types/auth.types";
 
 /**
- * Auth API services aligned with `agent/backend/backend.md` Section 4.1.
+ * Auth API services.
  * Authentication tokens are stored strictly in HttpOnly cookies managed by the backend.
  */
 
-export async function requestOtp(phone: string): Promise<OtpRequestData> {
-  const res = await apiClient.post<OtpRequestData>(
-    "/auth/otp/request",
-    { phone },
+export async function adminLogin(
+  payload: AdminLoginPayload
+): Promise<AuthSessionData> {
+  const res = await apiClient.post<AuthSessionData>(
+    "/auth/admin/login",
+    payload,
     { skipAuthRefresh: true }
   );
   return res.data;
 }
 
-export async function verifyOtp(payload: {
-  phone: string;
-  code: string;
-  fullName?: string;
-}): Promise<OtpVerifyData> {
-  const body: { phone: string; code: string; fullName?: string } = {
-    phone: payload.phone,
-    code: payload.code,
-  };
-  if (payload.fullName && payload.fullName.trim().length >= 2) {
-    body.fullName = payload.fullName.trim();
-  }
-
-  const res = await apiClient.post<OtpVerifyData>("/auth/otp/verify", body, {
-    skipAuthRefresh: true,
-  });
-  return res.data;
-}
-
-export async function refreshSession(): Promise<OtpVerifyData> {
-  const res = await apiClient.post<OtpVerifyData>(
+export async function refreshSession(): Promise<AuthSessionData> {
+  const res = await apiClient.post<AuthSessionData>(
     "/auth/refresh",
     undefined,
     { skipAuthRefresh: true }

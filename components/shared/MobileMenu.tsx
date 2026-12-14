@@ -102,18 +102,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
                   <span>خروج از سیستم</span>
                 </button>
               </div>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className={cn(
-                  buttonVariants({ variant: "default", size: "lg" }),
-                  "h-11 w-full rounded-xl bg-brand text-sm text-brand-foreground hover:bg-brand-bright"
-                )}
-              >
-                ورود / ثبت‌نام
-              </Link>
-            )}
+            ) : null}
             {!isStaffRole(user?.role) ? (
               <Link
                 href="/consultation"

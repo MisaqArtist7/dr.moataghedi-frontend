@@ -12,7 +12,6 @@ import {
   HelpCircle,
   Images,
   LayoutDashboard,
-  LogIn,
   LogOut,
   MessageSquareHeart,
   MessageSquarePlus,
@@ -394,15 +393,7 @@ export function HeaderAuthActions() {
             </div>
           ) : null}
         </div>
-      ) : (
-        <Link
-          href="/login"
-          className="btn-shiny inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-sm font-medium text-brand-foreground shadow-xs transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <LogIn className="size-4" />
-          <span>ورود / ثبت‌نام</span>
-        </Link>
-      )}
+      ) : null}
 
       {/* Primary Action: Staff see their Management Panel; Patients/Guests see Consultation Booking */}
       {staff ? (

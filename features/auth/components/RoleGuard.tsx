@@ -13,6 +13,7 @@ import {
   getPanelRouteForRole,
   ROLE_LABELS,
 } from "../utils/role.utils";
+import { AdminLoginForm } from "./AdminLoginForm";
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
@@ -33,24 +34,45 @@ export function RoleGuard({
   const { user, isLoading } = useAuth();
 
   const isAllowed = Boolean(user && allowedRoles.includes(user.role));
+  const isAdminRoute = allowedRoles.includes("SUPER_ADMIN");
 
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
-      router.replace("/login");
+      if (!isAdminRoute) {
+        router.replace("/");
+      }
       return;
     }
     if (!isAllowed && redirectWrongRole) {
       router.replace(getPanelRouteForRole(user.role));
     }
-  }, [isLoading, user, isAllowed, redirectWrongRole, router]);
+  }, [isLoading, user, isAllowed, isAdminRoute, redirectWrongRole, router]);
 
-  if (isLoading || !user || (!isAllowed && redirectWrongRole)) {
+  if (isLoading) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-5xl items-center justify-center px-5">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+          <Loader2 className="size-5 animate-spin text-brand" />
+          <span>در حال بررسی سطح دسترسی...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    if (isAdminRoute) {
+      return <AdminLoginForm />;
+    }
+    return null;
+  }
+
+  if (!isAllowed && redirectWrongRole) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-5">
         <div className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
           <Loader2 className="size-5 animate-spin text-brand" />
-          <span>در حال بررسی سطح دسترسی...</span>
+          <span>در حال انتقال...</span>
         </div>
       </div>
     );

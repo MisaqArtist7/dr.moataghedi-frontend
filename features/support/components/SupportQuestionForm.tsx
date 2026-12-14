@@ -235,7 +235,6 @@ export function SupportQuestionForm() {
     );
   }
 
-  // Must be logged in to submit a ticket so the user can view replies in /dashboard
   if (!user) {
     return (
       <div className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5 sm:p-8">
@@ -245,29 +244,26 @@ export function SupportQuestionForm() {
           </span>
           <div>
             <span className="inline-flex rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-primary">
-              نیاز به ورود به حساب کاربری
+              پشتیبانی و مشاوره کلینیک
             </span>
             <h2 className="mt-2.5 text-lg font-extrabold text-foreground sm:text-xl">
-              برای ارسال تیکت ابتدا وارد حساب کاربری شوید
+              برای ارتباط با کلینیک از بخش مشاوره اقدام کنید
             </h2>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">
-              پاسخ تیم پزشکی و ادامه گفتگو به‌صورت دائمی در{" "}
-              <strong className="font-semibold text-foreground">
-                پنل کاربری شما
-              </strong>{" "}
-              نگهداری می‌شود. برای ارسال سوال با شماره موبایل خود وارد شوید.
+              می‌توانید درخواست مشاوره خود را ثبت کنید یا از طریق دستیار هوشمند
+              پاسخ سوالات متداول را دریافت کنید.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href="/login"
+                href="/consultation"
                 className={cn(
                   buttonVariants({ variant: "default", size: "lg" }),
                   "h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-foreground hover:bg-brand-bright"
                 )}
               >
                 <LogIn className="size-4" />
-                <span>ورود یا ثبت‌نام با شماره موبایل</span>
+                <span>رزرو نوبت مشاوره</span>
               </Link>
             </div>
           </div>

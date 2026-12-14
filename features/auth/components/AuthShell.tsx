@@ -15,24 +15,24 @@ interface AuthShellProps {
   children: React.ReactNode;
 }
 
-const TRUST_POINTS = [
+const ADMIN_POINTS = [
   {
     icon: CalendarCheck2,
     iconStyle: "bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-300/30",
-    title: "نوبت‌دهی آنلاین مشاوره",
-    description: "انتخاب زمان مشاوره حضوری یا آنلاین و پیگیری وضعیت نوبت‌ها.",
+    title: "مدیریت نوبت‌های مشاوره",
+    description: "بررسی، تایید و زمان‌بندی درخواست‌های ویزیت مراجعین.",
   },
   {
     icon: ShieldCheck,
     iconStyle: "bg-indigo-400/20 text-indigo-300 ring-1 ring-indigo-300/30",
-    title: "پرونده و مراقبت‌های اختصاصی",
-    description: "دسترسی امن به توصیه‌های پزشکی قبل و بعد از عمل در پنل مراجع.",
+    title: "مدیریت محتوا و گالری",
+    description: "به‌روزرسانی گالری قبل و بعد، سوالات متداول، دستیار هوشمند و نظرات.",
   },
   {
     icon: LockKeyhole,
     iconStyle: "bg-amber-400/20 text-amber-300 ring-1 ring-amber-300/30",
-    title: "ورود امن با کد یک‌بارمصرف",
-    description: "بدون نیاز به رمز عبور؛ احراز هویت سریع و ایمن با شماره موبایل.",
+    title: "ورود مستقیم مدیریت",
+    description: "دسترسی سریع و امن به پنل ادمین با نام کاربری و رمز عبور.",
   },
 ];
 
@@ -78,21 +78,21 @@ export function AuthShell({ children }: AuthShellProps) {
           <div className="mt-8">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/35 bg-white/15 px-3 py-1 text-xs font-semibold text-teal-100 backdrop-blur-xs">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              <span>سامانه آنلاین مراجعین</span>
+              <span>پنل مدیریت سیستم</span>
             </span>
           </div>
 
           <h2 className="mt-4 text-2xl font-extrabold leading-snug xl:text-3xl">
-            پنل اختصاصی مراجعین کلینیک{" "}
+            ورود به پنل ادمین کلینیک{" "}
             <span className="text-teal-200">{SITE_INFO.doctorName}</span>
           </h2>
           <p className="mt-3 text-sm leading-7 text-primary-foreground/80">
-            برای رزرو نوبت مشاوره جراحی زیبایی بینی، مشاهده وضعیت پرونده و
-            دریافت پیام‌های یادآوری وارد حساب کاربری خود شوید.
+            برای مدیریت نوبت‌های مشاوره، تیکت‌ها، گالری و تنظیمات سایت با نام
+            کاربری و رمز عبور مدیریت وارد شوید.
           </p>
 
           <ul className="mt-8 space-y-3.5">
-            {TRUST_POINTS.map(({ icon: Icon, iconStyle, title, description }) => (
+            {ADMIN_POINTS.map(({ icon: Icon, iconStyle, title, description }) => (
               <li
                 key={title}
                 className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xs transition-colors hover:border-white/20 hover:bg-white/10"
@@ -158,8 +158,8 @@ export function AuthShell({ children }: AuthShellProps) {
         <p className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
           <Lock className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
           <span>
-            اطلاعات شما نزد کلینیک {SITE_INFO.doctorName} کاملاً محرمانه نگهداری
-            می‌شود.
+            دسترسی این بخش صرفاً برای مدیریت کلینیک {SITE_INFO.doctorName} فعال
+            است.
           </span>
         </p>
       </main>

@@ -177,7 +177,7 @@ function getPanelHeaderTitle(role?: string): string {
 export function PanelShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarBadges, setSidebarBadges] = useState<
     Record<string, { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }>
@@ -429,6 +429,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
+
+  if (isLoading || !user) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-screen bg-background px-3 py-4 text-foreground sm:px-5 sm:py-6 lg:px-7">
