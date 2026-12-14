@@ -119,13 +119,20 @@ export function AboutDoctorPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
+              {/* <Link
                 href="/consultation"
                 className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
               >
                 <CalendarCheck2 className="size-4" aria-hidden="true" />
                 <span>گرفتن نوبت</span>
-              </Link>
+              </Link> */}
+              <a
+                href="tel:+989919393800"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
+              >
+                <CalendarCheck2 className="size-4" aria-hidden="true" />
+                <span>تماس برای نوبت‌دهی</span>
+              </a>
               <Link
                 href="/"
                 className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 px-4 text-xs font-semibold text-primary-foreground backdrop-blur-sm transition-colors hover:bg-primary-foreground/20 sm:text-sm"
@@ -269,16 +276,23 @@ export function AboutDoctorPage() {
               آماده مشاوره با دکتر بابک معتقدی هستید؟
             </h2>
             <p className="text-xs leading-7 text-primary-foreground/80 sm:text-sm">
-              همین حالا نوبت ویزیت حضوری خود را در مطب ثبت کنید.
+              همین حالا برای هماهنگی نوبت ویزیت حضوری با مطب تماس بگیرید.
             </p>
           </div>
-          <Link
+          {/* <Link
             href="/consultation"
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
           >
             <CalendarCheck2 className="size-4 shrink-0" aria-hidden="true" />
             <span>گرفتن نوبت</span>
-          </Link>
+          </Link> */}
+          <a
+            href="tel:+989919393800"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
+          >
+            <CalendarCheck2 className="size-4 shrink-0" aria-hidden="true" />
+            <span>تماس برای نوبت‌دهی</span>
+          </a>
         </div>
       </section>
     </div>

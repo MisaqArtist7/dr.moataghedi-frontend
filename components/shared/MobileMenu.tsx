@@ -104,7 +104,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
               </div>
             ) : null}
             {!isStaffRole(user?.role) ? (
-              <Link
+              /* <Link
                 href="/consultation"
                 onClick={() => setOpen(false)}
                 className={cn(
@@ -113,7 +113,17 @@ export function MobileMenu({ items }: MobileMenuProps) {
                 )}
               >
                 رزرو نوبت ویزیت
-              </Link>
+              </Link> */
+              <a
+                href="tel:+989919393800"
+                onClick={() => setOpen(false)}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "h-11 w-full rounded-xl text-sm"
+                )}
+              >
+                تماس و نوبت‌دهی
+              </a>
             ) : null}
           </div>
         </div>

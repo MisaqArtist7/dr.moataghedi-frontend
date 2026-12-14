@@ -145,8 +145,8 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
 
       {/* Actionable Shortcut & Notification Cards */}
       <section className="grid gap-5 md:grid-cols-3">
-        {/* Shortcut 1: Tickets Card (Orange Theme + Gentle Float Animation When Unanswered) */}
-        <Link
+        {/* Shortcut 1: Tickets Card (Commented out per request) */}
+        {/* <Link
           href="/admin/tickets"
           className={cn(
             "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-status-ticket/30 border-r-4 border-r-status-ticket bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:border-status-ticket/60 hover:shadow-xl hover:shadow-primary/10",
@@ -221,10 +221,10 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             <span>ورود به صفحه تیکت‌ها</span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
-        </Link>
+        </Link> */}
 
-        {/* Shortcut 2: Pending Consultations */}
-        <Link
+        {/* Shortcut 2: Pending Consultations (Commented out per request) */}
+        {/* <Link
           href="/admin/consultations"
           className={cn(
             "group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-r-4 bg-card p-6 shadow-sm shadow-primary/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/10",
@@ -269,7 +269,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
             <span>مدیریت نوبت‌های مشاوره</span>
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
           </div>
-        </Link>
+        </Link> */}
 
         {/* Shortcut 3: Users & Roles */}
         <Link
@@ -321,9 +321,9 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
         </Link>
       </section>
 
-      {/* Quick Live Previews */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Open Tickets */}
+      {/* Quick Live Previews (Commented out per request) */}
+      {false ? (
+        <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-3xl border border-border bg-card p-6 shadow-sm shadow-primary/5">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
@@ -467,6 +467,7 @@ export function StaffOverview({ mode }: StaffOverviewProps) {
           </div>
         </section>
       </div>
+      ) : null}
     </div>
   );
 }

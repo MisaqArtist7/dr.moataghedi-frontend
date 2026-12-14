@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { ConsultationPage } from "@/features/consultations";
+import { redirect } from "next/navigation";
+// import { ConsultationPage } from "@/features/consultations";
 
 export const metadata: Metadata = {
-  title: "رزرو و پیگیری نوبت مشاوره | دکتر بابک معتقدی",
+  title: "تماس و نوبت‌دهی | دکتر بابک معتقدی",
   description:
-    "ثبت درخواست نوبت ویزیت حضوری جراحی زیبایی بینی با دکتر بابک معتقدی در تهران و پیگیری وضعیت نوبت با کد پیگیری.",
+    "تماس مستقیم با مطب دکتر بابک معتقدی جهت هماهنگی و رزرو نوبت ویزیت حضوری.",
 };
 
 export default function ConsultationRoute() {
-  return <ConsultationPage />;
+  redirect("/#contact");
+  // return <ConsultationPage />;
 }

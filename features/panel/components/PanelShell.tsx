@@ -50,8 +50,8 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   if (role === "SUPER_ADMIN") {
     return [
       { label: "نمای کلی مدیریت", href: "/admin", icon: ShieldCheck },
-      { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
-      { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      // { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
+      // { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
@@ -63,8 +63,8 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
   if (role === "SECRETARY") {
     return [
       { label: "نمای کلی منشی", href: "/secretary", icon: LayoutDashboard },
-      { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
-      { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
+      // { label: "تیکت‌های مراجعین", href: "/admin/tickets", icon: MessageSquareText },
+      // { label: "نوبت‌های مشاوره", href: "/admin/consultations", icon: CalendarClock },
       { label: "سوالات دستیار هوشمند", href: "/admin/assistant", icon: Sparkles },
       { label: "سوالات متداول", href: "/admin/faqs", icon: HelpCircle },
       { label: "مدیریت گالری", href: "/admin/gallery", icon: Images },
@@ -73,14 +73,15 @@ function getPanelNavLinks(role?: string): PanelNavLink[] {
       { label: "سطل زباله", href: "/admin/trash", icon: Trash2 },
     ];
   }
-  return [
+  return [];
+  /* return [
     { label: "نمای کلی پنل", href: "/dashboard", icon: LayoutDashboard },
-    { label: "نوبت‌های من", href: "/dashboard/consultations", icon: CalendarClock },
-    { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
-    { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
+    // { label: "نوبت‌های من", href: "/dashboard/consultations", icon: CalendarClock },
+    // { label: "تیکت‌های من", href: "/dashboard/tickets", icon: MessageSquareText },
+    // { label: "ارسال تیکت جدید", href: "/support", icon: MessageSquarePlus },
     { label: "دستیار هوشمند", href: "/assistant", icon: Sparkles },
     { label: "اطلاعات من", href: "/dashboard/profile", icon: UserRound },
-  ];
+  ]; */
 }
 
 function getPageMeta(pathname: string): { routeLabel: string; description: string } {
@@ -228,41 +229,10 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
       }
 
       setSidebarBadges(next);
-    } else {
-      const [notifRes, ticketsRes] = await Promise.all([
-        fetchMyNotifications({ unreadOnly: true, limit: 50 }).catch(() => ({
-          data: [],
-          meta: undefined,
-        })),
-        fetchMyTickets({ limit: 50 }).catch(() => ({ data: [] })),
-      ]);
-
-      const next: Record<
-        string,
-        { count: number; tone: "ticket" | "brand" | "indigo" | "rose" | "emerald" }
-      > = {};
-
-      const unreadVisitNotifs =
-        notifRes.meta?.unreadCount ?? notifRes.data.length;
-      if (unreadVisitNotifs > 0) {
-        next["/dashboard/consultations"] = {
-          count: unreadVisitNotifs,
-          tone: "brand",
-        };
-      }
-
-      const answeredCount = ticketsRes.data.filter((t) =>
-        isTicketReplyUnseen(t)
-      ).length;
-      if (answeredCount > 0) {
-        next["/dashboard/tickets"] = {
-          count: answeredCount,
-          tone: "emerald",
-        };
-      }
-
-      setSidebarBadges(next);
     }
+    /* User panel disabled per request
+    else { ... }
+    */
   }
 
   useEffect(() => {

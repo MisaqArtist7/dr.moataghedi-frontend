@@ -96,7 +96,7 @@ export function ServicesSection() {
               <p className="text-xs font-medium text-primary-foreground/85">
                 طراحی اختصاصی متناسب با هر چهره
               </p>
-              <Link
+              {/* <Link
                 href="/consultation"
                 className={cn(
                   buttonVariants({ variant: "secondary", size: "sm" }),
@@ -106,7 +106,18 @@ export function ServicesSection() {
                 <CalendarCheck2 className="size-3.5" />
                 <span>مشاوره</span>
                 <ArrowLeft className="size-3" />
-              </Link>
+              </Link> */}
+              <a
+                href="tel:+989919393800"
+                className={cn(
+                  buttonVariants({ variant: "secondary", size: "sm" }),
+                  "h-8 shrink-0 whitespace-nowrap rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground hover:bg-brand-bright"
+                )}
+              >
+                <CalendarCheck2 className="size-3.5" />
+                <span>تماس برای مشاوره</span>
+                <ArrowLeft className="size-3" />
+              </a>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   CalendarCheck2,
   CheckCircle2,
+  Phone,
   ShieldCheck,
   Sparkles,
   Wind,
@@ -45,7 +46,7 @@ export function HeroSection() {
 
           {/* Primary & Secondary CTAs */}
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link
+            {/* <Link
               href="/consultation"
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
@@ -54,7 +55,17 @@ export function HeroSection() {
             >
               <CalendarCheck2 className="size-4 shrink-0" />
               <span>گرفتن نوبت مشاوره</span>
-            </Link>
+            </Link> */}
+            <a
+              href="tel:+989919393800"
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "h-12 whitespace-nowrap rounded-xl bg-brand px-6 text-sm font-bold text-brand-foreground shadow-sm hover:bg-brand-bright"
+              )}
+            >
+              <Phone className="size-4 shrink-0" />
+              <span>تماس جهت مشاوره و نوبت‌دهی</span>
+            </a>
           </div>
 
           {/* Trust Stats */}

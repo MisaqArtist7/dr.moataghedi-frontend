@@ -591,17 +591,24 @@ export function AssistantChat() {
               سوال شما در لیست بالا نبود؟
             </h3>
             <p className="text-xs leading-6 text-muted-foreground sm:text-sm">
-              می‌توانید مستقیم با منشی مطب تماس بگیرید یا سوال اختصاصی خود را
-              ارسال کنید تا پاسخ آن در پنل کاربری شما نمایش داده شود.
+              می‌توانید به‌صورت مستقیم با منشی مطب تماس بگیرید و راهنمایی دریافت
+              کنید.
             </p>
           </div>
-          <Link
+          {/* <Link
             href="/support"
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 sm:text-sm"
           >
             <span>ارسال سوال اختصاصی و تماس با مطب</span>
             <ArrowLeft className="size-4" />
-          </Link>
+          </Link> */}
+          <a
+            href="tel:+989919393800"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 sm:text-sm"
+          >
+            <span>تماس مستقیم با مطب</span>
+            <ArrowLeft className="size-4" />
+          </a>
         </div>
       </section>
     </div>

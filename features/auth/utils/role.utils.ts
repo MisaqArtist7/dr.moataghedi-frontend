@@ -17,7 +17,8 @@ export function getPanelRouteForRole(role: UserRole): string {
     case "SECRETARY":
       return "/secretary";
     case "USER":
-      return "/dashboard";
+      return "/";
+      // return "/dashboard";
   }
 }
 

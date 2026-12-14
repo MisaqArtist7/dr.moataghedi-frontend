@@ -25,7 +25,7 @@ export default function NotFoundPage() {
             <span>بازگشت به صفحه اصلی</span>
           </Link>
 
-          <Link
+          {/* <Link
             href="/consultation"
             className={cn(
               buttonVariants({ variant: "outline", size: "lg" }),
@@ -34,7 +34,17 @@ export default function NotFoundPage() {
           >
             <CalendarCheck2 className="size-4 text-brand" />
             <span>رزرو نوبت مشاوره</span>
-          </Link>
+          </Link> */}
+          <a
+            href="tel:+989919393800"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "lg" }),
+              "h-11 w-full rounded-xl border-border bg-card px-5 text-sm font-semibold text-foreground sm:w-auto"
+            )}
+          >
+            <CalendarCheck2 className="size-4 text-brand" />
+            <span>تماس با مطب</span>
+          </a>
         </>
       }
       quickLinks={
