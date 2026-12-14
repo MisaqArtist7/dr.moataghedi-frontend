@@ -1,6 +1,4 @@
-import Link from "next/link";
 import {
-  ArrowLeft,
   CalendarCheck2,
   FlaskConical,
   HeartPulse,
@@ -116,16 +114,6 @@ export function ProcessSection() {
               );
             })}
           </div>
-        </div>
-
-        <div className="mt-10 flex justify-center">
-          <Link
-            href="/process"
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-5 text-xs font-bold text-brand-foreground shadow-sm transition-colors hover:bg-brand-bright sm:text-sm"
-          >
-            <span>مشاهده راهنمای کامل مراحل عمل</span>
-            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-          </Link>
         </div>
       </div>
     </section>

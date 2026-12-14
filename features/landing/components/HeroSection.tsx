@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowLeft,
   CalendarCheck2,
   CheckCircle2,
   ShieldCheck,
@@ -55,17 +54,6 @@ export function HeroSection() {
             >
               <CalendarCheck2 className="size-4 shrink-0" />
               <span>گرفتن نوبت مشاوره</span>
-            </Link>
-
-            <Link
-              href="/process"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 whitespace-nowrap rounded-xl border-border bg-card px-6 text-sm font-semibold text-foreground hover:border-brand/50 hover:text-brand"
-              )}
-            >
-              <span>مشاهده مراحل عمل</span>
-              <ArrowLeft className="size-4 shrink-0" />
             </Link>
           </div>
 

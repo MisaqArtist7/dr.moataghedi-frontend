@@ -1,14 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
-  CalendarCheck2,
-  CalendarClock,
-  Clock,
   MapPin,
   Navigation,
   Phone,
 } from "lucide-react";
-import { CLINIC_PHONES, CLINIC_SCHEDULE } from "@/lib/site-config";
+import { CLINIC_PHONES } from "@/lib/site-config";
 import { CLINIC_INFO } from "../data/landing-content";
 
 const MAP_APPS = [
@@ -33,7 +29,7 @@ export function ContactCtaSection() {
   return (
     <section id="contact" className="scroll-mt-20 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl space-y-6 px-5 sm:px-6 lg:px-8">
-        {/* Top Banner: Clinic Info + Doctor Schedule */}
+        {/* Top Banner: Clinic Info */}
         <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-12 lg:px-12">
           <div
             aria-hidden="true"
@@ -49,62 +45,61 @@ export function ContactCtaSection() {
             }}
           />
 
-          <div className="relative grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-7">
-              <Image
-                src="/logo-white.png"
-                alt={`لوگو ${CLINIC_INFO.doctorName}`}
-                width={176}
-                height={66}
-                className="mb-6 h-13 w-auto object-contain"
-              />
+          <div className="relative space-y-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <Image
+                  src="/logo-white.png"
+                  alt={`لوگو ${CLINIC_INFO.doctorName}`}
+                  width={176}
+                  height={66}
+                  className="mb-5 h-13 w-auto object-contain"
+                />
+                <h2 className="text-2xl font-extrabold leading-snug sm:text-3xl">
+                  مشاوره تخصصی قبل از عمل با {CLINIC_INFO.doctorName}
+                </h2>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-primary-foreground/80 sm:text-base">
+                  برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق صفحه نوبت‌دهی
+                  آنلاین یا اطلاعات تماس و نقشه مسیریابی زیر اقدام کنید.
+                </p>
+              </div>
+            </div>
 
-
-              <h2 className="mt-4 text-2xl font-extrabold leading-snug sm:text-3xl">
-                مشاوره تخصصی قبل از عمل با {CLINIC_INFO.doctorName}
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-primary-foreground/80 sm:text-base">
-                برای رزرو نوبت مشاوره حضوری در مطب تهران، از طریق صفحه نوبت‌دهی
-                آنلاین یا اطلاعات تماس و نقشه مسیریابی زیر اقدام کنید.
-              </p>
-
-              <div className="mt-6 space-y-4 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs">
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 size-4.5 shrink-0 text-brand-bright" />
-                  <div>
-                    <p className="text-xs text-primary-foreground/70">
-                      نشانی مطب تهران
-                    </p>
-                    <p className="mt-1 text-sm font-medium leading-7 text-primary-foreground">
-                      {CLINIC_INFO.address}
-                    </p>
-                  </div>
+            <div className="grid gap-5 rounded-2xl border border-primary-foreground/12 bg-primary-foreground/6 p-5 backdrop-blur-xs md:grid-cols-2 md:items-start">
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-4.5 shrink-0 text-brand-bright" />
+                <div>
+                  <p className="text-xs text-primary-foreground/70">
+                    نشانی مطب تهران
+                  </p>
+                  <p className="mt-1 text-sm font-medium leading-7 text-primary-foreground">
+                    {CLINIC_INFO.address}
+                  </p>
                 </div>
+              </div>
 
-                <div className="flex items-start gap-3 border-t border-primary-foreground/10 pt-3.5">
-                  <Phone className="mt-1 size-4 shrink-0 text-brand-bright" />
-                  <div className="flex-1">
-                    <p className="text-xs text-primary-foreground/70">
-                      شماره‌های تماس مطب و پشتیبانی
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {CLINIC_PHONES.map((item) => (
-                        <a
-                          key={item.href}
-                          href={item.href}
-                          dir="ltr"
-                          title={item.label}
-                          className="inline-flex items-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-3 py-1.5 text-xs font-bold tracking-wide text-primary-foreground transition-colors hover:border-brand-bright hover:bg-brand hover:text-brand-foreground"
-                        >
-                          {item.display}
-                        </a>
-                      ))}
-                    </div>
+              <div className="flex items-start gap-3 border-t border-primary-foreground/10 pt-4 md:border-r md:border-t-0 md:pr-5 md:pt-0">
+                <Phone className="mt-1 size-4 shrink-0 text-brand-bright" />
+                <div className="flex-1">
+                  <p className="text-xs text-primary-foreground/70">
+                    شماره‌های تماس مطب و پشتیبانی
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {CLINIC_PHONES.map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        dir="ltr"
+                        title={item.label}
+                        className="inline-flex items-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-3 py-1.5 text-xs font-bold tracking-wide text-primary-foreground transition-colors hover:border-brand-bright hover:bg-brand hover:text-brand-foreground"
+                      >
+                        {item.display}
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 

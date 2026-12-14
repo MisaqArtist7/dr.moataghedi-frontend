@@ -46,15 +46,6 @@ export default function NotFoundPage() {
             <Images className="size-3.5 text-brand" />
             <span>گالری نمونه کارها</span>
           </Link>
-          <span aria-hidden="true" className="text-border">
-            •
-          </span>
-          <Link
-            href="/care-guide"
-            className="transition-colors hover:text-brand"
-          >
-            سوالات متداول قبل و بعد عمل
-          </Link>
         </div>
       }
     />

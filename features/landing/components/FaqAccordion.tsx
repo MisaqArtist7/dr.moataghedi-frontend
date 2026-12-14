@@ -25,7 +25,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetchPublicFaqs("GENERAL")
+    fetchPublicFaqs()
       .then((rows) => {
         if (!cancelled && rows.length > 0) {
           const mapped: FaqItem[] = rows.map((r) => ({

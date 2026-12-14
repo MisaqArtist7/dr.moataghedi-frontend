@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Bot, CircleHelp } from "lucide-react";
+import { Bot, CircleHelp } from "lucide-react";
 import { FAQ_ITEMS } from "../data/landing-content";
 import { FaqAccordion } from "./FaqAccordion";
 
@@ -16,10 +16,10 @@ export function FaqSection() {
             <span>پاسخ به پرسش‌های پرتکرار</span>
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            سوالات متداول پیش از جراحی بینی
+            سوالات متداول
           </h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
-            پاسخ مهم‌ترین سوالاتی که مراجعین پیش از رزرو نوبت مشاوره می‌پرسند.
+            پاسخ مهم‌ترین سوالاتی که مراجعین پیش از رزرو نوبت مشاوره و جراحی می‌پرسند.
           </p>
         </div>
 
@@ -28,13 +28,6 @@ export function FaqSection() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/care-guide"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-brand px-4 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright sm:text-sm"
-          >
-            <span>مشاهده همه سوالات و مراقبت‌های عمل</span>
-            <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-          </Link>
           <Link
             href="/assistant"
             className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-brand/50 hover:text-brand sm:text-sm"
