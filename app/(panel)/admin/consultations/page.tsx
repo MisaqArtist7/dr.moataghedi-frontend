@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { StaffConsultationsPage } from "@/features/panel";
+import { redirect } from "next/navigation";
+// import { StaffConsultationsPage } from "@/features/panel";
 
 export const metadata: Metadata = {
-  title: "مدیریت نوبت‌های مشاوره | دکتر بابک معتقدی",
+  title: "مدیریت سیستم | دکتر بابک معتقدی",
 };
 
 export default function AdminConsultationsRoute() {
-  return <StaffConsultationsPage />;
+  redirect("/admin");
+  // return <StaffConsultationsPage />;
 }
