@@ -18,9 +18,34 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://dr-motaghedi.ir"),
   title: "دکتر بابک معتقدی | فوق تخصص جراحی پلاستیک و زیبایی بینی در تهران",
   description:
     "دکتر بابک معتقدی، فوق تخصص جراحی پلاستیک، ترمیمی و سوختگی در تهران؛ عضو انجمن جراحان پلاستیک ایران و انجمن زیبایی آمریکا با تمرکز ویژه بر جراحی بینی‌های گوشتی، استخوانی و ترمیمی.",
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    url: "https://dr-motaghedi.ir",
+    siteName: "دکتر بابک معتقدی",
+    title: "دکتر بابک معتقدی | فوق تخصص جراحی پلاستیک و زیبایی بینی در تهران",
+    description:
+      "دکتر بابک معتقدی، فوق تخصص جراحی پلاستیک، ترمیمی و سوختگی در تهران؛ عضو انجمن جراحان پلاستیک ایران و انجمن زیبایی آمریکا با تمرکز ویژه بر جراحی بینی‌های گوشتی، استخوانی و ترمیمی.",
+    images: [
+      {
+        url: "/dr.moataghedi.png",
+        width: 800,
+        height: 820,
+        alt: "دکتر بابک معتقدی — فوق تخصص جراحی پلاستیک، ترمیمی و سوختگی",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "دکتر بابک معتقدی | فوق تخصص جراحی پلاستیک و زیبایی بینی در تهران",
+    description:
+      "دکتر بابک معتقدی، فوق تخصص جراحی پلاستیک، ترمیمی و سوختگی در تهران.",
+    images: ["/dr.moataghedi.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
