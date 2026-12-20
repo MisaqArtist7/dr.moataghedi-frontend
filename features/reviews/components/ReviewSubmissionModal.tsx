@@ -213,7 +213,7 @@ export function ReviewSubmissionModal({
                 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-foreground"
               >
                 <UserRound className="size-4 text-brand" />
-                <span>نام یا نام نمایشی *</span>
+                <span>نام و نام خانوادگی *</span>
               </label>
               <input
                 id="review-patient-name"
@@ -222,7 +222,7 @@ export function ReviewSubmissionModal({
                 maxLength={120}
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                placeholder="مثلاً: سارا م. یا سارا محمدی"
+                placeholder="مثلاً: علی باباخانی"
                 className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none transition-colors focus:border-brand"
               />
             </div>

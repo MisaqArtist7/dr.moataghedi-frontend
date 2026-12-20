@@ -14,7 +14,6 @@ import {
   Layers,
   Loader2,
   Pencil,
-  Plus,
   Sparkles,
   Tag,
   Trash2,
@@ -24,9 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import {
-  createGalleryCategory,
   createGalleryItem,
-  deleteGalleryCategory,
   deleteGalleryItem,
   fetchAdminGalleryCategories,
   fetchAdminGalleryItems,
@@ -86,10 +83,6 @@ export function StaffGalleryView() {
     text: string;
   } | null>(null);
 
-  // Category quick-add state
-  const [newCategoryName, setNewCategoryName] = useState("");
-  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
-
   // Form & editing state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<GalleryFormState>(INITIAL_FORM);
@@ -133,58 +126,6 @@ export function StaffGalleryView() {
       cancelled = true;
     };
   }, []);
-
-  async function handleCreateCategory(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = newCategoryName.trim();
-    if (trimmed.length < 2) return;
-    setIsCreatingCategory(true);
-    setFeedback(null);
-    try {
-      const created = await createGalleryCategory({
-        name: trimmed,
-        sortOrder: categories.length,
-        isActive: true,
-      });
-      setCategories((prev) => [...prev, created]);
-      setNewCategoryName("");
-      setForm((prev) => ({ ...prev, categoryName: created.name }));
-      setFeedback({
-        type: "success",
-        text: `لیبل «${created.name}» با موفقیت اضافه شد.`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "خطا در ایجاد دسته‌بندی جدید.",
-      });
-    } finally {
-      setIsCreatingCategory(false);
-    }
-  }
-
-  async function handleDeleteCategory(cat: BackendGalleryCategory) {
-    setFeedback(null);
-    try {
-      await deleteGalleryCategory(cat.id);
-      setCategories((prev) => prev.filter((c) => c.id !== cat.id));
-      setFeedback({
-        type: "success",
-        text: `لیبل «${cat.name}» حذف شد.`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "حذف این لیبل ممکن نیست (ممکن است نمونه کارهایی به آن متصل باشند).",
-      });
-    }
-  }
 
   async function handleFileSelect(
     slot: "before" | "after",
@@ -395,84 +336,6 @@ export function StaffGalleryView() {
           </button>
         </div>
       ) : null}
-
-      {/* Categories / Labels Manager */}
-      <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
-              <Tag className="size-5" />
-            </span>
-            <div>
-              <h2 className="text-base font-extrabold text-foreground sm:text-lg">
-                لیبل‌ها و دسته‌بندی‌های گالری
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                مثلاً: بینی طبیعی، نیمه‌فانتزی، فانتزی، ترمیمی، شکستگی بینی
-              </p>
-            </div>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-700">
-            <Tag className="size-3.5" />
-            <span>{categories.length.toLocaleString("fa-IR")} لیبل فعال</span>
-          </span>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <form
-            onSubmit={handleCreateCategory}
-            className="flex flex-1 items-center gap-2 sm:max-w-md"
-          >
-            <input
-              type="text"
-              value={newCategoryName}
-              onChange={(e) => setNewCategoryName(e.target.value)}
-              placeholder="نام لیبل جدید (مثلاً: شکستگی بینی)"
-              className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/60 px-3.5 text-xs text-foreground outline-none transition-colors focus:border-violet-400 focus:bg-card"
-            />
-            <button
-              type="submit"
-              disabled={isCreatingCategory || newCategoryName.trim().length < 2}
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isCreatingCategory ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Plus className="size-4" />
-              )}
-              <span>افزودن لیبل</span>
-            </button>
-          </form>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {categories.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              هنوز لیبلی ثبت نشده است. ابتدا یک لیبل (مثلاً «بینی طبیعی») اضافه
-              کنید.
-            </p>
-          ) : (
-            categories.map((cat) => (
-              <span
-                key={cat.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/90 bg-violet-50/75 px-3 py-1.5 text-xs font-bold text-violet-800"
-              >
-                <Tag className="size-3.5 text-violet-600" />
-                <span>{cat.name}</span>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteCategory(cat)}
-                  title="حذف لیبل"
-                  className="mr-0.5 cursor-pointer rounded-full p-0.5 text-violet-500 transition-colors hover:bg-rose-100 hover:text-rose-600"
-                >
-                  <X className="size-3.5" />
-                </button>
-              </span>
-            ))
-          )}
-        </div>
-      </section>
 
       {/* Create / Edit Gallery Item Form */}
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
