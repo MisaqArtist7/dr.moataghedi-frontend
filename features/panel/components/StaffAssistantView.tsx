@@ -567,7 +567,7 @@ export function StaffAssistantView() {
                     dir="ltr"
                     value={ctaUrl}
                     onChange={(e) => setCtaUrl(e.target.value)}
-                    placeholder="/consultation"
+                    placeholder="/#contact"
                     className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-brand"
                   />
                 </div>

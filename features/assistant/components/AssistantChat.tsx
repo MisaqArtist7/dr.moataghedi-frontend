@@ -498,7 +498,15 @@ export function AssistantChat() {
                   {!msg.isStreaming && msg.ctaLabel && msg.ctaUrl ? (
                     <div className="mt-3 border-t border-border/70 pt-3">
                       <Link
-                        href={msg.ctaUrl}
+                        href={
+                          {
+                            "/consultation": "/#contact",
+                            "/support": "/#contact",
+                            "/steps": "/#process",
+                            "/process": "/#process",
+                            "/care-guide": "/#faq",
+                          }[msg.ctaUrl] ?? msg.ctaUrl
+                        }
                         className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-brand-foreground shadow-xs transition-colors hover:bg-brand-bright"
                       >
                         <span>{msg.ctaLabel}</span>

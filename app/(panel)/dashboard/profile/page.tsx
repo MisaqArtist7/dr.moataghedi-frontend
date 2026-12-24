@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 // import { PatientProfilePage } from "@/features/dashboard";
 
 export const metadata: Metadata = {
@@ -7,6 +7,6 @@ export const metadata: Metadata = {
 };
 
 export default function PatientProfileRoute() {
-  redirect("/");
+  permanentRedirect("/");
   // return <PatientProfilePage />;
 }

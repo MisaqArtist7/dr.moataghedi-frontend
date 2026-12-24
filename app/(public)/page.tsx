@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { LandingPage } from "@/features/landing";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const HOME_JSON_LD = {
   "@context": "https://schema.org",
